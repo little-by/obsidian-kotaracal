@@ -1,0 +1,127 @@
+.dida-cal .dc-detail .dc-quick-trigger {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 25px;
+  padding: 3px 7px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  gap: 5px;
+  line-height: 1.45;
+  background: var(--dc-panel);
+}
+.dida-cal .dc-detail .dc-quick-trigger .dc-icon svg { width: 13px; height: 13px; }
+.dida-cal .dc-detail .dc-quick-title {
+  font-size: 16px;
+  font-weight: 620;
+  color: var(--dc-ink);
+  background: transparent;
+  padding: 2px 4px;
+  margin-inline-start: -4px;
+  user-select: text;
+}
+.dida-cal .dc-detail .dc-quick-title .dc-icon { color: var(--dc-muted); opacity: .55; }
+.dida-cal .dc-detail .dc-quick-title:hover .dc-icon { opacity: 1; }
+.dida-cal .dc-detail .dc-when { color: var(--dc-ink); }
+.dida-cal .dc-detail .dc-when .dc-icon:first-child { color: var(--dc-accent-text); }
+.dida-cal .dc-detail .dc-about { gap: 5px; margin-top: 6px; }
+.dida-cal .dc-detail .dc-quick-tags { flex-wrap: wrap; gap: 2px 5px; }
+.dida-cal .dc-detail .dc-quick-trigger:is(:hover, [aria-expanded="true"]) {
+  color: var(--dc-accent-text);
+  background: var(--dc-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dc-accent) 35%, transparent);
+}
+.dida-cal .dc-quick-panel { margin-block: 8px; font-size: 12px; }
+.dida-cal .dc-quick-panel[aria-busy="true"] { opacity: .6; pointer-events: none; }
+.dida-cal .dc-quick-panel > div:first-child:not(.dc-quick-date) {
+  display: grid;
+  gap: 7px;
+  border-radius: 10px;
+  border: 1px solid var(--dc-divider);
+  padding: 7px;
+  background: var(--dc-panel);
+}
+.dida-cal .dc-quick-panel input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  height: 31px;
+  font-size: 13px;
+  background: var(--background-primary);
+  color: var(--dc-ink);
+  border: 1px solid var(--dc-line);
+  border-radius: 6px;
+  padding: 0 8px;
+  box-sizing: border-box;
+}
+.dida-cal .dc-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 160px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--dc-muted);
+}
+.dida-cal .dc-choices button {
+  min-width: 0;
+  height: auto;
+  min-height: 30px;
+  gap: 8px;
+  color: var(--dc-ink);
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.dida-cal .dc-choices button::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 3px;
+  background-color: var(--dc-color, var(--dc-priority, var(--dc-muted)));
+}
+.dida-cal .dc-choices button[aria-pressed="true"] {
+  color: var(--dc-accent-text);
+  background: var(--background-primary);
+}
+.dida-cal .dc-choices button[aria-pressed="true"]::after { content: "✓"; margin-inline-start: auto; }
+.dida-cal .dc-quick-buttons { display: flex; justify-content: end; gap: 6px; }
+.dida-cal .dc-quick-buttons .dc-primary { color: var(--text-on-accent); background: var(--dc-accent); }
+.dida-cal .dc-quick-buttons .dc-primary:hover { background: var(--interactive-accent-hover); }
+.dida-cal .dc-move-hint { padding: 4px; color: var(--dc-ink); }
+.dida-cal .dc-detail-actions .dc-delete,
+.dida-cal .dc-related .dc-delete {
+  flex: none;
+  margin-inline-start: auto;
+  justify-content: center;
+  color: var(--text-error, #ce495b);
+  background: transparent;
+}
+.dida-cal .dc-related .dc-delete { width: 26px; height: 26px; color: var(--dc-muted); }
+.dida-cal .dc-delete .dc-icon svg { width: 14px; height: 14px; }
+.dida-cal .dc-detail .dc-delete:hover, .dida-cal .dc-detail .dc-delete:focus-visible {
+  color: var(--text-error, #ce495b);
+  background: color-mix(in srgb, var(--text-error, #ce495b) 10%, transparent);
+}
+.dida-removal-list {
+  max-height: 130px;
+  overflow-y: auto;
+  margin: 8px 0 12px;
+  padding-inline-start: 24px;
+  overflow-wrap: anywhere;
+  font-size: var(--font-ui-small, 13px);
+}
+.dida-cal .dc-quick-panel .dc-new-list {
+  color: var(--dc-accent-text);
+  border-top: 1px solid var(--dc-divider);
+  border-radius: 0 0 6px 6px;
+  justify-content: start;
+}
+@container dida-calendar (max-width: 540px) {
+  .dida-cal .dc-detail-body .dc-quick-panel ~ * { display: none; }
+  .dida-cal .dc-detail-body .dc-quick-panel { margin-bottom: 0; }
+}

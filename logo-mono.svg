@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-label="KotaraCal" role="img">
+  <g fill="currentColor" stroke="none">
+    <path d="M14 24A14 14 0 1 1 42 24A14 14 0 1 1 14 24Z"/>
+    <path d="M5 47Q5 41 11 42Q25 44 37 52Q21 74 5 74Z"/>
+    <path d="M14 80C42 69 45 30 77 15Q83 12 83 19V47Q83 51 79 54Q61 68 51 90Q49 94 44 91Q30 84 14 80Z"/>
+    <path d="M61 87Q72 64 95 54V72Q95 77 90 78Q75 79 61 87Z"/>
+  </g>
+</svg>

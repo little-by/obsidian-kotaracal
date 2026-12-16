@@ -1,0 +1,7 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/kc_sky"/>
+    <foreground android:drawable="@drawable/ic_launcher"/>
+    <monochrome>
+        <inset android:inset="22%" android:drawable="@drawable/ic_alert"/>
+    </monochrome>
+</adaptive-icon>

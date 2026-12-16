@@ -1,0 +1,119 @@
+@import "./calendar.css";
+@import "./project-form.css";
+@import "./themes.css";
+@import "./dav-dialog.css";
+@import "./guide.css";
+.dida-cal .dc-source { color: var(--text-muted); font-size: 12px; margin-top: 8px; overflow-wrap: anywhere; }
+
+.workspace-leaf-content[data-type="dida-calendar-view"] .view-content.dida-pane {
+  box-sizing: border-box;
+  height: 100%;
+  padding: clamp(8px, 2%, 14px) clamp(8px, 2%, 18px);
+  padding-bottom: max(clamp(8px, 2%, 14px), calc(var(--dc-status-overlap, 0px) + 8px), env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+}
+.dida-form, .dida-issue, .dida-field {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dida-field { min-width: 0; gap: 6px; }
+.dida-field > span, .dida-check, .dida-help, .dida-settings p, .dida-diff, .dida-issue p {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin: 0;
+}
+.dida-settings p { margin-bottom: 15px; }
+.dida-upload-review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  font-size: var(--font-ui-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.dida-upload-review section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.dida-upload-review :is(p, dl, dd) { margin: 0; }
+.dida-upload-review dl {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 4px 10px;
+}
+.dida-upload-review dt { color: var(--text-muted); }
+.dida-upload-count {
+  background: var(--background-secondary);
+  padding: 6px 9px;
+  border-radius: 6px;
+}
+.dida-upload-review .dida-check {
+  color: var(--text-normal);
+  font-weight: 550;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  padding-top: 4px;
+  cursor: pointer;
+}
+.dida-upload-review .dida-check input { flex-shrink: 0; margin-top: 0.2em; }
+.dida-backup-hint + .dida-error + .dida-controls { margin-top: 12px; }
+.dida-settings .setting-item { flex-wrap: wrap; row-gap: 8px; }
+.dida-settings .setting-item-info { flex: 1 1 13rem; }
+.dida-settings .setting-item-control { max-width: 100%; flex-wrap: wrap; }
+.dida-settings .setting-item-control :is(select, input[type=text], input[type=password]) { max-width: 100%; }
+.dida-form input.dida-name {
+  font-size: var(--font-ui-large);
+  font-weight: 550;
+  height: 40px;
+}
+.dida-field :is(input, textarea, select) { width: 100%; min-width: 0; }
+.dida-field textarea { resize: vertical; line-height: 1.5; min-height: 70px; }
+.dida-project-picker { display: flex; align-items: end; gap: 6px; min-width: 0; }
+.dida-project-picker .dida-field { flex: 1; }
+.dida-project-picker button { padding-inline: 8px; font-size: 13px; }
+.dida-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 12px;
+}
+.dida-controls, .dida-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dida-controls { justify-content: flex-end; }
+.dida-controls button {
+  white-space: normal;
+  max-width: 100%;
+  height: auto;
+  min-height: var(--input-height, 30px);
+  padding-block: 5px;
+  line-height: 1.3;
+}
+.dida-field > span, .dida-error, .dida-help { overflow-wrap: anywhere; }
+.dida-check { margin-right: auto; }
+.dida-error { color: var(--text-error); font-size: var(--font-ui-small); }
+.dida-error:empty { display: none; }
+.dida-issue { padding: 14px 0; gap: 9px; overflow-wrap: anywhere; }
+.dida-issue + .dida-issue { border-top: 1px solid var(--background-modifier-border); }
+.dida-diff {
+  white-space: pre-wrap;
+  padding: 10px;
+  border-radius: 6px;
+  background: var(--background-secondary);
+}
+.dida-diff b { color: var(--text-normal); }
+.dida-diff { max-height: 28vh; overflow: auto; overflow-wrap: anywhere; margin-bottom: 8px; }
+.dida-items { padding: 10px 12px; border: 1px solid var(--background-modifier-border); border-radius: 8px; }
+.dida-items summary { cursor: pointer; font-size: var(--font-ui-small); color: var(--text-muted); }
+.dida-items[open] summary { margin-bottom: 10px; }
+.dida-item { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.dida-item input[type=text] { min-width: 0; flex: 1; }
+.dida-item input:checked + input { text-decoration: line-through; color: var(--text-muted); }
+.dida-field + .dida-error + .dida-controls { margin-top: 14px; }

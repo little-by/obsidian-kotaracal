@@ -1,0 +1,9 @@
+{
+  "id": "dida-calendar",
+  "name": "KotaraCal",
+  "version": "0.8.1",
+  "minAppVersion": "1.11.4",
+  "description": "本地任务日历，关联笔记和复选框，可选 CalDAV 或 WebDAV 同步。 Local calendar for tasks, notes and checkboxes with optional CalDAV or WebDAV sync.",
+  "author": "KotaraCal contributors",
+  "isDesktopOnly": false
+}

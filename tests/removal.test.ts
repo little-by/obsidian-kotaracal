@@ -1,0 +1,193 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import type { App } from "obsidian";
+import type { Task } from "../src/model";
+import { linkedId, newNote } from "../src/notes-format";
+import { prepareRemoval } from "../src/removal";
+import { findLeftovers, handleLeftover } from "../src/leftovers";
+
+const task: Task = {
+  id: "one", projectId: "work", title: "周计划", content: "保留原始描述", priority: 1,
+  tags: ["本周"], startDate: "2026-12-14", dueDate: "", isAllDay: true,
+  timeZone: "Asia/Hong_Kong", status: 0, repeatFlag: "",
+};
+const original = newNote(task) + "# 私人记录\n不会上传的正文\n";
+type File = { path: string; basename: string; extension: string; source: string; cachedId?: string };
+
+function fixture(path = "工作/周计划.md") {
+  const files = new Map<string, File>();
+  const folders = new Set<string>();
+  const trash: { file: File; system: boolean }[] = [];
+  const moves: string[] = [];
+  const hooks = { onFolder: () => {}, onRead: () => {} };
+  function add(path: string, source: string) {
+    assert.ok(!files.has(path), "禁止覆盖已有文件");
+    const file = {
+      path, basename: path.slice(path.lastIndexOf("/") + 1, -3), extension: "md",
+      source, cachedId: linkedId(source),
+    };
+    files.set(path, file);
+    return file;
+  }
+  function move(file: File, to: string) {
+    assert.ok(!files.has(to), "禁止覆盖已有文件");
+    files.delete(file.path);
+    file.path = to;
+    file.basename = to.slice(to.lastIndexOf("/") + 1, -3);
+    files.set(to, file);
+  }
+  const app = {
+    metadataCache: {
+      getFileCache: (f: File) => ({ frontmatter: { "dida-id": f.cachedId } }),
+    },
+    vault: {
+      getMarkdownFiles: () => [...files.values()],
+      getFileByPath: (name: string) => files.get(name),
+      getAbstractFileByPath: (name: string) => files.get(name) ?? folders.has(name),
+      getFolderByPath: (name: string) => folders.has(name),
+      createFolder: async (name: string) => {
+        assert.ok(!folders.has(name));
+        folders.add(name);
+        hooks.onFolder();
+      },
+      cachedRead: async (f: File) => f.source,
+      read: async (f: File) => {
+        hooks.onRead();
+        return f.source;
+      },
+      trash: async (file: File, system: boolean) => {
+        trash.push({ file, system });
+        files.delete(file.path);
+      },
+    },
+    fileManager: {
+      renameFile: async (file: File, target: string) => {
+        moves.push(target);
+        move(file, target);
+      },
+    },
+  } as unknown as App;
+  const file = add(path, original);
+  return { app, file, files, moves, folders, trash, hooks, add, move, entry: { task, path } };
+}
+
+test("遗留笔记检查仅列出未归档、未关联文件，任务恢复后禁止误处理", async () => {
+  const f = fixture();
+  f.add("其他.md", "未关联正文");
+  f.add("其他/已归档/去年.md", newNote({ ...task, id: "old" }));
+  f.add("已同步.md", newNote({ ...task, id: "bound" }));
+  const entries = [{ task: { ...task, id: "bound" } }];
+  const items = await findLeftovers(f.app, entries);
+  assert.deepEqual(items.map(item => item.id), ["one"]);
+  await assert.rejects(handleLeftover(f.app, [...entries, f.entry], items[0], "trash"), /变化/);
+  assert.equal(f.trash.length, 0);
+  await handleLeftover(f.app, entries, items[0], "archive");
+  assert.equal(f.moves.length, 1);
+  assert.deepEqual(await findLeftovers(f.app, entries), []);
+});
+
+test("保留策略不移动、删除、改写或新建文件", async () => {
+  const f = fixture();
+  const keep = await prepareRemoval(f.app, f.entry, "keep");
+  await keep();
+  assert.deepEqual([...f.files.keys()], [f.entry.path]);
+  assert.equal(f.file.source, original);
+  assert.equal(f.moves.length + f.trash.length + f.folders.size, 0);
+});
+
+test("回收策略只调用 vault.trash(file, false)，准备阶段不改变文件", async () => {
+  const f = fixture();
+  const remove = await prepareRemoval(f.app, f.entry, "trash");
+  assert.equal(f.files.get(f.entry.path), f.file);
+  assert.deepEqual(f.trash, []);
+  await remove();
+  assert.deepEqual(f.trash, [{ file: f.file, system: false }]);
+  assert.equal(f.file.source, original);
+  assert.equal(f.moves.length + f.folders.size, 0);
+});
+
+test("归档时通过文件管理器移动至同级已归档目录，连续重名时保留旧文件", async () => {
+  const f = fixture();
+  f.folders.add("工作/已归档");
+  const old = f.add("工作/已归档/周计划.md", "历史正文");
+  const second = f.add("工作/已归档/周计划 (2).md", "历史正文二");
+  const archive = await prepareRemoval(f.app, f.entry, "archive");
+  assert.equal(f.file.path, f.entry.path);
+  await archive();
+  assert.deepEqual(f.moves, ["工作/已归档/周计划 (3).md"]);
+  assert.equal(f.file.source, original);
+  assert.equal(old.source, "历史正文");
+  assert.equal(second.source, "历史正文二");
+  assert.equal(f.trash.length, 0);
+});
+
+test("根目录、同名后缀文件夹和已有归档目录能正确区分", async () => {
+  for (const [source, target] of [
+    ["周计划.md", "已归档/周计划.md"],
+    ["工作/之前已归档/周计划.md", "工作/之前已归档/已归档/周计划.md"],
+    ["已归档/周计划.md", ""],
+    ["任务/已归档/周计划.md", ""],
+  ]) {
+    const f = fixture(source);
+    const archive = await prepareRemoval(f.app, f.entry, "archive");
+    await archive();
+    assert.deepEqual(f.moves, target ? [target] : [], source);
+    assert.equal(f.folders.size, target ? 1 : 0);
+  }
+});
+
+for (const action of ["archive", "trash"] as const) {
+  test(action + " 以实际关联 ID 定位已重命名笔记，不影响旧路径的新文件", async () => {
+    const f = fixture();
+    f.move(f.file, "其他/改名.md");
+    const unrelated = f.add(f.entry.path, "无关文件");
+    const apply = await prepareRemoval(f.app, f.entry, action);
+    await apply();
+    assert.equal(f.files.get(f.entry.path), unrelated);
+    assert.equal(unrelated.source, "无关文件");
+    if (action === "archive") assert.equal(f.file.path, "其他/已归档/改名.md");
+    else assert.equal(f.trash[0].file, f.file);
+  });
+
+  test(action + " 缺少笔记时不建文件，ID 不符或重复关联时停止处理", async () => {
+    const f = fixture();
+    f.files.clear();
+    const apply = await prepareRemoval(f.app, f.entry, action);
+    await apply();
+    assert.equal(f.files.size, 0);
+    const other = f.add(f.entry.path, newNote({ ...task, id: "other" }));
+    await assert.rejects(prepareRemoval(f.app, f.entry, action), /关联|ID/);
+    f.files.delete(other.path);
+    f.add(f.entry.path, original);
+    f.add("副本.md", original);
+    await assert.rejects(prepareRemoval(f.app, f.entry, action), /重复/);
+    assert.equal(f.trash.length + f.moves.length + f.folders.size, 0);
+  });
+
+  test(action + " 请求过程中修改正文、移动笔记或替换同路径文件时保留原文件", async () => {
+    for (const change of ["body", "move", "replace", "duringRead"]) {
+      const f = fixture();
+      const apply = await prepareRemoval(f.app, f.entry, action);
+      if (change === "body") f.file.source += "新编辑";
+      if (change === "move") f.move(f.file, "改动.md");
+      if (change === "replace") {
+        f.files.delete(f.entry.path);
+        f.add(f.entry.path, original);
+      }
+      if (change === "duringRead") f.hooks.onRead = () => f.move(f.file, "刚改名.md");
+      await assert.rejects(apply(), /修改|移动|变化|变更/, change);
+      assert.equal(f.trash.length + f.moves.length, 0);
+      assert.equal(f.files.size, 1);
+    }
+  });
+}
+
+test("新建归档文件夹期间笔记被改动，拒绝移动刚编辑的文件", async () => {
+  const f = fixture();
+  const archive = await prepareRemoval(f.app, f.entry, "archive");
+  f.hooks.onFolder = () => { f.file.source += "尚未同步的正文"; };
+  await assert.rejects(archive(), /修改|移动|变化|变更/);
+  assert.equal(f.moves.length, 0);
+  assert.equal(f.file.path, f.entry.path);
+  assert.equal(f.file.source, original + "尚未同步的正文");
+});

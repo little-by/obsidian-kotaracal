@@ -1,0 +1,252 @@
+/* All tokens stay inside this calendar. The default leaves host colours intact. */
+.dida-cal[data-dc-theme] {
+  box-sizing: border-box;
+  padding: clamp(6px, 1.1%, 15px);
+  border-radius: 15px;
+  background-color: var(--dc-shell);
+  background-image: var(--dc-wash, none);
+  --background-modifier-border: color-mix(in srgb, var(--text-muted) 23%, var(--background-primary));
+  --background-modifier-hover: color-mix(in srgb, var(--text-accent) 12%, transparent);
+  --interactive-accent-hover: color-mix(in srgb, var(--interactive-accent) 87%, black);
+  --text-on-accent: #fff;
+  --text-faint: color-mix(in srgb, var(--text-muted) 79%, var(--background-primary));
+  --checkbox-color: var(--interactive-accent);
+  --checkbox-color-hover: var(--interactive-accent-hover);
+  --checkbox-marker-color: var(--text-on-accent);
+  --input-placeholder-color: var(--text-muted);
+  accent-color: var(--dc-accent);
+}
+.dida-cal[data-dc-theme] .dc-board {
+  background-color: var(--background-primary);
+  background-image: var(--dc-paper, none);
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--text-muted) 7%, transparent);
+}
+.dida-cal[data-dc-theme] :is(.dc-nav strong, .dc-jump) { color: var(--text-accent); }
+.dida-cal[data-dc-theme] .dc-today { background-color: var(--background-primary); }
+.dida-cal[data-dc-theme] .dc-search { border-color: var(--dc-divider); }
+.dida-cal[data-dc-theme] .dc-search input { color: var(--dc-ink); }
+.dida-cal[data-dc-theme] .dc-search input::placeholder { color: var(--dc-muted); }
+.dida-cal[data-dc-theme] .dc-filters select {
+  background-color: var(--background-primary);
+  color: var(--dc-ink);
+}
+.dida-cal[data-dc-theme] .dc-board .dc-weekday { background-color: var(--background-secondary); }
+.dida-cal[data-dc-theme] .dc-date .dc-number:hover { background-color: var(--dc-hover); }
+.dida-cal[data-dc-theme] .dc-cell[aria-current="date"] .dc-number:hover { background-color: var(--interactive-accent-hover); }
+
+/* Silver always uses a light surface, including when the host is dark. */
+.dida-cal[data-dc-theme="silver"] {
+  color-scheme: light;
+  --dc-shell: #ecf0f5;
+  --dc-wash: linear-gradient(118deg, #ffffffa6, transparent 38%, #dbe3ef5c 70%, #ffffff80);
+  --background-primary: #fcfdff;
+  --background-secondary: #e9eef5;
+  --background-modifier-border: #cdd6e1;
+  --background-modifier-form-field: #fff;
+  --dc-divider: #dce3ec;
+  --dc-panel: #f1f4f8;
+  --text-normal: #1b293d;
+  --text-muted: #4e5e73;
+  --text-faint: #687689;
+  --text-accent: #2056ab;
+  --interactive-accent: #255fc2;
+  --interactive-accent-hover: #194c9f;
+  --text-error: #b92d40;
+  --checkbox-border-color: #8694a9;
+  --color-red: #ce3e50;
+  --color-orange: #bf7119;
+  --color-blue: #3072c7;
+  --dc-paper:
+    linear-gradient(to right, #46688d0a 1px, transparent 1px),
+    linear-gradient(to bottom, #46688d0a 1px, transparent 1px);
+  box-shadow: inset 0 0 0 1px #dbe2eb;
+}
+.dida-cal[data-dc-theme="silver"] .dc-board {
+  border-radius: 9px;
+  box-shadow: 0 1px 2px #1d34410a, 0 6px 18px #2d4b740a;
+}
+.dida-cal[data-dc-theme="silver"]:not([data-dc-wallpaper]) .dc-board {
+  background-size: 24px 24px;
+  background-position: center;
+}
+.dida-cal[data-dc-theme="silver"] :is(.dc-nav strong, .dc-jump) { color: var(--dc-ink); }
+.dida-cal[data-dc-theme="silver"] .dc-weekday {
+  background-image: linear-gradient(#f8fafc, #e9eef5);
+  box-shadow: inset 0 1px #fff;
+}
+.dida-cal[data-dc-theme="silver"] :is(.dc-tabs, .dc-search) {
+  background-color: #e4eaf2;
+  box-shadow: inset 0 1px 3px #213b6012, 0 1px #ffffffb3;
+}
+.dida-cal[data-dc-theme="silver"] .dc-search:focus-within { background-color: #fff; }
+.dida-cal[data-dc-theme="silver"] .dc-tabs [aria-pressed="true"] {
+  background-color: #fff;
+  box-shadow: 0 1px 3px #203c6621, inset 0 0 0 1px #d4dfef;
+}
+.dida-cal[data-dc-theme="silver"] :is(.dc-new, .dc-detail-actions .dc-note, .dc-cell[aria-current="date"] .dc-number) {
+  background-image: linear-gradient(#ffffff14, transparent);
+  box-shadow: inset 0 1px #ffffff2e, 0 1px 3px #10306126;
+}
+.dida-cal[data-dc-theme="silver"] :is(.dc-new, .dc-today, .dc-picker, .dc-search, .dc-date .dc-number) {
+  border-radius: 6px;
+}
+.dida-cal[data-dc-theme="silver"] .dc-detail {
+  box-shadow: 0 3px 8px #243b5e14, 0 16px 38px #1a304c25;
+}
+
+/* A pale tide line along the lower edge. */
+.dida-cal[data-dc-theme="lagoon"] {
+  --dc-shell: #f0f9f7;
+  --dc-wash: linear-gradient(108deg, #3dbca217, transparent 47%, #52a6c010);
+  --background-primary: #fcfffe;
+  --background-secondary: #e2f2ee;
+  --text-normal: #163c3d;
+  --text-muted: #476967;
+  --text-accent: #006f67;
+  --interactive-accent: #08786e;
+  --dc-paper:
+    radial-gradient(ellipse 82% 30% at 76% 119%, #36ad9f20 97%, transparent 97.4%),
+    radial-gradient(ellipse 68% 33% at 14% 114%, #49b3c217 98%, transparent 98.5%),
+    linear-gradient(178deg, transparent 36%, #48b59f0d);
+}
+:is(.theme-dark, .dark) .dida-cal[data-dc-theme="lagoon"] {
+  --dc-shell: #112425;
+  --background-primary: #142c2c;
+  --background-secondary: #203e3e;
+  --text-normal: #e1f5ee;
+  --text-muted: #a3c5c0;
+  --text-accent: #70e1c6;
+  --interactive-accent: #128074;
+}
+.dida-cal[data-dc-theme="lagoon"] :is(.dc-new, .dc-today, .dc-search, .dc-tabs, .dc-tabs button) {
+  border-radius: 20px;
+}
+
+/* Lavender light over a nearly white writing surface. */
+.dida-cal[data-dc-theme="iris"] {
+  --dc-shell: #f6f3ff;
+  --dc-wash: linear-gradient(118deg, #9076e71f, transparent 42%, #dd79ad13);
+  --background-primary: #fffdfd;
+  --background-secondary: #eee9f9;
+  --text-normal: #352845;
+  --text-muted: #70607d;
+  --text-accent: #73419b;
+  --interactive-accent: #7744b4;
+  --dc-paper:
+    radial-gradient(ellipse at 87% 6%, #d877af1c, transparent 43%),
+    radial-gradient(ellipse at 12% 92%, #9675ee20, transparent 49%);
+}
+:is(.theme-dark, .dark) .dida-cal[data-dc-theme="iris"] {
+  --dc-shell: #211b2f;
+  --background-primary: #261f34;
+  --background-secondary: #362c48;
+  --text-normal: #f5ecfc;
+  --text-muted: #cebfdb;
+  --text-accent: #dab1ff;
+  --interactive-accent: #8652bf;
+}
+.dida-cal[data-dc-theme="iris"] :is(.dc-new, .dc-detail-actions .dc-note) {
+  background-image: linear-gradient(115deg, transparent, #b94a945e);
+}
+.dida-cal[data-dc-theme="iris"] .dc-task { border-radius: 9px; }
+
+/* Paper, ochre and a fine dot grid. */
+.dida-cal[data-dc-theme="sand"] {
+  --dc-shell: #f7efe0;
+  --background-primary: #fffaf0;
+  --background-secondary: #f1e6d2;
+  --text-normal: #493528;
+  --text-muted: #715c47;
+  --text-accent: #93421d;
+  --interactive-accent: #a24e27;
+  --dc-paper: radial-gradient(color-mix(in srgb, var(--text-muted) 15%, transparent) .8px, transparent 1px);
+}
+:is(.theme-dark, .dark) .dida-cal[data-dc-theme="sand"] {
+  --dc-shell: #29221b;
+  --background-primary: #31271f;
+  --background-secondary: #44372b;
+  --text-normal: #faefdb;
+  --text-muted: #d2bfa5;
+  --text-accent: #ffba7d;
+  --interactive-accent: #af5827;
+}
+.dida-cal[data-dc-theme="sand"] .dc-board { background-size: 14px 14px; border-radius: 6px; }
+.dida-cal[data-dc-theme="sand"] :is(.dc-nav strong, .dc-jump) {
+  font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
+  letter-spacing: .02em;
+}
+.dida-cal[data-dc-theme="sand"] :is(.dc-new, .dc-tabs, .dc-tabs button, .dc-task) { border-radius: 4px; }
+
+/* A dark palette independent of the application's global appearance. */
+.dida-cal[data-dc-theme="midnight"] {
+  color-scheme: dark;
+  --dc-shell: #11172b;
+  --dc-wash: radial-gradient(ellipse at 77% 0%, #443a7b45, transparent 62%);
+  --background-primary: #172039;
+  --background-secondary: #232f50;
+  --text-normal: #edf2ff;
+  --text-muted: #b1c1df;
+  --text-accent: #8edcf4;
+  --interactive-accent: #177498;
+  --text-error: #ff97a5;
+  --dc-paper:
+    radial-gradient(ellipse at 99% 86%, #4856b039, transparent 52%),
+    radial-gradient(ellipse at 25% 0%, #278eab1a, transparent 60%),
+    radial-gradient(1px 1px at 31px 44px, #c4ecff5c, transparent),
+    radial-gradient(1px 1px at 98px 17px, #e2dcff5c, transparent);
+}
+.dida-cal[data-dc-theme="midnight"] .dc-board { background-size: cover, cover, 127px 103px, 171px 139px; }
+.dida-cal[data-dc-theme="midnight"] .dc-tabs [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px #8edcf473;
+}
+
+/* Paint the image on the stationary board, behind the scrollable dates.
+   Day labels stay on readable surfaces even at full image opacity. */
+.dida-cal[data-dc-wallpaper] .dc-board {
+  --dc-veil: color-mix(in srgb, transparent var(--dc-visibility), var(--background-primary));
+  --dc-label-bg: color-mix(in srgb, var(--background-primary) 92%, transparent);
+  background-color: var(--background-primary);
+  background-image: linear-gradient(var(--dc-veil), var(--dc-veil)), var(--dc-wallpaper);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.dida-cal[data-dc-wallpaper] .dc-cell.dc-outside {
+  background-color: color-mix(in srgb, var(--dc-panel) 62%, transparent);
+}
+.dida-cal[data-dc-wallpaper] .dc-cell:not([aria-current="date"]) .dc-number,
+.dida-cal[data-dc-wallpaper] .dc-date :is(.dc-add, .dc-more),
+.dida-cal[data-dc-wallpaper] :is(.dc-list-date, .dc-empty) {
+  background-color: var(--dc-label-bg);
+}
+.dida-cal[data-dc-wallpaper] .dc-list-date { border-radius: 7px; padding-inline: 7px; }
+.dida-cal[data-dc-wallpaper] .dc-empty { border-radius: 10px; padding-bottom: 55px; }
+.dida-cal.dc-sample {
+  height: 116px;
+  min-height: 0;
+  margin-bottom: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+.dida-cal.dc-sample .dc-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+}
+.dida-cal.dc-sample .dc-board > div + div { border-left: 1px solid var(--dc-divider); }
+.dida-cal.dc-sample .dc-weekday { line-height: 26px; background-color: var(--background-secondary); }
+.dida-cal.dc-sample .dc-task {
+  --dc-color: var(--dc-accent);
+  display: block;
+  line-height: 24px;
+  margin-top: 7px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.dida-cal.dc-sample .dc-board > div:nth-child(2) .dc-task { --dc-color: #e49128; margin-top: 35px; }
+@media (forced-colors: active) {
+  .dida-cal:is([data-dc-theme], [data-dc-wallpaper]) .dc-board { background-image: none; }
+}

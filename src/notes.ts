@@ -1,0 +1,191 @@
+import { t } from "./i18n";
+import type { App, MarkdownView, TFile } from "obsidian";
+import type { Task } from "./model";
+import { same } from "./merge";
+import {
+  bindNote, convertDescription, descriptionSnapshot, linkedId, newNote, readNote, updateLinks, updateNote, type NoteLinks,
+} from "./notes-format";
+
+export type NoteMode = "body" | "property";
+export interface DescriptionSnapshot {
+  mode: NoteMode;
+  body: string;
+  content: string;
+}
+
+export function noteId(app: App, file: TFile): string | undefined {
+  const id: unknown = app.metadataCache.getFileCache(file)?.frontmatter?.["dida-id"];
+  return typeof id === "string" && id ? id : undefined;
+}
+
+const reserved = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
+
+function noteName(title: string) {
+  const clean = title.replace(/[\\/:*?"<>|#^\[\]\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim();
+  const name = Array.from(clean).slice(0, 60).join("").replace(/^\.+|[. ]+$/g, "").trim() || t("未命名任务", "Untitled task");
+  return reserved.test(name) ? "_" + name : name;
+}
+
+// One instance per sync pass. Index the metadata cache once, not once per task.
+export class TaskNotes {
+  private index?: Map<string, TFile[]>;
+
+  constructor(private app: App) {}
+
+  async locate(id: string, preferredPath?: string): Promise<TFile | null> {
+    const { vault } = this.app;
+    if (!this.index) {
+      this.index = new Map();
+      for (const file of vault.getMarkdownFiles()) {
+        const key = noteId(this.app, file);
+        if (key) this.index.set(key, [...(this.index.get(key) ?? []), file]);
+      }
+    }
+    const candidates = new Set(this.index.get(id));
+    const preferred = preferredPath && vault.getFileByPath(preferredPath);
+    if (preferred && preferred.extension === "md") candidates.add(preferred);
+    let found: TFile | null = null;
+    for (const file of candidates) {
+      if (vault.getFileByPath(file.path) !== file) continue;
+      // A rename or local-to-server ID change can race with the metadata cache.
+      if (linkedId(await vault.cachedRead(file)) !== id) continue;
+      if (found) throw new Error(t(
+        `两篇笔记的 dida-id 重复，请检查 ${found.path} 和 ${file.path}。`,
+        `Two notes share a dida-id. Check ${found.path} and ${file.path}.`,
+      ));
+      found = file;
+    }
+    return found;
+  }
+
+  private async ensureFolder(folder: string): Promise<string> {
+    const { vault } = this.app;
+    const parts = folder.replace(/\\/g, "/").split("/").filter(Boolean);
+    if (parts.some(part => /^\.|\.$|[:*?"<>|\x00-\x1f]/.test(part) ||
+        part.trim() !== part || reserved.test(part))) {
+      throw new Error(t("请在设置中选择库内有效的任务笔记文件夹。", "Choose a valid task note folder in your vault in settings."));
+    }
+    let path = "";
+    for (const part of parts) {
+      path += part;
+      if (!vault.getFolderByPath(path)) {
+        if (vault.getAbstractFileByPath(path)) throw new Error(t(`${path} 已被同名文件占用。`, `A file already exists at ${path}.`));
+        await vault.createFolder(path);
+      }
+      path += "/";
+    }
+    return path;
+  }
+
+  async ensure(task: Task, folder: string, preferredPath?: string, mode: NoteMode = "body"): Promise<TFile> {
+    const { vault } = this.app;
+    let file = await this.locate(task.id, preferredPath);
+    if (!file) {
+      const stem = (await this.ensureFolder(folder)) + noteName(task.title);
+      let path = stem + ".md";
+      for (let n = 2; vault.getAbstractFileByPath(path); n++) path = `${stem} (${n}).md`;
+      file = await vault.create(path, newNote(task, mode));
+      this.index?.set(task.id, [file]);
+    }
+    return file;
+  }
+
+  async open(task: Task, folder: string, preferredPath?: string, mode: NoteMode = "body"): Promise<TFile> {
+    const file = await this.ensure(task, folder, preferredPath, mode);
+    await this.reveal(file);
+    return file;
+  }
+
+  async reveal(file: TFile): Promise<void> {
+    const { vault, workspace } = this.app;
+    if (vault.getFileByPath(file.path) !== file) {
+      throw new Error(t("笔记已被移除或替换，请重新打开。", "The note was removed or replaced. Open it again."));
+    }
+    const leaf = workspace.getLeavesOfType("markdown").find(tab => (tab.view as MarkdownView).file === file);
+    if (leaf) {
+      await workspace.revealLeaf(leaf);
+      workspace.setActiveLeaf(leaf, { focus: true });
+    } else {
+      await workspace.getLeaf("tab").openFile(file);
+    }
+  }
+
+  async writeLinks(file: TFile, id: string, links: NoteLinks): Promise<void> {
+    const { vault } = this.app;
+    const path = file.path;
+    // Avoid vault.process on a no-op. A write here triggers metadata events
+    // and would otherwise continually schedule another pass.
+    const source = await vault.cachedRead(file);
+    if (!links.parent && !links.children.length && !/dida-(?:parent|children)/.test(source)) return;
+    const updated = updateLinks(source, id, links);
+    if (updated === source) return;
+    await vault.process(file, current => {
+      if (file.path !== path || vault.getFileByPath(path) !== file) {
+        throw new Error(t("笔记已移动或替换，已停止更新双链。", "The note was moved or replaced. Updates to parent and subtask links stopped."));
+      }
+      return current === source ? updated : updateLinks(current, id, links);
+    });
+  }
+
+  async read(file: TFile, current: Task): Promise<Task> {
+    return readNote(await this.app.vault.read(file), current);
+  }
+
+  async description(file: TFile, task: Task): Promise<DescriptionSnapshot> {
+    return descriptionSnapshot(await this.app.vault.read(file), task);
+  }
+
+  async switchMode(
+    file: TFile, task: Task, mode: NoteMode, from: "task" | "body", snapshot: DescriptionSnapshot,
+  ): Promise<Task> {
+    const { vault } = this.app;
+    const path = file.path;
+    const unchanged = () => file.path === path && vault.getFileByPath(path) === file;
+    if (!unchanged()) throw new Error(t("笔记已移动或替换，请重新打开。", "The note was moved or replaced. Open it again."));
+    const original = await vault.read(file);
+    const actual = descriptionSnapshot(original, task);
+    if (snapshot.mode !== actual.mode || snapshot.body !== actual.body || snapshot.content !== actual.content ||
+      !same(task, readNote(original, task))) {
+      throw new Error(t("任务或笔记有新修改，请重新核对后再切换描述来源。", "The task or note changed. Review both before switching the description source."));
+    }
+    const converted = convertDescription(original, task, mode, from);
+    if (converted.source === original) return task;
+    const result = readNote(converted.source, task);
+    if (converted.backup) {
+      const stem = file.path.slice(0, -3) + t("（切换前正文）", " (original body)");
+      let backupPath = stem + ".md";
+      for (let n = 2; vault.getAbstractFileByPath(backupPath); n++) backupPath = `${stem} (${n}).md`;
+      // A body that starts with --- must remain ordinary Markdown in the
+      // backup, even when its first lines look like a second task's metadata.
+      // Mark the entire backup as private, even if later moved to an opted-in checkbox folder.
+      const guard = "<!-- dida-private-body-backup -->\n";
+      await vault.create(backupPath, guard + converted.backup);
+    }
+    await vault.process(file, value => {
+      if (!unchanged() || value !== original) {
+        throw new Error(t(
+          "切换期间笔记已变更，已保留最新内容，请重试。",
+          "The note changed while switching sources. The latest content was kept. Try again.",
+        ));
+      }
+      return converted.source;
+    });
+    return result;
+  }
+
+  async bind(file: TFile, task: Task): Promise<void> {
+    if (file.extension !== "md") throw new Error(t("只能关联 Markdown 笔记。", "Only Markdown notes can be linked."));
+    const existing = await this.locate(task.id);
+    if (existing) throw new Error(t(`此任务已关联到 ${existing.path}。`, `This task is already linked to ${existing.path}.`));
+    await this.app.vault.process(file, source => bindNote(source, task));
+    this.index?.set(task.id, [file]);
+  }
+
+  async write(file: TFile, previous: Task, next: Task): Promise<void> {
+    await this.app.vault.process(file, source => updateNote(source, previous, next));
+    if (previous.id !== next.id) {
+      this.index?.delete(previous.id);
+      this.index?.set(next.id, [file]);
+    }
+  }
+}

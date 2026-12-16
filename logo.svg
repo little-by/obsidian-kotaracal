@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" aria-hidden="true">
+  <defs>
+    <linearGradient id="kotaracal-sky" x1="0.22" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#806DFF"/>
+      <stop offset=".6" stop-color="#5537D0"/>
+      <stop offset="1" stop-color="#341A9B"/>
+    </linearGradient>
+    <linearGradient id="kotaracal-fold" x1="0" y1=".35" x2=".85" y2=".7">
+      <stop stop-color="#CABFFF"/>
+      <stop offset="1" stop-color="#9381F5"/>
+    </linearGradient>
+    <linearGradient id="kotaracal-sun" x1=".28" y1="0" x2=".72" y2="1">
+      <stop stop-color="#FFE092"/>
+      <stop offset="1" stop-color="#FFB548"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#kotaracal-sky)" d="M50 0C72 0 83 0 91.5 8.5S100 28 100 50S100 83 91.5 91.5S72 100 50 100S17 100 8.5 91.5S0 72 0 50S0 17 8.5 8.5S28 0 50 0Z"/>
+  <path fill="url(#kotaracal-sun)" d="M21 30A12 12 0 1 1 45 30A12 12 0 1 1 21 30Z"/>
+  <path fill="url(#kotaracal-fold)" d="M15 48C15 44.8 16.8 43 20 43.6C31 45.3 41 50 51 59L48 81C39 75.5 29 72.6 20 71.2Q15 70.5 15 66Z"/>
+  <path fill="#D1C8FF" d="M48 81L61 54Q69 46 80 41.5C83.3 40.2 85 42 85 45V66Q85 70.5 80 71.2C69 72.6 61 75.6 52.5 81Q50 82.6 48 81Z"/>
+  <path fill="#fff" d="M20 71.2C32 68.7 38.8 57.2 46 46.8C53.6 35.7 62.4 27.5 72.8 22.9C76 21.5 78 23 78 26.3V50Q78 54.1 74.5 56.2C65.1 61.8 58.3 69.6 53.1 79.6C51.9 81.9 49.9 82.2 47.5 80.8C38.7 75.2 29 72.6 20 71.2Z"/>
+</svg>

@@ -1,0 +1,508 @@
+// Run from the repository root with node --test android/tests/ui.test.mjs.
+// The app scripts run in an isolated document. No network, credentials or Android device are needed.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { JSDOM, VirtualConsole } from "jsdom";
+
+const asset = name => readFileSync(new URL("../app/src/main/assets/" + name, import.meta.url), "utf8");
+const html = asset("index.html"), logic = asset("tasks.js"), script = asset("mobile.js");
+const today = "2026-12-16", tomorrow = "2026-12-17";
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const copy = value => JSON.parse(JSON.stringify(value));
+
+// The bridge uses serialized values, just as the real JavaScript interface does.
+// Its resolve method supplies a simulated result. The Java tests cover the merge itself.
+function boot(t, { setup, demo = false, language = "en-US", raw = "" } = {}) {
+  const errors = [], console = new VirtualConsole();
+  console.on("jsdomError", e => errors.push(e.message));
+  const { window: w } = new JSDOM(html, {
+    url: "https://example.invalid/index.html", runScripts: "outside-only", virtualConsole: console,
+  });
+  t.after(() => { w.close(); assert.deepEqual(errors, []); });
+  const DateImpl = w.Date;
+  let now = new DateImpl(2026, 11, 16, 12).getTime();
+  w.Date = class extends DateImpl {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  };
+  Object.defineProperty(w.navigator, "language", { value: language });
+  w.eval(logic);
+  const T = w.Tasks, doc = w.document;
+  const calls = { writes: 0, sync: [], resolve: [], notifications: 0, license: 0 };
+  const host = { writable: true, accept: true, raw: setup ? JSON.stringify(setup(T)) : raw };
+  if (!demo) w.Kotara = {
+    read: () => host.raw,
+    store(text) {
+      if (!host.writable) return false;
+      calls.writes++;
+      host.raw = text;
+      return true;
+    },
+    sync(id) { calls.sync.push(id); },
+    resolve(id, uid, local) {
+      calls.resolve.push([id, uid, local]);
+      if (!host.accept) return false;
+      const s = JSON.parse(host.raw), l = s.lists.find(x => x.id === id);
+      const index = l.tasks.findIndex(x => x.uid === uid), row = l.tasks[index];
+      if (local) delete row._davRemote;
+      else if (row._davRemote === null) l.tasks.splice(index, 1);
+      else l.tasks[index] = row._davRemote;
+      host.raw = JSON.stringify(s);
+      return true;
+    },
+    notifications() { calls.notifications++; },
+    license() { calls.license++; },
+  };
+  w.eval(script);
+  function el(selector) {
+    const node = doc.querySelector(selector);
+    assert.ok(node, "Missing " + selector);
+    return node;
+  }
+  function click(action, key) {
+    const scope = el("#sheet").hidden ? el("#shell") : el("#sheet");
+    const button = [...scope.querySelectorAll("[data-act]")].find(b =>
+      b.dataset.act === action && (key === undefined || b.dataset.key === key));
+    assert.ok(button, "Missing " + action + " (" + (key || "") + ")");
+    button.click();
+  }
+  function set(selector, value) {
+    const node = el(selector);
+    node.value = value;
+    assert.equal(node.value, value);
+    node.dispatchEvent(new w.Event("input", { bubbles: true }));
+  }
+  function add(name, parent) {
+    if (parent) click("child", parent);
+    else click("new");
+    set("#taskTitle", name);
+    click("saveTask");
+  }
+  const state = () => JSON.parse(demo ? w.localStorage.getItem("kc-preview") : host.raw);
+  const list = () => state().lists[0];
+  const key = n => list().id + "/" + list().tasks[n].uid;
+  function nextDay() { now = new DateImpl(2026, 11, 17, 12).getTime(); doc.dispatchEvent(new w.Event("visibilitychange")); }
+  return { w, T, doc, host, calls, state, list, key, el, click, set, add, nextDay };
+}
+
+test("A new native installation starts empty, writes once and makes no connection", t => {
+  const { doc, list, calls, state, w, click } = boot(t, { language: "zh-CN" });
+  assert.deepEqual([...doc.scripts].map(s => s.getAttribute("src")), ["tasks.js", "mobile.js"]);
+  assert.match(doc.querySelector("meta[http-equiv]").content, /connect-src 'none'/);
+  assert.equal(doc.documentElement.lang, "zh-CN");
+  assert.equal(state().version, 1);
+  assert.match(list().id, uuid);
+  assert.deepEqual(list().tasks, []);
+  assert.equal(calls.writes, 1);
+  assert.equal(w.goBack(), false);
+  click("settings");
+  click("license");
+  assert.equal(calls.license, 1);
+  assert.equal(w.goBack(), true);
+  assert.deepEqual(calls.sync, []);
+  assert.equal(w.localStorage.length, 0);
+});
+
+test("No bridge means local demo data only, without notifications or remote writes", t => {
+  const { click, doc, el, state, add } = boot(t, { demo: true });
+  assert.ok(el("#bar .demo"));
+  assert.ok(doc.querySelectorAll("#page article").length);
+  click("new");
+  assert.equal(doc.querySelector("#remind"), null);
+  click("close");
+  add("Browser example");
+  assert.ok(state().lists[0].tasks.some(r => r.task.title === "Browser example"));
+  click("tab", "lists");
+  click("sync");
+  assert.match(el("#toast").textContent, /Android/);
+  assert.ok(el("#sheet").hidden);
+});
+
+test("Bad input and failed persistence keep the original storage intact", t => {
+  for (const raw of ['{"broken"', '{"version":99,"lists":[]}']) {
+    const { calls, el, host } = boot(t, { raw });
+    assert.equal(calls.writes, 0);
+    assert.equal(host.raw, raw);
+    assert.match(el("#shell").textContent, /retained/i);
+  }
+  const { host, click, el, list, add } = boot(t);
+  host.writable = false;
+  add("Unsaved");
+  assert.deepEqual(list().tasks, []);
+  assert.equal(el("#taskTitle").value, "Unsaved");
+  host.writable = true;
+  click("saveTask");
+  assert.equal(list().tasks.length, 1);
+  assert.equal(boot(t, { raw: host.raw }).el("article b").textContent, "Unsaved");
+});
+
+test("Create, edit and reopen a v1 task without losing checklist IDs or tags", t => {
+  const { set, el, doc, list, key, click } = boot(t);
+  click("new");
+  click("saveTask");
+  assert.equal(doc.activeElement, el("#taskTitle"));
+  assert.equal(list().tasks.length, 0);
+  set("#taskTitle", "  Record interview  ");
+  set("#content", "Intro\n- [ ] Credits");
+  set("#priority", "5");
+  set("#tags", "radio, podcast，radio");
+  for (const name of ["Guest", "Questions", "Discard"]) {
+    click("addItem");
+    set(".item:last-child input[type=text]", name);
+  }
+  el(".item:last-child button").click();
+  el(".item input[type=checkbox]").click();
+  click("saveTask");
+  const r = list().tasks[0];
+  assert.equal(r.schema, "kotaracal.task.v1");
+  assert.match(r.uid, uuid);
+  assert.equal(r.task.title, "Record interview");
+  assert.equal(r.task.content, "Intro\n- [ ] Credits");
+  assert.equal(r.task.priority, 5);
+  assert.equal(r.task.status, 0);
+  assert.deepEqual(r.task.tags, ["radio", "podcast"]);
+  assert.deepEqual(r.task.items.map(i => [i.title, i.status]), [["Guest", 1], ["Questions", 0]]);
+  assert.match(el("article small").textContent, /1\/2/);
+  click("edit", key(0));
+  assert.ok(el("#list").disabled);
+  set("#taskTitle", "Publish");
+  el(".item:last-child input[type=checkbox]").click();
+  click("saveTask");
+  const changed = list().tasks[0];
+  assert.equal(changed.uid, r.uid);
+  assert.deepEqual(changed.task.items.map(i => i.id), r.task.items.map(i => i.id));
+  assert.equal(changed.task.items[1].status, 1);
+  click("toggle", key(0));
+  click("mode", "done");
+  assert.equal(list().tasks[0].task.status, 2);
+  assert.equal(el(".done b").textContent, "Publish");
+  click("toggle", key(0));
+  assert.equal(list().tasks[0].task.status, 0);
+  assert.equal(doc.querySelector(".done"), null);
+});
+
+test("Nested tasks share a list, delete together and can be restored before sync", t => {
+  const { add, key, list, click, el, doc } = boot(t);
+  add("Root");
+  add("Child", key(0));
+  add("Grandchild", key(1));
+  add("Independent");
+  const rows = list().tasks;
+  assert.equal(rows[1].parentUid, rows[0].uid);
+  assert.equal(rows[2].parentUid, rows[1].uid);
+  click("tab", "lists");
+  click("pick", list().id);
+  assert.equal(el("article.depth2 b").textContent, "Grandchild");
+  click("edit", key(0));
+  click("delete");
+  assert.match(el("#sheet").textContent, /2 subtasks/);
+  click("close");
+  assert.ok(list().tasks.every(r => !r.deleted));
+  click("edit", key(0));
+  click("delete");
+  click("remove");
+  assert.deepEqual(list().tasks.map(r => !!r.deleted), [true, true, true, false]);
+  assert.equal(doc.querySelectorAll("article").length, 1);
+  click("settings");
+  click("trash");
+  click("restore", key(0));
+  click("restore", key(1));
+  click("close");
+  assert.equal(list().tasks[1].parentUid, rows[0].uid);
+  assert.ok(!list().tasks[0].deleted && list().tasks[2].deleted);
+});
+
+test("Cancel and hardware back preserve an edited draft until explicit discard", t => {
+  const { click, set, el, w, list } = boot(t);
+  click("new");
+  set("#taskTitle", "Unfinished");
+  assert.equal(w.goBack(), true);
+  click("stay");
+  assert.equal(el("#taskTitle").value, "Unfinished");
+  click("close");
+  click("discard");
+  assert.ok(el("#sheet").hidden);
+  assert.deepEqual(list().tasks, []);
+});
+
+test("Lists, locale and theme persist without changing task identity", t => {
+  const { click, set, state, el, doc, add, host, w } = boot(t);
+  click("tab", "lists");
+  click("newList");
+  set("#listName", state().lists[0].name);
+  click("saveList");
+  assert.equal(state().lists.length, 1);
+  set("#listName", "Research");
+  click("saveList");
+  const id = state().lists[1].id;
+  click("pick", id);
+  add("Review");
+  const uid = state().lists[1].tasks[0].uid;
+  assert.ok(w.goBack());
+  click("rename", id);
+  set("#listName", "研究");
+  click("saveList");
+  click("settings");
+  set("#locale", "zh");
+  set("#theme", "dark");
+  click("saveSettings");
+  assert.equal(doc.documentElement.lang, "zh-CN");
+  assert.equal(doc.documentElement.dataset.theme, "dark");
+  assert.match(el("#page").textContent, /我的清单/);
+  const reload = boot(t, { raw: host.raw });
+  assert.equal(reload.state().lists[1].name, "研究");
+  assert.equal(reload.state().lists[1].tasks[0].uid, uid);
+  assert.equal(reload.doc.documentElement.lang, "zh-CN");
+});
+
+test("Calendar cells follow Monday, leap days and year boundaries", t => {
+  const { T, click, doc, el, list } = boot(t);
+  assert.equal(T.day(), today);
+  assert.equal(T.add("2024-02-28", 1), "2024-02-29");
+  assert.equal(T.add("2025-12-31", 1), "2026-01-01");
+  assert.equal(T.cells("2021-02-02", false).length, 28);
+  const feb = T.cells("2024-02-20", false);
+  assert.equal(feb[0], "2024-01-29");
+  assert.ok(feb.includes("2024-02-29"));
+  assert.equal(T.cells("2025-12-31", true)[6], "2026-01-04");
+  click("tab", "calendar");
+  click("next");
+  assert.ok(doc.querySelector('[data-key="2027-01-05"]'));
+  click("prev");
+  click("today");
+  click("view");
+  assert.equal(doc.querySelectorAll(".grid button").length, 7);
+  click("day", tomorrow);
+  click("new");
+  assert.equal(el("#due").value, tomorrow);
+  click("setDate", "");
+  assert.equal(el("#due").value, "");
+  click("setDate", today);
+  click("close");
+  click("discard");
+  assert.deepEqual(list().tasks, []);
+});
+
+test("All-day ranges round-trip between an inclusive editor and exclusive WebDAV end dates", t => {
+  const { T, click, key, list, set, el } = boot(t);
+  click("new");
+  set("#taskTitle", "Two days");
+  set("#start", today);
+  set("#due", tomorrow);
+  click("saveTask");
+  const row = list().tasks[0];
+  assert.equal(row.task.dueDate, "2026-12-18");
+  assert.equal(T.scheduled(row, today), true);
+  assert.equal(T.scheduled(row, tomorrow), true);
+  assert.equal(T.scheduled(row, "2026-12-18"), false);
+  click("edit", key(0));
+  assert.equal(el("#due").value, tomorrow);
+  click("saveTask");
+  assert.deepEqual(list().tasks[0].task, row.task);
+  click("tab", "calendar");
+  click("day", tomorrow);
+  assert.match(el("#page").textContent, /Two days/);
+  click("day", "2026-12-18");
+  assert.doesNotMatch(el("#page").textContent, /Two days/);
+  const midnight = T.doc("Late train", tomorrow + "T00:00");
+  midnight.task.startDate = today + "T21:30";
+  assert.ok(T.scheduled(midnight, today) && !T.scheduled(midnight, tomorrow));
+  midnight.task.dueDate = tomorrow + "T00:01";
+  assert.ok(T.scheduled(midnight, tomorrow));
+});
+
+test("Editing only the title preserves imported fields and sync metadata", t => {
+  const { click, key, list, set, el } = boot(t, { setup(T) {
+    const s = T.fresh("Inbox"), r = T.doc("Plan", tomorrow);
+    r.task.startDate = today;
+    r.task.tags = ["one, two", "a，b"];
+    r.task.repeatFlag = "RRULE:FREQ=WEEKLY";
+    r.task.timeZone = "Europe/Berlin";
+    delete r.task.items;
+    r._davBase = "previous";
+    s.lists[0].tasks.push(r);
+    return s;
+  } });
+  const imported = list().tasks[0];
+  click("edit", key(0));
+  assert.equal(el("#due").value, today);
+  set("#taskTitle", "Revised");
+  click("saveTask");
+  assert.equal(list().tasks[0]._davBase, imported._davBase);
+  assert.deepEqual(list().tasks[0].task, { ...imported.task, title: "Revised" });
+});
+
+test("Unordered, orphaned and cyclic rows never hide tasks or loop during traversal", t => {
+  const { T } = boot(t);
+  const parent = T.doc("Top"), child = T.doc("Middle", "", parent.uid);
+  const leaf = T.doc("Bottom", "", child.uid), other = T.doc("Unattached", "", T.uid());
+  const rows = [leaf, child, parent, other];
+  assert.deepEqual(Array.from(T.tree(rows), ([r, depth]) => [r.task.title, depth]),
+    [["Top", 0], ["Middle", 1], ["Bottom", 2], ["Unattached", 0]]);
+  parent.parentUid = leaf.uid;
+  assert.equal(new Set(T.tree(rows).map(([r]) => r.uid)).size, rows.length);
+  assert.equal(T.family(rows, parent.uid).size, 3);
+});
+
+test("Validate timed ranges and reminders before requesting permission", t => {
+  const { click, el, set, list, calls, w } = boot(t);
+  click("new");
+  set("#taskTitle", "Test alarm");
+  el("#remind").click();
+  click("saveTask");
+  assert.equal(calls.notifications, 0);
+  assert.match(el("#toast").textContent, /future/);
+  set("#dueTime", "15:00");
+  set("#start", today);
+  click("saveTask");
+  assert.equal(list().tasks.length, 0);
+  set("#startTime", "16:00");
+  click("saveTask");
+  assert.equal(list().tasks.length, 0);
+  set("#startTime", "14:50");
+  click("saveTask");
+  const r = list().tasks[0];
+  assert.equal(r.task.startDate, today + "T14:50");
+  assert.equal(r.task.dueDate, today + "T15:00");
+  assert.equal(r.task.isAllDay, false);
+  assert.ok(r.remind);
+  assert.equal(calls.notifications, 1);
+  w.onNotification(false);
+  assert.match(el("#toast").textContent, /notifications/);
+});
+
+test("Undated, overdue, today and future tasks remain distinct across midnight", t => {
+  const { click, el, nextDay } = boot(t, { setup(T) {
+    const s = T.fresh("Work");
+    s.lists[0].tasks.push(T.doc("Overdue task", "2026-12-15"), T.doc("Today task", today),
+      T.doc("Later task"), T.doc("Tomorrow task", tomorrow));
+    return s;
+  } });
+  assert.match(el("#page").textContent, /Overdue task.*Today task/);
+  assert.doesNotMatch(el("#page").textContent, /Tomorrow task|Later task/);
+  click("mode", "later");
+  assert.equal(el("article b").textContent, "Later task");
+  click("mode", "next");
+  assert.equal(el("article b").textContent, "Tomorrow task");
+  click("mode", "open");
+  nextDay();
+  assert.match(el("#page").textContent, /Tomorrow task/);
+});
+
+test("Sync is explicit, scoped to one list and locked until native completion", t => {
+  const { click, list, calls, el, w, host, state, T } = boot(t);
+  click("tab", "lists");
+  const id = list().id;
+  assert.deepEqual(calls.sync, []);
+  click("sync", id);
+  click("close");
+  assert.equal(w.goBack(), true);
+  assert.equal(el("#sheet").hidden, false);
+  assert.deepEqual(calls.sync, [id]);
+  w.onSync("DAV_HTTP_401");
+  assert.ok(el("#sheet").hidden);
+  assert.match(el("#toast").textContent, /app password/);
+  click("sync", id);
+  const s = state();
+  s.lists[0].tasks.push(T.doc("Fetched", today));
+  host.raw = JSON.stringify(s);
+  w.onSync("OK");
+  assert.match(el("#toast").textContent, /Sync complete/);
+  click("pick", id);
+  assert.equal(el("article b").textContent, "Fetched");
+  click("sync", id);
+  w.onSync("CANCEL");
+  assert.equal(list().tasks.length, 1);
+  assert.deepEqual(calls.sync, [id, id, id]);
+});
+
+test("Review both sides, reject an unsafe choice, resolve and sync explicitly", t => {
+  const { click, calls, el, w, host, state, list, T } = boot(t);
+  click("tab", "lists");
+  const id = list().id;
+  click("sync", id);
+  const s = state(), first = T.doc("Phone", today), second = T.doc("Keep me");
+  first._davRemote = { ...copy(first), task: { ...first.task, title: "Remote" } };
+  second._davRemote = null;
+  s.lists[0].tasks.push(first, second);
+  host.raw = JSON.stringify(s);
+  w.onSync("OK");
+  assert.match(el("#toast").textContent, /conflicts/);
+  click("sync", id);
+  assert.equal(calls.sync.length, 1);
+  assert.match(el("#sheet").textContent, /Phone.*Remote/s);
+  host.accept = false;
+  click("remote");
+  assert.ok("_davRemote" in list().tasks[0]);
+  host.accept = true;
+  click("remote");
+  assert.match(el("#sheet").textContent, /Keep me.*Deleted/s);
+  click("local");
+  assert.deepEqual(calls.resolve, [[id, first.uid, false], [id, first.uid, false], [id, second.uid, true]]);
+  assert.deepEqual(list().tasks.map(r => r.task.title), ["Remote", "Keep me"]);
+  assert.ok(list().tasks.every(r => !("_davRemote" in r)));
+  assert.ok(el("#sheet").hidden);
+  assert.equal(calls.sync.length, 1);
+  click("sync", id);
+  assert.equal(calls.sync.length, 2);
+  w.onSync("OK");
+});
+
+test("A conflicted descendant blocks the entire deletion", t => {
+  const { click, key, list, el } = boot(t, { setup(T) {
+    const s = T.fresh("Shared"), p = T.doc("Parent", today), c = T.doc("Child", today, p.uid);
+    c._davRemote = null;
+    s.lists[0].tasks.push(p, c);
+    return s;
+  } });
+  click("edit", key(0));
+  click("delete");
+  click("remove");
+  assert.match(el("#toast").textContent, /conflicts/);
+  assert.ok(list().tasks.every(r => !r.deleted));
+});
+
+test("Markup stays text in attributes, notes, checklist, search and conflict details", t => {
+  const text = 'quotes " & </textarea><i id="markup">sample</i>';
+  const { doc, el, set, click, key, list, calls } = boot(t, { setup(T) {
+    const s = T.fresh(text), a = T.doc(text, today), b = T.doc("Review first", today);
+    a.task.content = text;
+    a.task.tags = [text];
+    a.task.items = [{ id: text, title: text, status: 1 }];
+    b._davRemote = { ...copy(b), task: { ...b.task, title: text, content: text } };
+    s.lists[0].tasks.push(a, b);
+    return s;
+  } });
+  assert.equal(el("article b").textContent, text);
+  assert.equal(doc.querySelector("#markup"), null);
+  click("edit", key(0));
+  assert.equal(el("#taskTitle").value, text);
+  assert.equal(el("#content").value, text);
+  assert.equal(el(".item input[type=text]").value, text);
+  assert.equal(el(".item").dataset.id, text);
+  assert.equal(doc.querySelector("#markup"), null);
+  click("saveTask");
+  assert.equal(list().tasks[0].task.content, text);
+  click("search");
+  set("#query", text);
+  assert.equal(el("#results b").textContent, text);
+  assert.equal(doc.querySelector("#markup"), null);
+  click("leaveSearch");
+  click("toggle", key(1));
+  assert.match(el("#sheet").textContent, /sample/);
+  assert.equal(doc.querySelector("#markup"), null);
+  assert.equal(calls.resolve.length, 0);
+});
+
+test("Malformed priority data cannot create elements in the agenda or calendar", t => {
+  const { click, doc } = boot(t, { setup(T) {
+    const s = T.fresh("Corrupt import"), r = T.doc("Review", today);
+    r.task.priority = '5"><i id="marker"></i><i class="';
+    s.lists[0].tasks.push(r);
+    return s;
+  } });
+  assert.equal(doc.querySelector("#marker"), null);
+  click("tab", "calendar");
+  assert.equal(doc.querySelector("#marker"), null);
+});

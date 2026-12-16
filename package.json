@@ -1,0 +1,30 @@
+{
+  "name": "dida-calendar",
+  "version": "0.8.1",
+  "description": "KotaraCal — Local calendar and two-way task sync for CalDAV, WebDAV and Markdown in Obsidian",
+  "license": "MIT",
+  "author": "KotaraCal contributors",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "dev": "node build.mjs --watch",
+    "preview": "node preview/build.mjs",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "npm run build && npm run preview && npm test",
+    "release": "npm run check && node scripts/release.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "^22.13.0",
+    "esbuild": "^0.25.0",
+    "fflate": "^0.8.4",
+    "jsdom": "^26.1.0",
+    "obsidian": "1.16.0",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3"
+  }
+}

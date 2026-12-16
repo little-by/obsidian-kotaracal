@@ -1,0 +1,661 @@
+@import "./quick-date.css";
+@import "./quick-edit.css";
+
+.dida-cal {
+  --dc-line: var(--background-modifier-border);
+  --dc-muted: var(--text-muted);
+  --dc-ink: var(--text-normal);
+  --dc-hover: var(--background-modifier-hover);
+  --dc-accent: var(--interactive-accent);
+  --dc-accent-text: var(--text-accent);
+  --dc-tint: color-mix(in srgb, var(--dc-accent) 9%, transparent);
+  --dc-panel: color-mix(in srgb, var(--background-secondary) 72%, var(--background-primary));
+  --dc-divider: color-mix(in srgb, var(--dc-line) 80%, transparent);
+  container: dida-calendar / inline-size;
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  height: 100%;
+  min-height: 245px;
+  gap: 12px;
+  color: var(--dc-ink);
+  font-size: 13px;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.dida-cal :is(.dc-header, .dc-nav, .dc-tabs, .dc-filters, .dc-picker, .dc-project-tools, .dc-search, .dc-done,
+  .dc-footer, .dc-footer-status, .dc-footer-tools,
+  .dc-task, .dc-list-date, .dc-date, .dc-jump, .dc-icon, .dc-when, .dc-about, .dc-repeat) {
+  display: flex;
+  align-items: center;
+}
+.dida-cal button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 5px;
+  margin: 0;
+  padding: 0 7px;
+  width: auto;
+  height: 29px;
+  min-height: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--dc-muted);
+  font: inherit;
+  white-space: nowrap;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.dida-cal button:hover {
+  color: var(--dc-ink);
+  background: var(--dc-hover);
+  box-shadow: none;
+}
+.dida-cal button:disabled { cursor: default; }
+.dida-cal .dc-icon { flex: none; pointer-events: none; }
+.dida-cal .dc-icon svg { width: 15px; height: 15px; }
+.dida-cal :is(button:focus-visible, .dc-jump:focus-within, .dc-search:focus-within) {
+  outline: 2px solid var(--dc-accent);
+  outline-offset: -2px;
+}
+.dida-cal .dc-header { gap: 12px; flex-wrap: wrap; }
+.dida-cal .dc-nav { gap: 2px; margin-right: auto; }
+.dida-cal :is(.dc-jump, .dc-nav strong) {
+  position: relative;
+  gap: 4px;
+  margin-right: 8px;
+  border-radius: 5px;
+  font-size: 20px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.dida-cal .dc-jump .dc-icon { color: var(--dc-muted); }
+.dida-cal .dc-jump input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.dida-cal .dc-today { border: 1px solid var(--dc-line); color: var(--dc-ink); padding-inline: 11px; }
+.dida-cal .dc-stream-switch {
+  height: 28px;
+  padding-inline: 8px;
+  font-size: 12px;
+  border: 1px solid var(--dc-line);
+}
+.dida-cal .dc-stream-switch::before { content: "↕"; font-size: 15px; line-height: 1; }
+.dida-cal .dc-stream-switch[aria-pressed="true"] {
+  background: var(--dc-tint);
+  border-color: color-mix(in srgb, var(--dc-accent) 35%, transparent);
+  color: var(--dc-accent-text);
+}
+@container dida-calendar (max-width: 465px) {
+  .dida-cal .dc-stream-switch { min-width: 28px; }
+  .dida-cal .dc-stream-switch .dc-label { display: none; }
+}
+.dida-cal .dc-tabs {
+  gap: 2px;
+  padding: 3px;
+  background: var(--background-secondary);
+  border-radius: 10px;
+}
+.dida-cal .dc-tabs button { height: 28px; padding-inline: 10px; }
+.dida-cal .dc-tabs [aria-pressed="true"] {
+  background: var(--background-primary);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 11%), 0 0 0 1px var(--dc-divider);
+  color: var(--dc-accent-text);
+  font-weight: 600;
+}
+.dida-cal .dc-late-count {
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 17px;
+  color: var(--text-error);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.dida-cal .dc-new {
+  padding-inline: 13px;
+  height: 33px;
+  border-radius: 8px;
+  background: var(--dc-accent);
+  color: var(--text-on-accent);
+  font-weight: 550;
+}
+.dida-cal .dc-new:hover { background: var(--interactive-accent-hover); color: var(--text-on-accent); }
+.dida-cal .dc-filters { gap: 12px; color: var(--dc-muted); }
+.dida-cal :is(.dc-picker, .dc-search) {
+  background: var(--background-primary);
+  border: 1px solid var(--dc-line);
+  border-radius: 8px;
+  height: 31px;
+  min-width: 0;
+}
+.dida-cal .dc-picker { max-width: 46%; }
+.dida-cal .dc-project-tools:not(:empty) {
+  border-inline-start: 1px solid var(--dc-divider);
+  padding-inline: 2px;
+}
+.dida-cal .dc-project-tools button { height: 24px; padding: 0 6px; }
+.dida-cal .dc-project-tools .dc-project-new { color: var(--dc-accent-text); gap: 3px; }
+.dida-cal .dc-picker :is(button, select):hover { background-color: var(--dc-hover); }
+.dida-cal .dc-filters select {
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  border-radius: 7px;
+  box-shadow: none;
+  color: var(--dc-ink);
+  font-size: inherit;
+  text-overflow: ellipsis;
+}
+.dida-cal .dc-search {
+  flex: 1 1 235px;
+  max-width: 260px;
+  gap: 6px;
+  padding-inline: 9px;
+  background: var(--dc-panel);
+  border-color: transparent;
+}
+.dida-cal .dc-search:focus-within { background: var(--background-primary); }
+.dida-cal .dc-search input[type="search"] {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  font-size: inherit;
+  box-shadow: none;
+  border: 0;
+  background: none;
+}
+.dida-cal .dc-done { white-space: nowrap; gap: 5px; margin-left: auto; cursor: pointer; }
+.dida-cal input[type="checkbox"] { margin: 0; width: 14px; height: 14px; flex: none; }
+
+/* The weekday strip sticks to the top when a short pane scrolls vertically. */
+.dida-cal .dc-board {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--dc-line);
+  border-radius: 12px;
+}
+.dida-cal .dc-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: 32px repeat(var(--dc-weeks), minmax(86px, 1fr));
+  height: 100%;
+}
+.dida-cal [data-mode="week"] .dc-grid {
+  height: auto;
+  min-height: 100%;
+  grid-template-rows: 32px minmax(min-content, 1fr);
+}
+.dida-cal .dc-board.dc-scrolling {
+  overflow-anchor: none;
+  overscroll-behavior-y: contain;
+  scroll-behavior: auto;
+}
+.dida-cal .dc-scrolling .dc-grid.dc-stream {
+  height: auto;
+  grid-template-rows: 32px repeat(var(--dc-tracks), var(--dc-row));
+}
+.dida-cal .dc-week-row {
+  grid-column: 1 / -1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.dida-cal .dc-week-row .dc-cell { cursor: grab; }
+.dida-cal .dc-board.dc-panning, .dida-cal .dc-board.dc-panning * { cursor: grabbing; }
+.dida-cal .dc-week-row .dc-cell::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  /* Cover the cell dividers so the perimeter stays one continuous hairline. */
+  inset: -1px -1px 0 0;
+  border: 0 solid color-mix(in srgb, var(--dc-accent) 38%, var(--background-primary));
+}
+.dida-cal .dc-week-row .dc-cell:last-child::before { right: 0; }
+.dida-cal .dc-cell.dc-line-left:not(:first-child)::before { left: -1px; }
+.dida-cal .dc-cell.dc-line-top::before { border-top-width: 1px; }
+.dida-cal .dc-cell.dc-line-right::before { border-right-width: 1px; }
+.dida-cal .dc-cell.dc-line-bottom::before { border-bottom-width: 1px; }
+.dida-cal .dc-cell.dc-line-left::before { border-left-width: 1px; }
+.dida-cal .dc-week-row .dc-cell[aria-current="date"] { box-shadow: none; }
+.dida-cal .dc-weekday {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  text-align: center;
+  line-height: 32px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--dc-muted);
+  background: var(--dc-panel);
+}
+.dida-cal .dc-weekday:nth-child(n+6) { color: var(--dc-accent-text); }
+.dida-cal .dc-cell {
+  position: relative;
+  min-width: 0;
+  border-top: 1px solid var(--dc-divider);
+  cursor: default;
+  touch-action: manipulation;
+}
+.dida-cal .dc-cell:not(:nth-child(7n)) { border-right: 1px solid var(--dc-divider); }
+.dida-cal .dc-cell:is(:nth-child(7n), :nth-child(7n - 1)) {
+  background: color-mix(in srgb, var(--background-secondary) 50%, transparent);
+}
+.dida-cal .dc-cell.dc-outside { background: var(--dc-panel); }
+.dida-cal .dc-cell[aria-current="date"] {
+  background: var(--dc-tint);
+  box-shadow: inset 0 2px var(--dc-accent);
+}
+.dida-cal .dc-date { gap: 2px; height: 31px; padding: 3px 5px; }
+.dida-cal .dc-date button { height: 22px; padding: 0 4px; }
+.dida-cal .dc-number { min-width: 22px; gap: 0; border-radius: 12px; color: var(--dc-ink); font-weight: 550; }
+.dida-cal:lang(en) .dc-month { margin-inline-end: 0.25em; }
+.dida-cal .dc-outside .dc-number { color: var(--text-faint); }
+.dida-cal .dc-cell[aria-current="date"] .dc-number { background: var(--dc-accent); color: var(--text-on-accent); }
+.dida-cal .dc-add { opacity: 0; margin-left: auto; color: var(--dc-accent-text); pointer-events: none; }
+.dida-cal .dc-more { color: var(--dc-accent-text); font-size: 12px; background: var(--dc-tint); }
+.dida-cal .dc-cell:hover .dc-add, .dida-cal .dc-add:focus-visible { opacity: 1; pointer-events: auto; }
+.dida-cal .dc-cell.dc-drop { outline: 2px solid var(--dc-accent); outline-offset: -2px; }
+
+/* One row is 27px including margins. Project colour and priority are independent. */
+.dida-cal .dc-task {
+  --dc-bg: color-mix(in srgb, var(--dc-color) 12%, var(--background-primary));
+  position: relative;
+  height: 24px;
+  padding-left: 6px;
+  margin: 0 5px 3px;
+  gap: 6px;
+  background: var(--dc-bg);
+  border-left: 3px solid var(--dc-color);
+  border-radius: 5px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.dida-cal .dc-task:is(:hover, :focus-within) {
+  --dc-bg: color-mix(in srgb, var(--dc-color) 22%, var(--background-primary));
+}
+.dida-cal .dc-task.dc-selected {
+  outline: 1px solid var(--dc-color);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--dc-color) 20%, var(--background-primary));
+}
+.dida-cal .dc-task.dc-selected .dc-open:focus-visible { outline: none; }
+.dida-cal .dc-progress {
+  color: var(--dc-muted);
+  font-size: 11px;
+  margin-left: auto;
+  padding: 0 4px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--background-primary) 65%, transparent);
+}
+.dida-cal .dc-task input[type="checkbox"] { width: 13px; height: 13px; border-radius: 4px; }
+.dida-cal [data-priority="5"] { --dc-priority: var(--color-red); }
+.dida-cal [data-priority="3"] { --dc-priority: var(--color-orange); }
+.dida-cal [data-priority="1"] { --dc-priority: var(--color-blue); }
+.dida-cal .dc-task:not([data-priority="0"]) input { border-color: var(--dc-priority); }
+.dida-cal .dc-open, .dida-cal .dc-open:hover {
+  height: 100%;
+  padding: 0 4px 0 0;
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-start;
+  overflow: hidden;
+  color: var(--dc-ink);
+  background: transparent;
+}
+.dida-cal .dc-grid .dc-open { scroll-margin-top: 36px; }
+.dida-cal .dc-grid .dc-task {
+  margin-inline-start: calc(5px + min(26%, var(--dc-depth, 0) * 13px));
+}
+.dida-cal .dc-grid .dc-fold {
+  width: 19px;
+  height: 100%;
+  padding: 0;
+  margin-inline: -5px -4px;
+  color: var(--dc-accent-text);
+  border-radius: 4px;
+}
+.dida-cal .dc-grid .dc-fold svg { width: 14px; height: 14px; }
+.dida-cal :is(.dc-title, .dc-project, .dc-tags, .dc-status) {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dida-cal .dc-time { color: var(--dc-muted); font-size: 0.92em; }
+.dida-cal .dc-task svg { width: 12px; height: 12px; }
+.dida-cal .dc-finished { opacity: .63; }
+.dida-cal .dc-finished .dc-title { text-decoration: line-through; }
+.dida-cal .dc-edit { padding: 0 5px; height: 100%; }
+.dida-cal .dc-grid .dc-edit {
+  position: absolute;
+  right: 0;
+  opacity: 0;
+  color: var(--dc-ink);
+  background: var(--dc-bg);
+  pointer-events: none;
+}
+.dida-cal .dc-grid .dc-task:hover .dc-edit,
+.dida-cal .dc-grid .dc-edit:focus-visible { opacity: 1; pointer-events: auto; }
+
+.dida-cal .dc-list { min-height: 100%; padding: 10px 14px; }
+.dida-cal .dc-list section + section { margin-top: 15px; }
+.dida-cal .dc-list-date { justify-content: space-between; margin-bottom: 5px; font-weight: 600; }
+.dida-cal .dc-project-header { gap: 6px; }
+.dida-cal .dc-project-header button { font-weight: 500; }
+.dida-cal .dc-project-header::before, .dida-cal .dc-detail-project::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--dc-color);
+}
+.dida-cal .dc-project-header .dc-project-name {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 4px;
+  padding: 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dc-ink);
+}
+.dida-cal .dc-project-name .dc-icon { order: 2; color: var(--dc-muted); }
+.dida-cal .dc-project-name .dc-label, .dida-cal span.dc-project-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dida-cal .dc-project-header span.dc-project-name { display: block; }
+.dida-cal .dc-count {
+  color: var(--dc-muted);
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 20px;
+  padding-inline: 4px;
+  line-height: 19px;
+  text-align: center;
+  background: var(--background-secondary);
+  border-radius: 6px;
+  margin-inline-end: auto;
+}
+.dida-cal .dc-project-header .dc-project-add { color: var(--dc-accent-text); }
+.dida-cal .dc-list .dc-task {
+  margin: 0 0 4px;
+  padding: 0 9px;
+  height: 41px;
+  font-size: 14px;
+  gap: 10px;
+  margin-inline-start: calc(var(--dc-depth, 0) * 18px);
+  border-radius: 7px;
+}
+.dida-cal [data-mode="lists"] .dc-task:not(:hover, :focus-within, .dc-selected) {
+  --dc-bg: var(--dc-panel);
+  border-color: transparent;
+}
+.dida-cal .dc-list .dc-task input[type="checkbox"] { width: 15px; height: 15px; }
+/* Reserve the same toggle gutter for branches and leaves at each depth. */
+.dida-cal .dc-list .dc-tree .dc-task { padding-inline-start: 36px; }
+.dida-cal .dc-list .dc-fold { position: absolute; inset-inline-start: 8px; width: 21px; padding: 0; }
+.dida-cal .dc-list .dc-open { gap: 10px; }
+.dida-cal .dc-list .dc-title { flex: 1; text-align: start; }
+.dida-cal .dc-list :is(.dc-project, .dc-tags) { max-width: 20%; font-size: 12px; color: var(--dc-muted); }
+.dida-cal .dc-list .dc-time { flex: none; }
+.dida-cal [data-mode="lists"] :is(.dc-time, .dc-tags) { order: 2; font-size: 12px; }
+.dida-cal [data-mode="lists"] .dc-time { order: 3; }
+.dida-cal .dc-overdue :is(.dc-list-date, .dc-time) { color: var(--text-error); }
+.dida-cal .dc-overdue .dc-list-date { height: 29px; padding: 0 7px; }
+.dida-cal .dc-list .dc-edit svg { width: 15px; height: 15px; }
+.dida-cal .dc-empty {
+  display: grid;
+  justify-items: center;
+  color: var(--dc-muted);
+  padding-top: 55px;
+  gap: 12px;
+}
+.dida-cal .dc-empty svg { width: 32px; height: 32px; opacity: .75; }
+.dida-cal .dc-empty button { color: var(--dc-accent-text); }
+
+/* Placement is measured in the current pane. Only the contents scroll, so
+   the pointer stays aligned with the clicked task. */
+.dida-cal .dc-detail {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  width: min(350px, 100% - 16px);
+  max-height: calc(100% - 16px);
+  border-radius: 14px;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 6%), 0 10px 32px rgb(0 0 0 / 14%);
+}
+.dida-cal .dc-detail[hidden] { display: none; }
+.dida-cal .dc-detail-body {
+  box-sizing: border-box;
+  max-height: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 13px 15px;
+  border: 1px solid var(--dc-line);
+  border-radius: inherit;
+  background: var(--background-primary);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.dida-cal .dc-detail::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--background-primary);
+  border: solid var(--dc-line);
+  border-width: 1px 0 0 1px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(var(--dc-angle));
+}
+.dida-cal .dc-detail[data-side="right"]::after { left: 0; top: var(--dc-tip); --dc-angle: -45deg; }
+.dida-cal .dc-detail[data-side="left"]::after { left: 100%; top: var(--dc-tip); --dc-angle: 135deg; }
+.dida-cal .dc-detail[data-side="above"]::after { top: 100%; left: var(--dc-tip); --dc-angle: 225deg; }
+.dida-cal .dc-detail[data-side="below"]::after { top: 0; left: var(--dc-tip); --dc-angle: 45deg; }
+.dida-cal :is(.dc-detail-head, .dc-related, .dc-detail-actions) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dida-cal .dc-detail-head { margin-bottom: 7px; font-size: 16px; }
+.dida-cal .dc-detail-head strong { flex: 1; min-width: 0; font-weight: 620; user-select: text; }
+.dida-cal .dc-detail-actions { flex-wrap: wrap; gap: 6px; margin: 13px 0 2px; }
+.dida-cal .dc-detail-actions button { background: var(--dc-panel); color: var(--dc-ink); }
+.dida-cal:lang(en) .dc-detail-actions .dc-delete:nth-child(4):has(svg) .dc-label { display: none; }
+.dida-cal .dc-detail-actions button:hover { background: var(--dc-hover); }
+.dida-cal .dc-detail-actions .dc-note { color: var(--text-on-accent); background: var(--dc-accent); padding-inline: 10px; }
+.dida-cal .dc-detail-actions .dc-note:hover { background: var(--interactive-accent-hover); }
+.dida-cal :is(.dc-about, .dc-when, .dc-related small) { color: var(--dc-muted); font-size: 12px; }
+.dida-cal .dc-when { gap: 6px; }
+.dida-cal .dc-about { flex-wrap: wrap; gap: 5px 10px; margin-top: 7px; }
+.dida-cal .dc-about:empty { display: none; }
+.dida-cal .dc-about :is(.dc-detail-project, .dc-repeat) { display: inline-flex; align-items: center; gap: 5px; }
+.dida-cal .dc-about .dc-priority {
+  color: color-mix(in srgb, var(--dc-priority) 55%, var(--dc-ink));
+  background: color-mix(in srgb, var(--dc-priority) 12%, transparent);
+  padding: 0 5px;
+  border-radius: 5px;
+}
+.dida-cal .dc-detail-tag { color: var(--dc-accent-text); }
+.dida-cal .dc-content {
+  white-space: pre-wrap;
+  user-select: text;
+  padding: 8px;
+  margin-top: 9px;
+  max-height: 11em;
+  overflow: auto;
+  border-radius: 6px;
+  background: var(--background-secondary);
+}
+.dida-cal .dc-detail .dc-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 12px;
+  margin: 13px 0 5px;
+  border-top: 1px solid var(--dc-divider);
+}
+.dida-cal .dc-heading span { font-size: 12px; font-weight: 500; color: var(--dc-muted); }
+.dida-cal .dc-heading::after {
+  content: "";
+  margin-inline-start: auto;
+  width: 29%;
+  height: 4px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--dc-accent) var(--dc-progress), var(--dc-line) var(--dc-progress));
+}
+.dida-cal .dc-parent { max-width: 100%; color: var(--dc-accent-text); }
+.dida-cal .dc-parent .dc-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dida-cal .dc-related { min-height: 30px; padding: 3px; border-radius: 6px; cursor: pointer; }
+.dida-cal .dc-related:hover { background: var(--dc-hover); }
+.dida-cal .dc-related button { flex: 1; min-width: 0; height: auto; color: inherit; text-align: start; justify-content: start; white-space: normal; padding: 3px 1px; }
+.dida-cal .dc-related small { flex: none; }
+.dida-cal .dc-related input:checked + :is(span, button) { color: var(--dc-muted); text-decoration: line-through; }
+.dida-cal .dc-child { color: var(--dc-accent-text); margin-top: 8px; }
+.dida-cal .dc-footer {
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  color: var(--dc-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.dida-cal .dc-footer-status { flex: 1 1 96px; min-width: 0; gap: inherit; }
+.dida-cal .dc-footer-status:has(> :nth-child(2)) { flex-basis: 180px; }
+.dida-cal .dc-footer .dc-status { margin-inline-end: auto; min-width: 0; }
+.dida-cal .dc-footer-tools { flex: none; gap: 4px; margin-inline-start: auto; }
+.dida-cal .dc-footer-sync { display: contents; }
+.dida-cal .dc-status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-inline: 2px 7px;
+  background: var(--text-faint);
+}
+.dida-cal [data-state="ready"] .dc-status::before { background: var(--color-green, #2aa783); }
+.dida-cal [data-state="error"] .dc-status::before { background: var(--text-error); }
+.dida-cal [data-state="syncing"] .dc-status::before { background: var(--dc-accent); }
+.dida-cal .dc-footer .dc-warning { color: var(--text-error); }
+@media (prefers-reduced-motion: no-preference) {
+  .dida-cal .dc-busy .dc-icon { animation: dc-spin 1.5s linear infinite; }
+  .dida-cal :is(.dc-task, button) { transition: background-color .12s ease, color .12s ease; }
+}
+@keyframes dc-spin { to { transform: rotate(360deg); } }
+
+@media (hover: hover) {
+  @container dida-calendar (min-width: 720px) {
+    .dida-cal:not(:has(.dc-selected)) .dc-cell:hover:not(:has(.dc-task, .dc-date:hover), .dc-drop)::after {
+      content: attr(data-create-hint);
+      display: block;
+      line-height: 16px;
+      padding-block: 5px;
+      font-size: 12px;
+      text-align: center;
+      color: var(--dc-accent-text);
+      background: var(--dc-tint);
+      margin: 0 5px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .dida-cal .dc-add { opacity: 1; pointer-events: auto; }
+}
+/* Long month names and English tabs need more room before the header can fit in one row. */
+@container dida-calendar (min-width: 836px) and (max-width: 980px) {
+  .dida-cal:lang(en) .dc-tabs { order: 3; width: 100%; }
+  .dida-cal:lang(en) .dc-tabs button { flex: 1 1 auto; }
+}
+@container dida-calendar (max-width: 835px) {
+  .dida-cal .dc-header { gap: 10px; }
+  .dida-cal .dc-tabs { order: 3; width: 100%; }
+  .dida-cal .dc-tabs button { flex: 1 1 auto; padding: 0 4px; }
+  .dida-cal .dc-grid .dc-time, .dida-cal .dc-grid .dc-open .dc-icon, .dida-cal .dc-project-new .dc-label { display: none; }
+  .dida-cal .dc-grid .dc-task {
+    margin-inline: calc(3px + min(22%, var(--dc-depth, 0) * 8px)) 3px;
+    gap: 4px;
+    padding-left: 3px;
+    font-size: 12px;
+  }
+  .dida-cal .dc-grid .dc-fold { margin-inline: -3px -2px; width: 16px; }
+  .dida-cal .dc-date:has(.dc-more) .dc-add { display: none; }
+  .dida-cal .dc-date .dc-add svg { width: 13px; height: 13px; }
+  .dida-cal .dc-more { margin-left: auto; }
+  .dida-cal .dc-grid .dc-progress { display: none; }
+}
+@container dida-calendar (max-width: 670px) {
+  .dida-cal:lang(en) .dc-date:has(.dc-more) .dc-month { display: none; }
+}
+@container dida-calendar (max-width: 540px) {
+  .dida-cal .dc-new { width: 30px; padding: 0; height: 30px; }
+  .dida-cal .dc-new .dc-label, .dida-cal .dc-list .dc-tags, .dida-cal .dc-list .dc-project, .dida-cal .dc-month,
+  .dida-cal .dc-grid .dc-edit, .dida-cal .dc-grid .dc-task input, .dida-cal .dc-search .dc-icon { display: none; }
+  .dida-cal .dc-grid .dc-task {
+    margin-inline: calc(1px + min(16%, var(--dc-depth, 0) * 4px)) 1px;
+    padding-inline: 2px;
+    border-width: 2px;
+    font-size: 11px;
+  }
+  .dida-cal .dc-grid .dc-fold { margin-inline: -2px -4px; width: 13px; }
+  .dida-cal .dc-grid .dc-fold svg { width: 12px; height: 12px; }
+  .dida-cal .dc-grid .dc-open { padding: 0; }
+  .dida-cal .dc-date { padding-inline: 0; gap: 0; }
+  .dida-cal .dc-date button { min-width: 0; padding: 0 2px; font-size: 11px; }
+  .dida-cal .dc-date .dc-number { min-width: 20px; }
+  .dida-cal .dc-more { overflow: hidden; }
+  .dida-cal .dc-nav button { padding-inline: 4px; }
+  .dida-cal .dc-jump { font-size: 16px; margin-right: 0; }
+  .dida-cal .dc-filters, .dida-cal .dc-footer, .dida-cal .dc-tabs { gap: 4px; font-size: 12px; }
+  .dida-cal .dc-search { padding-inline: 5px; flex-basis: 90px; }
+  .dida-cal .dc-picker { max-width: 49%; }
+  .dida-cal .dc-project-tools button { padding: 0 5px; }
+  .dida-cal .dc-project-header { gap: 3px; }
+  .dida-cal .dc-tabs button { padding: 0 2px; gap: 2px; }
+  .dida-cal .dc-tabs { flex-wrap: wrap; }
+  .dida-cal .dc-footer button { padding-inline: 4px; }
+  .dida-cal .dc-list { padding: 6px; }
+  .dida-cal .dc-list .dc-task { gap: 6px; padding: 0 4px; margin-inline-start: calc(var(--dc-depth, 0) * 10px); }
+  .dida-cal .dc-list .dc-tree .dc-task { padding-inline-start: 26px; }
+  .dida-cal .dc-list .dc-fold { inset-inline-start: 1px; }
+  .dida-cal [data-mode="lists"] .dc-open { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 6px; }
+  .dida-cal [data-mode="lists"] .dc-time { grid-row: 2; grid-column: 1; text-align: start; }
+  .dida-cal [data-mode="lists"] .dc-open .dc-icon { display: none; }
+  .dida-cal .dc-list .dc-time { font-size: 11px; }
+  .dida-cal .dc-overdue .dc-open { flex-direction: column; gap: 0; align-items: stretch; justify-content: center; }
+  .dida-cal .dc-overdue .dc-time { text-align: start; }
+  .dida-cal .dc-overdue .dc-title { flex: none; }
+  .dida-cal .dc-overdue .dc-open .dc-icon { display: none; }
+}
+@container dida-calendar (max-width: 430px) {
+  .dida-cal:lang(en) .dc-filters { flex-wrap: wrap; }
+  .dida-cal:lang(en) .dc-picker { max-width: calc(100% - 126px); }
+  .dida-cal:lang(en) .dc-search { order: 3; flex-basis: 100%; max-width: none; }
+}
+@container dida-calendar (max-width: 345px) {
+  .dida-cal .dc-header { gap: 5px; }
+  .dida-cal .dc-nav { gap: 1px; }
+  .dida-cal .dc-nav button { padding-inline: 2px; }
+  .dida-cal .dc-jump { font-size: 14px; gap: 1px; }
+  .dida-cal .dc-filters { flex-wrap: wrap; }
+  .dida-cal .dc-picker { max-width: calc(100% - 94px); }
+  .dida-cal .dc-search { order: 3; flex-basis: 100%; max-width: none; }
+  .dida-cal .dc-date .dc-add { padding: 0; }
+  .dida-cal .dc-date .dc-more { padding: 0; font-size: 10px; }
+}

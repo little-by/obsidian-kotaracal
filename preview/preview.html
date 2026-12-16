@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:; form-action 'none'; base-uri 'none'">
+  <title data-en="KotaraCal · Offline demo">KotaraCal · 离线体验</title>
+  <style>/* CSS */</style>
+</head>
+<body>
+  <header class="preview-header">
+    <div class="brand">
+      <!-- brand-icon -->
+      <h1>KotaraCal</h1>
+    </div>
+    <span class="badge" data-en="Offline demo">离线体验</span>
+    <span class="disclaimer" data-en="Reloading or switching languages resets the demo">仅含示例任务，刷新或切换语言后重置</span>
+    <button class="help" type="button" data-en="User guide">使用教程</button>
+    <button class="language" type="button" title="切换语言并重置示例" data-en-title="Switch language and reset the demo">English</button>
+    <button class="appearance" type="button" aria-haspopup="dialog" aria-controls="appearance"><span data-en="Appearance">外观</span></button>
+    <button class="theme" type="button" aria-label="切换深浅色" data-en-aria-label="Toggle light and dark mode" title="切换深浅色" data-en-title="Toggle light and dark mode"></button>
+  </header>
+  <main id="calendar"></main>
+
+  <dialog id="appearance" aria-labelledby="appearance-title">
+    <header>
+      <h2 id="appearance-title" data-en="Calendar appearance">日历外观</h2>
+      <button class="dismiss" type="button" data-close aria-label="关闭外观设置" data-en-aria-label="Close appearance settings"></button>
+    </header>
+    <section>
+      <h3 id="palette-title" data-en="Theme">主题</h3>
+      <div class="palette" role="group" aria-labelledby="palette-title"></div>
+    </section>
+    <section>
+      <h3 data-en="Background image">背景图片</h3>
+      <div class="wallpaper-row">
+        <img alt="" id="wallpaper-thumbnail" hidden>
+        <span id="wallpaper-name" data-en="Images and SVGs supported">支持图片和 SVG 矢量图</span>
+        <input type="file" id="wallpaper-file" accept=".png,.jpg,.jpeg,.webp,.gif,.avif,.svg" hidden>
+        <button id="choose-image" type="button" data-en="Choose image">选择图片</button>
+        <button id="clear-image" type="button" hidden data-en="Remove">移除</button>
+      </div>
+      <div role="alert"></div>
+      <label class="visibility" data-en="Visibility">
+        背景可见度
+        <input id="wallpaper-opacity" type="range" min="0" max="100" step="1" value="30">
+        <output for="wallpaper-opacity">30%</output>
+      </label>
+      <p data-en="Your image stays on this page and is never uploaded.">图片只在本页显示，不会上传。</p>
+    </section>
+    <section>
+      <label class="levels" data-en="Default depth">默认显示层级
+        <select id="display-levels">
+          <option value="1" data-en="Top level only">仅第 1 级</option>
+          <option value="2" selected data-en="First 2 levels">前 2 级</option>
+          <option value="3" data-en="First 3 levels">前 3 级</option>
+          <option value="4" data-en="First 4 levels">前 4 级</option>
+          <option value="5" data-en="First 5 levels">前 5 级</option>
+          <option value="0" data-en="Expand all">全部展开</option>
+        </select>
+      </label>
+      <p data-en="Root tasks are level 1. Undated subtasks appear under their parent. Use the arrows beside tasks to show or hide subtasks.">顶层算第 1 级。未排期子任务随上级显示，点任务前的箭头收起或展开。</p>
+    </section>
+    <footer>
+      <button id="reset-appearance" type="button" data-en="Reset to defaults">恢复默认</button>
+      <button class="primary" type="button" data-close data-en="Done">完成</button>
+    </footer>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title" data-en="Try KotaraCal">体验 KotaraCal</h2>
+    <p data-en="Try the sample tasks on this page. Reloading resets your changes. This demo never connects to a sync service or writes to your notes.">这里使用虚构任务。所有操作都在当前页面内进行，刷新后重置，不会连接同步服务或写入真实笔记。</p>
+    <h3 data-en="Schedule tasks">安排任务</h3>
+    <p data-en="In month or week view, turn on Continuous scroll at the bottom right. Use a wheel, a trackpad or drag a blank area to scroll. A thin line outlines the current range. Turn it off to page through dates again.">月历和周历可在右下角切换「连续滚动」，用滚轮、触控板或拖动空白处连续浏览。浅色实线标出当前范围，再点一次恢复分页。</p>
+    <p data-en="Click a date to see the day. Double-click a blank area in month or week view or use + to create a task. Drag to reschedule, click the pencil to edit and select Show completed to see finished tasks.">点击日期查看当天的所有任务，双击月历或周历空白处新建，也可以直接点加号。拖动任务可以改期，点铅笔可以编辑。勾选后，可通过「显示已完成」查看。</p>
+    <p data-en="Use New list beside the filter to choose a color or set the default list. Open Lists to rename, recolor or collapse groups.">点筛选框旁的「新建清单」可以选颜色，设置默认清单。切换到「清单」可重命名、改色或折叠分组。</p>
+    <h3 data-en="Inspect tasks and notes">查看任务与笔记</h3>
+    <p data-en="Click a task to open its details. Click the title, date, list, priority or tags to edit. Moving related tasks between lists requires confirmation. Use ↑ and ↓ to browse, Tab to enter the panel and Esc to cancel an edit or close the panel.">单击任务，详情会在旁边展开。直接点标题、日期、清单名、优先级或标签即可修改。更换清单时，父子任务需确认整组移动。按 ↑ ↓ 连续查看，按 Tab 进入详情。按 Esc 先取消快捷编辑，再按一次关闭详情。</p>
+    <p data-en="Double-click a task, press Enter or select Open note. Change dida-title or the note body, save it and check the task title and description.">双击任务或按 Enter 打开示例笔记。小屏幕上也可以点详情中的「打开笔记」。试着修改 dida-title 或正文，保存后查看任务标题和描述。</p>
+    <h3 data-en="Subtasks and appearance">任务分级与外观</h3>
+    <p data-en="In Lists, expand Update portfolio and Select photos to see Choose cover at level 3. Double-click to explore linked notes. Open Pack bags to try the checklist.">在「清单」中展开「整理作品集」和「筛选项目照片」，查看第 3 级的「挑选封面」。双击任务可在笔记里查看父子双链。「收拾行李」的详情中可以勾选检查项。</p>
+    <p data-en="Choose Appearance at the top to adjust the default depth, theme and background. Settings reset on reload.">点顶部「外观」可以调整默认显示层级、主题和背景图片。预览中的设置刷新后重置。</p>
+    <h3 id="guide-sync" tabindex="-1" data-en="Sync in Obsidian">在 Obsidian 中同步</h3>
+    <p data-en="Local lists stay in your vault. To sync tasks, open Settings → KotaraCal → User guide in Obsidian and connect a CalDAV task calendar or a dedicated WebDAV folder. Choose that list when creating a task.">本地清单只保存在笔记库中。要跨设备同步，可在 Obsidian 打开「设置 → KotaraCal → 使用教程」，按说明连接 CalDAV 任务日历或 WebDAV 专用目录。新建任务时选择已连接的清单。</p>
+    <p data-en="To use KotaraCal on Android, connect both devices to the same dedicated WebDAV folder and sync manually on your phone. This demo cannot connect to your server.">要与 Android 版 KotaraCal 同步，请在两端连接同一个 WebDAV 专用目录，再在手机上手动同步。此演示页无法连接你的服务器。</p>
+    <p data-en="For two-way sync with Markdown checkboxes, choose a file or folder and enable the option in the plugin settings. This demo has no access to your vault.">要把笔记中的原生复选框任务纳入双向同步，请在 Obsidian 插件设置中指定文件或文件夹并开启该选项。离线预览不读取你的笔记库。</p>
+    <details>
+      <summary data-en="About KotaraCal and rights reports">关于 KotaraCal 与权利反馈</summary>
+      <p data-en="KotaraCal is an independent project. Obsidian and the operators of compatible services do not endorse it. Report concerns in the release repository’s Issues section or through the publishing platform. Identify the affected material and keep personal documents and credentials private. The maintainer will review reports and promptly correct, replace, remove or withdraw infringing material.">KotaraCal 是独立项目，未获 Obsidian 或兼容服务运营方的官方背书。如发现疑似侵权内容，请在发布仓库 Issues 中注明具体位置，或通过发布平台投诉。请勿公开证件、授权书或口令。维护者会核查并及时更正、替换、删除或下架确认侵权的内容。</p>
+    </details>
+    <footer><button class="primary" type="button" data-close data-en="Back to calendar">返回日历</button></footer>
+  </dialog>
+  <dialog id="remove" aria-labelledby="remove-title">
+    <h2 id="remove-title" data-en="Delete sample task?">删除示例任务？</h2>
+    <p id="remove-summary"></p>
+    <ul class="dida-removal-list"></ul>
+    <label data-en="Also delete these subtasks"><input type="checkbox"> 同时删除以上子任务</label>
+    <footer>
+      <button type="button" data-close data-en="Cancel">取消</button>
+      <button type="button" id="remove-confirm" data-en="Delete">确认删除</button>
+    </footer>
+  </dialog>
+  <dialog id="project" aria-labelledby="project-title">
+    <h2 id="project-title" data-en="New list">新建清单</h2>
+    <div id="project-form"></div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form autocomplete="off">
+      <h2 id="editor-title" data-en="New task">新建任务</h2>
+      <input name="title" class="task-title" aria-label="任务标题" data-en-aria-label="Task title" placeholder="任务标题" data-en-placeholder="Task title" required autofocus>
+      <div class="pair">
+        <div class="preview-project"><label data-en="List">清单<select name="project"></select></label><button type="button" id="add-list" data-en="+ New">＋ 新建</button></div>
+        <label data-en="Priority">优先级<select name="priority">
+          <option value="0" data-en="No priority">无优先级</option><option value="1" data-en="Low">低</option><option value="3" data-en="Medium">中</option><option value="5" data-en="High">高</option>
+        </select></label>
+      </div>
+      <label class="check" data-en="All day"><input type="checkbox" name="all">全天</label>
+      <div class="pair">
+        <label data-en="Start">开始<input name="start" type="date"></label>
+        <label data-en="End (inclusive)">结束（含当天）<input name="end" type="date"></label>
+      </div>
+      <label data-en="Tags">标签<input name="tags" placeholder="用逗号分隔" data-en-placeholder="Separate with commas"></label>
+      <label data-en="Description">描述<textarea name="content" rows="3"></textarea></label>
+      <div role="alert"></div>
+      <footer>
+        <button type="button" data-close data-en="Cancel">取消</button>
+        <button type="submit" class="primary" data-en="Save">保存</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="note" aria-labelledby="note-title">
+    <form autocomplete="off">
+      <h2 id="note-title" data-en="Task note">任务笔记</h2>
+      <div class="filename"></div>
+      <div id="related-notes"></div>
+      <textarea name="markdown" aria-label="Markdown 笔记" data-en-aria-label="Markdown note" spellcheck="false"></textarea>
+      <p data-en="Edit dida-title to change the task title. The note body below the properties syncs with the task description.">修改 dida-title 会更新标题。此示例使用正文同步模式，属性区下方的正文对应任务描述。</p>
+      <div role="alert"></div>
+      <footer>
+        <button type="button" data-close data-en="Close">关闭</button>
+        <button type="submit" class="primary" data-en="Save note">保存笔记</button>
+      </footer>
+    </form>
+  </dialog>
+  <script>/* JS */</script>
+</body>
+</html>
