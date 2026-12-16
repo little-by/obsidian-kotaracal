@@ -2,45 +2,55 @@
 
 English · [简体中文](PRIVACY.zh-CN.md) · [User guide](README.md) · [Disclaimer](DISCLAIMER.md)
 
-Applies to the default KotaraCal 0.8.1 Obsidian plugin and its offline demo. **You can use the calendar offline.** The standalone demo runs in your browser with sample tasks. It cannot access your vault or connected services. A background image selected in the demo stays on the page. Reloading or switching languages resets the demo.
+KotaraCal 0.9.0 works offline in Obsidian without an account. **Tasks in local lists stay in your vault.** Connecting a CalDAV or WebDAV list or changing your default list does not upload tasks from local lists.
+
+The plugin has no developer-operated relay, analytics or advertising service. The maintainers receive no credentials, notes, tasks or usage reports through the plugin. The standalone plugin demo, `preview.html`, uses fictional tasks and cannot access your vault or connected services. A background image selected in the demo stays on that page. Reloading or switching languages resets the examples.
+
+## Before connecting a service
+
+Each synced list connects directly to the DAV server you specify. Choose a trusted HTTPS address and a dedicated folder or task calendar for each list. The plugin allows HTTP only for local loopback tests.
+
+**Test read access sends your username and app password** to the server using HTTP Basic authentication. The plugin requests resource names and version tags (ETags) from the selected collection. This can include unrelated filenames. The test uploads no tasks.
+
+HTTPS protects data in transit. The plugin writes readable task files on the server. Administrators and anyone with read access may see descriptions and synced note bodies. An Android client connected to the same WebDAV folder can read them too.
 
 ## Where data goes
 
-The plugin has no developer-operated relay, analytics or advertising service. The maintainers receive no credentials, notes, tasks or usage reports through the plugin. A public issue, screenshot or recording can still disclose whatever you include in it. Use fictional data and omit tokens, DAV URLs, usernames, passwords, headers, names, paths, notes and cache files.
-
-**Local lists** stay in this vault. Connecting a DAV list or changing the default list does not move existing local tasks.
-
-**Upgrading from a previous version.** The default plugin disables the Dida365 connection. It does not read the old token or send sync requests to that service. Keep the prior account’s cache, linked notes and stored credentials private. This update does not revoke tokens, erase data on the service or forward that account’s tasks to DAV. The source still contains the earlier integration.
-
-**CalDAV and WebDAV** are optional. Each DAV task goes to its own list. The configured DAV server receives your username and app password through HTTP Basic authentication, including during **Test read access**. Use a trusted HTTPS server. HTTP is allowed only for loopback tests. The plugin writes plaintext task data on the server. Administrators and anyone with read access to the collection may see descriptions and synced note bodies.
-
-| When | What the plugin does |
+| Action | What the plugin sends or receives |
 | --- | --- |
-| Testing a DAV list | Requests resource names and version tags (ETags) for the selected collection. The test writes no tasks. A folder listing can include unrelated filenames. |
-| Syncing a DAV list | Reads task resources and sends changes. CalDAV uses `VTODO` tasks and excludes events. WebDAV uses only `kotaracal-<UUID>.json` files in the selected folder. Neither uploads the whole vault. |
-| Syncing tasks | Reads and updates the tasks on a list, including identifiers, titles, descriptions, dates, times, time zones, priorities, tags, repeat rules, completion, parent relationships and checklist items. Members of shared lists may see the synced content. |
-| Syncing a linked note | Uses the task properties and your choice of description source. **Body sync sends all Markdown outside the properties**, including link targets, embedded references, private comments and checkbox text. **Property sync** uses only `dida-content` for the description. The plugin does not upload linked attachment files, background images or generated parent and child link properties. |
-| Including Markdown checkboxes | Reads the selected file or folder and its subfolders locally. It can create tasks from eligible lines, including completed ones. Titles, dates, completion and nesting become task data. Surrounding paragraphs are excluded from checkbox uploads. |
-| Deleting synced DAV tasks | Sends confirmed operations to the relevant service immediately, even with automatic sync disabled. |
+| Sync a list | CalDAV handles `VTODO` tasks and excludes calendar events. WebDAV handles `kotaracal-<UUID>.json` task files in the dedicated folder. Each task syncs only with its own list. |
+| Edit a task | Identifiers, title, description, dates, times, time zone, priority, tags, recurrence rules, completion, parent relationships and checklist items. |
+| Sync a note body | New task notes use body sync by default. **All Markdown outside the frontmatter** becomes the description, including link targets, embedded references, comments and checkbox text. |
+| Sync the description property | Only `kotaracal-content` becomes the description. The body stays local. Both modes sync task fields such as the title and dates. |
+| Include Markdown checkboxes | The plugin scans the selected file or folder and subfolders locally. Eligible lines, including completed tasks, can sync titles, dates, completion and nesting. Checkbox sync excludes surrounding paragraphs. |
+| Delete a synced DAV task | The plugin sends a confirmed deletion to the server immediately, even in **Manual only** mode. |
 
-A local path, secret or personal detail typed **inside synced text** can travel with that text. Check both the source and the destination list before confirming. An Android client connected to the same WebDAV folder can read its tasks and any synced note bodies. Use a separate dedicated folder for each list.
-
-## Storage and recovery
-
-The plugin uses the vault’s configuration directory, normally `.obsidian/`. It does not add its own encryption to notes, the task cache or backups. If another tool syncs your vault or device, it can copy these files elsewhere.
-
-- **Credentials.** Obsidian SecretStorage holds each DAV list’s full URL, username and app password. Disconnecting clears the selected connection’s stored credentials. Revoke exposed credentials with the relevant provider.
-- **DAV metadata.** The plugin’s `data.json` stores list names, host, a hash of the protocol, URL and username, resource filenames, ETags, sync status and cached task data. Local metadata and task files can identify you even without the password.
-- **Task data.** `plugins/dida-calendar/data.json` under the configuration directory holds settings, list names, cached tasks, descriptions, sync history, conflicts, pending edits and note or checkbox paths. The cache can retain entries hidden from the calendar. Linked notes contain task properties. Synced checkbox lines get a hidden identifier.
-- **Recovery copies.** The plugin can create JSON snapshots in `plugins/dida-calendar/backups/` before bulk changes and deletions. A snapshot can contain task data and **complete Markdown files**, including private text never uploaded. The plugin keeps up to five snapshots per operation type. Replacing a nonempty note body with a task description can also create a separate Markdown copy beside the note. That copy is outside the JSON retention limit.
-
-Keep the `<!-- dida-private-body-backup -->` comment at the top of a Markdown recovery copy. It tells the checkbox scanner to skip the file even if you rename it. Store recovered content outside the approved checkbox scope when it should stay private.
-
-To recover text, disable the plugin and make a separate copy of the affected files. Open the snapshot in a **local** JSON viewer. Check `createdAt` and `reason`, then find the note by its `path` in `files`. Compare its `source` text with the current note. Copy back only what you need. Avoid duplicating task IDs or checkbox markers. Review the remote list separately before resuming sync in manual mode. A local copy cannot undo changes on the service. Keep an independent vault backup.
+Task sync excludes the rest of the vault, linked attachment files, background images and generated parent and child link properties. **Private details typed into synced text travel with it.** Check the description, destination list and folder permissions before confirming.
 
 ## Your controls
 
-- Review the task and note body scope before enabling each DAV list. Canceling during setup preserves the previous settings. Canceling during sync pauses automatic retries for this session until you click **Sync** or save settings again. For private writing, use **Sync dida-content only** for new notes. For an existing note, choose **Note sync** in task details. Changing the default leaves existing notes unchanged.
-- Checkbox sync starts off. Confirm the scope and estimated imports before enabling it. Confirm again if you change the path, destination list or excluded task notes folder. Later additions within that scope may sync too. Disabling the option pauses sync and leaves existing tasks and notes in place.
-- Choose **Manual only** to turn off periodic, startup and edit-triggered sync. The default automatic interval is five minutes. Use **Manage lists** to pause individual DAV lists. Disconnect each service or list to stop new authenticated requests. These changes do not retract previous uploads.
-- To remove local records, disconnect first, back up pending work and disable the plugin. You can then remove unneeded snapshots, Markdown copies and, if you intend to reset settings and task history, `data.json`. Removing that cache loses pending edits and sync history. Review linked notes, checkbox markers, trash and other backup systems separately. Manage remote records with the relevant service.
+- **Choose a description source.** In **Settings → KotaraCal**, select **Sync kotaracal-content only** for new notes to keep their bodies private. For an existing note, use **Note sync** in task details. Changing the default leaves existing notes unchanged.
+- **Limit checkbox sync.** This option starts off. Review the source, destination list and estimated import count before enabling it. New checkboxes within that scope may sync later. Changes to the path, target list or excluded task notes folder require another confirmation. Disabling the option pauses sync and keeps existing notes and tasks.
+- **Choose when to sync.** Automatic sync runs every five minutes by default and can also run at startup and after edits. To decide when to perform the first sync, select **Manual only** under **Automatic sync** and save before connecting a list. Connection tests and confirmed remote deletions still contact the server immediately.
+- **Review or pause.** Check the scope of tasks and descriptions before enabling each DAV list. Canceling setup discards unsaved settings. Canceling a sync review pauses automatic retries for the session until you choose **Sync now** or save settings again. Use **Manage lists** to pause or disconnect individual lists. These controls cannot retract data already uploaded.
+
+## Storage and recovery
+
+Paths below are relative to the vault configuration directory, usually `.obsidian/`. The plugin adds no encryption to notes, the task cache or recovery copies. Vault sync, cloud storage and device backups can copy these files elsewhere.
+
+| Location | Contents |
+| --- | --- |
+| Obsidian SecretStorage | Each DAV list’s full URL, username and app password. Disconnecting clears the saved credentials for that list. Revoke exposed passwords with the service provider. |
+| `plugins/kotaracal/data.json` | Settings, list names, host, a hash of protocol, URL and username, resource filenames, ETags, cached tasks, descriptions, conflicts, pending edits, sync history and linked file paths. This data can identify you even without a password. |
+| Markdown files | Task notes carry `kotaracal-` properties. Synced checkbox lines have hidden identifiers. |
+| `plugins/kotaracal/backups/` | JSON snapshots before batch operations and deletions. A snapshot can contain task data and **complete Markdown files**, including private text never uploaded. The plugin keeps up to five snapshots per operation type. |
+
+Replacing a nonempty note body with a task description can create a separate Markdown copy beside the note. These copies fall outside the JSON retention limit. Keep the `<!-- kotaracal-private-body-backup -->` comment at the top so the checkbox scanner can skip the file even if you rename it. Keep recovered private text outside the approved checkbox scope.
+
+To recover text, disable the plugin and make a separate copy of the affected files. Open the snapshot in a local JSON viewer. Check `createdAt` and `reason`, then locate the note by its `path` in `files`. Compare its `source` with the current note. Restore only what you need to avoid duplicating task IDs or checkbox markers. Check the remote list before resuming sync manually. Local recovery copies cannot undo changes on the server. Keep an independent vault backup.
+
+To clear local records, back up pending work, disconnect lists and disable the plugin before removing snapshots or Markdown copies. Removing `data.json` resets settings and discards cached tasks, pending edits and sync history. Review linked notes, checkbox markers, trash and other backups separately. Manage remote records with the relevant provider.
+
+## Public feedback
+
+Use fictional examples in reports, screenshots and recordings. Omit DAV addresses, usernames, passwords, request headers, names, paths, private notes, caches and backups from public issues. For rights or privacy concerns, see [Rights reports and takedowns](DISCLAIMER.md#rights-reports-and-takedowns).

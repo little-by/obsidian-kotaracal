@@ -792,7 +792,7 @@ export class CalendarView {
         this.dismiss();
         this.dragging = { id: task.id, first: span.dateSource ? day : span.first, day };
         if (event.dataTransfer) {
-          event.dataTransfer.setData("application/x-dida-task", task.id);
+          event.dataTransfer.setData("application/x-kotaracal-task", task.id);
           event.dataTransfer.effectAllowed = "move";
         }
       };

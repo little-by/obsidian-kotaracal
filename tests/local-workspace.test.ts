@@ -159,7 +159,7 @@ test("Default plugin never reads the old secret, changes its notes or contacts t
   const calls: string[] = [];
   const app = {
     workspace: { on() {}, onLayoutReady: (callback: () => void) => callback(), getLeavesOfType: () => [] },
-    metadataCache: { on() {}, getFileCache: () => ({ frontmatter: { "dida-id": linkedId(file.body) } }) },
+    metadataCache: { on() {}, getFileCache: () => ({ frontmatter: { "kotaracal-id": linkedId(file.body) } }) },
     secretStorage: { getSecret: () => calls.push("read"), setSecret: () => calls.push("write") },
     vault: { on() {}, getMarkdownFiles: () => [file], getFileByPath: () => file,
       process: () => calls.push("edit"), cachedRead: () => calls.push("note") },

@@ -38,7 +38,7 @@ function fixture(path = "工作/周计划.md") {
   }
   const app = {
     metadataCache: {
-      getFileCache: (f: File) => ({ frontmatter: { "dida-id": f.cachedId } }),
+      getFileCache: (f: File) => ({ frontmatter: { "kotaracal-id": f.cachedId } }),
     },
     vault: {
       getMarkdownFiles: () => [...files.values()],

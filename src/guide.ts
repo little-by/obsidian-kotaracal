@@ -102,11 +102,11 @@ function example(parent: HTMLElement) {
     property.hidden = useBody;
     output.textContent = useBody
       ? t("任务描述会同步完整正文", "The full body syncs to the task") + " · " + body
-      : t("只用 dida-content 作为描述，正文留在本地", "Only dida-content syncs as the description. The body stays local") + " · " + summary;
+      : t("只用 kotaracal-content 作为描述，正文留在本地", "Only kotaracal-content syncs as the description. The body stays local") + " · " + summary;
   };
   const bodyButton = control(choices, t("正文模式", "Note body"), () => show(true));
   const propertyButton = control(choices, t("属性模式", "Property"), () => show(false));
-  const property = box.createEl("div", { text: "dida-content · " + summary });
+  const property = box.createEl("div", { text: "kotaracal-content · " + summary });
   box.createEl("div", { text: t("笔记正文", "Note body") + " · " + body });
   const output = box.createEl("p", { cls: "kc-guide-output" });
   output.setAttribute("aria-live", "polite");

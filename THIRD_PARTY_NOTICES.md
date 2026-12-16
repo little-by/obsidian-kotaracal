@@ -40,6 +40,14 @@ These direct development dependencies are used outside the installed plugin. See
 
 ## 运行环境与外部服务 · Host and external services
 
-Obsidian 提供插件运行环境、内置图标及密钥存储。默认插件仅支持连接用户指定的 CalDAV 或 WebDAV 服务器。项目许可不授予第三方产品、服务或商标的使用权。请参阅 [Obsidian 品牌指南](https://obsidian.md/brand)、对应服务器的条款和[隐私说明](PRIVACY.zh-CN.md)。源码保留旧版连接实现，相关服务另有[服务条款](https://www.dida365.com/tos)。涉及署名、许可或其他权利问题，请查看[权利反馈与侵权处理](DISCLAIMER.md#权利反馈与侵权处理)。
+KotaraCal 的自有代码按 [MIT 许可证](LICENSE) 提供。该许可不授予第三方产品、服务或商标的使用权。
 
-Obsidian provides the plugin runtime, built-in icons and secret storage. Optional sync in the default plugin uses a CalDAV or WebDAV server you specify. The project license grants no rights to third-party products, services or trademarks. See the [Obsidian brand guidelines](https://obsidian.md/brand), your server provider’s terms and the [privacy notice](PRIVACY.md). The original integration remains in the source and is subject to separate [service terms](https://www.dida365.com/tos). For attribution, licensing or other concerns, see [Rights reports and takedowns](DISCLAIMER.md#rights-reports-and-takedowns).
+Obsidian 提供插件运行环境、内置图标和密钥存储。每个同步清单直连用户指定的 CalDAV 或 WebDAV 服务器。请参阅 [Obsidian 品牌指南](https://obsidian.md/brand)、对应服务的条款和[隐私说明](PRIVACY.zh-CN.md)。源码还提供可选的滴答清单 Open API 接入，默认安装包不包含该网络客户端，启用或分发此接入前请按其[服务条款](https://www.dida365.com/tos)核对授权范围。
+
+Android 应用单独构建，使用系统 WebView 和 Android 平台接口。JDK、Android SDK 和 JVM 测试使用的 Android JSON 库仅用于开发，APK 不打包这些工具。有关署名、许可或其他权利问题，请查看[权利反馈与侵权处理](DISCLAIMER.md#权利反馈与侵权处理)。
+
+The [MIT license](LICENSE) covers KotaraCal’s own code. It grants no rights to third-party products, services or trademarks.
+
+Obsidian provides the plugin runtime, built-in icons and secret storage. Each synced list connects directly to the CalDAV or WebDAV server you choose. See the [Obsidian brand guidelines](https://obsidian.md/brand), your provider’s terms and the [privacy notice](PRIVACY.md). The source includes an optional Dida365 Open API integration whose network client is excluded from the default package. Check its [service terms](https://www.dida365.com/tos) and applicable permissions before enabling or distributing that integration.
+
+The separately built Android app uses the system WebView and Android platform APIs. The JDK, Android SDK and Android JSON library for JVM tests are development tools excluded from the APK. For attribution, licensing or other concerns, see [Rights reports and takedowns](DISCLAIMER.md#rights-reports-and-takedowns).

@@ -195,7 +195,7 @@ test("Local tutorial opens above consent and switching examples cannot grant per
     const first = output.textContent;
     button(zh ? "属性模式" : "Property");
     assert.notEqual(output.textContent, first);
-    assert.match(output.textContent!, /dida-content/);
+    assert.match(output.textContent!, /kotaracal-content/);
     button(zh ? "连接清单" : "Connections");
     assert.match(tutorial.textContent!, /VTODO/);
     button(zh ? "暂停与恢复" : "Controls");

@@ -1,7 +1,7 @@
 import type { App, TFile } from "obsidian";
 import { t } from "./i18n";
 import type { Task } from "./model";
-import { normalizeNativePath } from "./native-tasks";
+import { normalizeNativePath, taskMarker } from "./native-tasks";
 import { TaskNotes } from "./notes";
 import { linkedId } from "./notes-format";
 import type { Entry } from "./sync";
@@ -73,7 +73,7 @@ async function capture(app: App, entries: readonly Entry[], extraPaths: Iterable
     // sufficient reason to copy an unrelated replacement into the snapshot.
     if (!match && !requested.has(path)) {
       const keys = bindings.get(path)!;
-      const markers = source.matchAll(/<!--[ \t]*dida-task:([\w-]+)[ \t]*-->/g);
+      const markers = source.matchAll(new RegExp(taskMarker.source, "g"));
       if (![...markers].some(marker => keys.has(marker[1]))) continue;
     }
     files.push({ path, source });
@@ -96,7 +96,7 @@ export async function backupBatch(
     if (!configDir || configDir.split("/").some(s => !s || s === "." || s === ".." || /[:\\\x00-\x1f]/.test(s))) {
       throw new Error();
     }
-    const folder = configDir + "/plugins/dida-calendar/backups";
+    const folder = configDir + "/plugins/kotaracal/backups";
     if (!await adapter.exists(folder)) await adapter.mkdir(folder);
     // Other files, subfolders and snapshots from a different category must
     // never be pruned. Frequent syncs must not displace a deletion backup.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { App, TFile } from "obsidian";
 import { parse } from "yaml";
 import type { Task } from "../src/model";
-import { linkedId, newNote, readNote, updateLinks, updateNote } from "../src/notes-format";
+import { bindNote, convertDescription, linkedId, newNote, readNote, updateLinks, updateNote, usesNoteBody } from "../src/notes-format";
 import { noteId, TaskNotes } from "../src/notes";
 import { buildLinks, clearLinks, refreshLinks } from "../src/note-links";
 import { maintainLinks } from "../src/related-notes";
@@ -21,43 +21,43 @@ test("多行描述及特殊字符安全写入属性，正文不会进入任务�
     ...task, title: '标题: # "任务"', tags: ["yes", "123", "2026-01-01"],
     content: "进度\n---\nprivate: abc\n---\n*说明*\n",
   };
-  const source = newNote(remote) + "# 个人内容\n---\ndida-content: 我的私密记录\n";
+  const source = newNote(remote) + "# 个人内容\n---\nkotaracal-content: 我的私密记录\n";
   assert.deepEqual(readNote(source, task), remote);
   assert.equal(linkedId(source), task.id);
-  assert.throws(() => readNote(source, { ...task, id: "other" }), /dida-id/);
-  const alias = '---\ndida-id: local-1\nprivate: &secret 隐私\ndida-content: *secret\n---\n';
-  assert.throws(() => readNote(alias, task), /dida-content/);
+  assert.throws(() => readNote(source, { ...task, id: "other" }), /kotaracal-id/);
+  const alias = '---\nkotaracal-id: local-1\nprivate: &secret 隐私\nkotaracal-content: *secret\n---\n';
+  assert.throws(() => readNote(alias, task), /kotaracal-content/);
 });
 
 test("可编辑字段双向映射，缺失属性保留原值，清空值和未设置字段区分处理", () => {
   const note = [
-    "---", "dida-id: local-1", "dida-title: 例会", "dida-content:", "dida-tags: [A, B]",
-    "dida-start: 2026-12-15T10:30", "dida-due:", "dida-status: 2", "dida-priority: 5",
-    "dida-project: other", "dida-repeat: changed", "dida-timezone: UTC", "---",
+    "---", "kotaracal-id: local-1", "kotaracal-title: 例会", "kotaracal-content:", "kotaracal-tags: [A, B]",
+    "kotaracal-start: 2026-12-15T10:30", "kotaracal-due:", "kotaracal-status: 2", "kotaracal-priority: 5",
+    "kotaracal-project: other", "kotaracal-repeat: changed", "kotaracal-timezone: UTC", "---",
   ].join("\n");
   assert.deepEqual(readNote(note, task), {
     ...task, title: "例会", content: "", tags: ["A", "B"], startDate: "2026-12-15T10:30",
     dueDate: "", isAllDay: false, status: 2, priority: 5,
   });
-  assert.deepEqual(readNote("---\ndida-id: local-1\n---", task), task);
+  assert.deepEqual(readNote("---\nkotaracal-id: local-1\n---", task), task);
 });
 
 test("属性格式和日期区间错误会暂停同步，不将个人内容误认为任务属性", () => {
   for (const field of [
-    "dida-status: 1", "dida-priority: 4", "dida-title:", "dida-start: 2026-02-29",
-    "dida-start: 2027-01-01", "dida-start: 2026-12-14T10:00", "dida-tags: personal",
-    "dida-tags: [123]", "dida-tags: [[秘密]]", "dida-id: local-2",
+    "kotaracal-status: 1", "kotaracal-priority: 4", "kotaracal-title:", "kotaracal-start: 2026-02-29",
+    "kotaracal-start: 2027-01-01", "kotaracal-start: 2026-12-14T10:00", "kotaracal-tags: personal",
+    "kotaracal-tags: [123]", "kotaracal-tags: [[秘密]]", "kotaracal-id: local-2",
   ]) {
-    assert.throws(() => readNote(`---\ndida-id: local-1\n${field}\n---`, task), Error, field);
+    assert.throws(() => readNote(`---\nkotaracal-id: local-1\n${field}\n---`, task), Error, field);
   }
   assert.throws(() => readNote("私密记录\n" + newNote(task), task), /YAML/);
-  assert.throws(() => readNote("---\ndida-id: local-1\n", task), /YAML/);
+  assert.throws(() => readNote("---\nkotaracal-id: local-1\n", task), /YAML/);
 });
 
 test("远端分配正式 ID 时保持正文、其他 YAML 属性、注释、BOM 与换行符", () => {
   const body = "\r\n# 纪要\r\n\r\n---\r\n\r\n- [ ] 个人工作\r\n";
-  const note = "\uFEFF" + newNote(task).replace("dida-id:", "alias: 旧名称 # 原注释\ndida-id:")
-    .replace("dida-status: 0", "dida-status: 0 # 状态注释").replace(/\n/g, "\r\n") + body;
+  const note = "\uFEFF" + newNote(task).replace("kotaracal-id:", "alias: 旧名称 # 原注释\nkotaracal-id:")
+    .replace("kotaracal-status: 0", "kotaracal-status: 0 # 状态注释").replace(/\n/g, "\r\n") + body;
   const next = { ...task, id: "12345", projectId: "p2", status: 2, tags: ["alpha", "#tag"] };
   const updated = updateNote(note, task, next);
   assert.equal(linkedId(updated), next.id);
@@ -65,16 +65,16 @@ test("远端分配正式 ID 时保持正文、其他 YAML 属性、注释、BOM 
   assert.ok(updated.startsWith("\uFEFF---\r\n"));
   assert.ok(updated.endsWith(body));
   assert.ok(updated.includes("alias: 旧名称 # 原注释\r\n"));
-  assert.ok(updated.includes("dida-status: 2 # 状态注释\r\n"));
-  assert.ok(updated.includes('dida-project: "p2"'));
+  assert.ok(updated.includes("kotaracal-status: 2 # 状态注释\r\n"));
+  assert.ok(updated.includes('kotaracal-project: "p2"'));
   assert.equal(updateNote(updated, task, next), updated);
 });
 
 test("并发编辑时不覆盖用户刚输入的字段，已与目标相同的值允许保留", () => {
   const next = { ...task, status: 2, title: "新标题" };
   const edit = newNote({ ...task, content: "另一个设备输入" });
-  assert.throws(() => updateNote(edit, task, next), /dida-content/);
-  assert.throws(() => updateNote(newNote({ ...task, id: "new" }), task, next), /dida-id/);
+  assert.throws(() => updateNote(edit, task, next), /kotaracal-content/);
+  assert.throws(() => updateNote(newNote({ ...task, id: "new" }), task, next), /kotaracal-id/);
   const partial = newNote({ ...task, status: 2 });
   assert.deepEqual(readNote(updateNote(partial, task, next), task), next);
 });
@@ -91,7 +91,7 @@ function fakeApp() {
   }
   const app = {
     metadataCache: {
-      getFileCache: (file: TFile) => ({ frontmatter: { "dida-id": notes.get(file.path)?.cachedId } }),
+      getFileCache: (file: TFile) => ({ frontmatter: { "kotaracal-id": notes.get(file.path)?.cachedId } }),
     },
     vault: {
       getMarkdownFiles: () => [...notes.values()],
@@ -120,6 +120,104 @@ function props(source: string) {
   return parse(source.split(/^---\r?$/m)[1]) as Record<string, unknown>;
 }
 
+test("New task properties are independent of a task's remote identity", () => {
+  for (const projectId of ["local:inbox", "dav:work", "inbox"]) {
+    const record = { ...task, projectId };
+    for (const source of [newNote(record), newNote(record, "body"), bindNote("Local body", record)]) {
+      const fields = props(source);
+      assert.equal(fields["kotaracal-id"], record.id);
+      assert.equal(fields["kotaracal-project"], projectId);
+      assert.ok(Object.keys(fields).every(k => k.startsWith("kotaracal-")));
+      assert.deepEqual(readNote(source, record), record);
+      assert.equal(usesNoteBody(source), fields["kotaracal-description-mode"] === "body");
+    }
+  }
+  for (const prefix of ["dida", "kotaracal"]) {
+    assert.throws(() => bindNote(`- [ ] Keep separate <!-- ${prefix}-task:abc -->`, task), /原生任务/);
+    assert.throws(() => bindNote(`---\n${prefix}-id: x\n---\n`, task), /检查关联/);
+  }
+});
+
+test("Existing task notes preserve their original property set and private body across edits", async () => {
+  const { app, add } = fakeApp();
+  const localBody = "My private note\n\n---\nkotaracal-title: Markdown, not frontmatter\n";
+  const old = newNote(task).replace(/^kotaracal-/gm, "dida-")
+    .replace("dida-id:", "custom: keep # personal\ndida-id:") + localBody;
+  const file = add("Kept.md", old);
+  app.metadataCache.getFileCache = () => ({ frontmatter: { "dida-id": task.id } });
+  const notes = new TaskNotes(app);
+  assert.equal(noteId(app, file), task.id);
+  assert.equal(await notes.ensure(task, "Leaves"), file);
+  const entry: Entry = { task, written: task };
+  await reconcileFile(entry, notes);
+  assert.equal(entry.path, file.path);
+  assert.equal(entry.noteError, undefined);
+  assert.equal(file.source, old);
+  assert.equal(updateNote(old, task, task), old);
+  assert.equal(usesNoteBody(old), false);
+  assert.equal((await notes.description(file, task)).contentKey, "dida-content");
+  const next = { ...task, id: "server-id", title: "Renamed", content: "Summary" };
+  await notes.write(file, task, next);
+  assert.equal(linkedId(file.source), next.id);
+  assert.equal(await notes.locate(next.id), file);
+  assert.equal(props(file.source)["dida-content"], "Summary");
+  assert.match(file.source, /# personal/);
+  assert.ok(file.source.endsWith(localBody));
+  assert.deepEqual(await notes.read(file, next), next);
+  await notes.writeLinks(file, next.id, { parent: "[[Parent]]", children: ["[[Child]]"] });
+  assert.equal(props(file.source)["dida-parent"], "[[Parent]]");
+  assert.deepEqual(props(file.source)["dida-children"], ["[[Child]]"]);
+  await notes.writeLinks(file, next.id, { children: [] });
+  assert.equal(props(file.source)["dida-parent"], undefined);
+  assert.equal(props(file.source)["dida-children"], undefined);
+  const converted = convertDescription(file.source, next, "body", "task");
+  assert.ok(converted.backup.endsWith(localBody));
+  assert.equal(usesNoteBody(converted.source), true);
+  assert.equal(props(converted.source)["dida-description-mode"], "body");
+  assert.equal(props(converted.source)["dida-content"], undefined);
+  const edited = converted.source + "!";
+  assert.equal(readNote(edited, next).content, "Summary!");
+  const restored = convertDescription(edited, { ...next, content: "Summary!" }, "property", "body").source;
+  assert.equal(props(restored)["dida-content"], "Summary!");
+  assert.doesNotMatch(restored, /^kotaracal-/m);
+});
+
+test("Mixed namespaces block both candidate IDs, body consent and writes without duplicating a file", async () => {
+  for (const key of ["id", "title", "description-mode", "content", "parent", "children", "timezone"]) {
+    const mixed = newNote(task).replace("kotaracal-id:", `dida-${key}: other\nkotaracal-id:`);
+    for (const action of [
+      () => linkedId(mixed), () => usesNoteBody(mixed), () => readNote(mixed, task),
+      () => updateNote(mixed, task, { ...task, title: "New" }),
+      () => updateLinks(mixed, task.id, { children: [] }),
+      () => convertDescription(mixed, task, "body", "task"),
+    ]) assert.throws(action, /kotaracal-.*dida-/);
+  }
+  const { app, add, notes } = fakeApp();
+  const source = newNote(task).replace("kotaracal-id:", "dida-id: other\nkotaracal-id:");
+  const file = add("Mixed.md", source);
+  app.metadataCache.getFileCache = () => ({ frontmatter: { "dida-id": "other", "kotaracal-id": task.id } });
+  assert.equal(noteId(app, file), undefined);
+  const store = new TaskNotes(app);
+  for (const id of [task.id, "other"]) {
+    await assert.rejects(store.ensure({ ...task, id }, "Other"), /kotaracal-.*dida-/);
+  }
+  assert.equal(notes.size, 1);
+  assert.equal(file.source, source);
+});
+
+test("An existing ID under either key participates in duplicate checks", async () => {
+  const { app, add } = fakeApp();
+  const current = add("Current.md", newNote(task));
+  const alternate = add("Alternate.md", newNote(task).replace(/^kotaracal-/gm, "dida-"));
+  app.metadataCache.getFileCache = file => ({ frontmatter: { [file === current ? "kotaracal-id" : "dida-id"]: task.id } });
+  const store = new TaskNotes(app);
+  await assert.rejects(store.ensure(task, ""), /重复/);
+  const snapshot = await store.description(alternate, task);
+  alternate.source = current.source;
+  await assert.rejects(store.switchMode(alternate, task, "body", "task", snapshot), /重新核对/);
+  assert.equal(alternate.source, current.source);
+});
+
 test("自动补齐仅限直系，不递归建库，手动删除过的文件不在后续刷新时复活", async () => {
   const { app, notes, tabs } = fakeApp();
   const store = new TaskNotes(app);
@@ -135,14 +233,14 @@ test("自动补齐仅限直系，不递归建库，手动删除过的文件不�
   assert.equal(notes.size, 2);
   assert.equal(tabs.length, 1);
   const file = notes.get(child.path)!;
-  assert.equal(props(file.source)["dida-parent"], "[[滴答任务/写周报|写周报]]");
+  assert.equal(props(file.source)["kotaracal-parent"], "[[滴答任务/写周报|写周报]]");
   notes.delete(file.path);
   await assert.rejects(store.reveal(file), /移除/);
   await reconcileFile(child, store);
   assert.ok(child.noteRemoved);
   await maintainLinks(state, new TaskNotes(app));
   assert.equal(notes.size, 1);
-  assert.equal(props(notes.get(parent.path)!.source)["dida-children"], undefined);
+  assert.equal(props(notes.get(parent.path)!.source)["kotaracal-children"], undefined);
 });
 
 test("手动关联子任务后可按需补齐父任务，关闭自动创建时仅维护已有文件的链接", async () => {
@@ -162,11 +260,11 @@ test("手动关联子任务后可按需补齐父任务，关闭自动创建时�
   const parent = state.entries[0];
   assert.ok(parent.path && parent.linkOnly);
   assert.equal(notes.size, 2);
-  assert.equal(props(original.source)["dida-parent"], "[[滴答任务/写周报|写周报]]");
+  assert.equal(props(original.source)["kotaracal-parent"], "[[滴答任务/写周报|写周报]]");
   state.autoLinkNotes = false;
   parent.task = { ...parent.task, title: "完成周报" };
   await maintainLinks(state, store);
-  assert.equal(props(original.source)["dida-parent"], "[[滴答任务/写周报|完成周报]]");
+  assert.equal(props(original.source)["kotaracal-parent"], "[[滴答任务/写周报|完成周报]]");
   assert.ok(original.source.endsWith("本地笔记"));
   assert.equal(state.entries[2].path, undefined);
 });
@@ -189,12 +287,12 @@ test("父子双链按独立任务和真实文件路径写入属性，跨层不�
   assert.equal(tabs.length, 1);
   assert.equal(notes.size, 4);
   const [a, b, c, d] = entries.map(e => notes.get(e.path!)!.source);
-  assert.deepEqual(props(a)["dida-children"], ["[[任务/文稿|文稿]]", "[[任务/文稿 (2)|文稿]]"]);
-  assert.equal(props(b)["dida-parent"], "[[任务/写周报|写周报]]");
-  assert.equal(props(c)["dida-parent"], props(b)["dida-parent"]);
-  assert.deepEqual(props(b)["dida-children"], ["[[项目/复核|复核]]"]);
-  assert.equal(props(d)["dida-parent"], "[[任务/文稿|文稿]]");
-  assert.equal(props(d)["dida-children"], undefined);
+  assert.deepEqual(props(a)["kotaracal-children"], ["[[任务/文稿|文稿]]", "[[任务/文稿 (2)|文稿]]"]);
+  assert.equal(props(b)["kotaracal-parent"], "[[任务/写周报|写周报]]");
+  assert.equal(props(c)["kotaracal-parent"], props(b)["kotaracal-parent"]);
+  assert.deepEqual(props(b)["kotaracal-children"], ["[[项目/复核|复核]]"]);
+  assert.equal(props(d)["kotaracal-parent"], "[[任务/文稿|文稿]]");
+  assert.equal(props(d)["kotaracal-children"], undefined);
   assert.ok(d.endsWith("只保留本地的 [[笔记]]"));
   entries.forEach(entry => assert.deepEqual(readNote(notes.get(entry.path!)!.source, entry.task), entry.task));
   app.vault.process = async () => { throw new Error("不应重复写入"); };
@@ -223,30 +321,30 @@ test("父子改名、移动、调整层级与删除后更新双链，不重建�
   notes.set(childFile.path, childFile);
   entries[1].task = { ...child, title: "[新版] | 大纲" };
   await refresh();
-  assert.deepEqual(props(parentFile.source)["dida-children"], ["[[移动后/文稿|［新版］ ｜ 大纲]]"]);
+  assert.deepEqual(props(parentFile.source)["kotaracal-children"], ["[[移动后/文稿|［新版］ ｜ 大纲]]"]);
   assert.equal(unrelated.source, "同名的私人笔记");
   entries[1].task.parentId = other.id;
   await refresh();
-  assert.equal(props(parentFile.source)["dida-children"], undefined);
-  assert.equal(props(childFile.source)["dida-parent"], "[[第二周|第二周]]");
-  assert.deepEqual(props(otherFile.source)["dida-children"], ["[[移动后/文稿|［新版］ ｜ 大纲]]"]);
+  assert.equal(props(parentFile.source)["kotaracal-children"], undefined);
+  assert.equal(props(childFile.source)["kotaracal-parent"], "[[第二周|第二周]]");
+  assert.deepEqual(props(otherFile.source)["kotaracal-children"], ["[[移动后/文稿|［新版］ ｜ 大纲]]"]);
   notes.delete(otherFile.path);
   await refresh();
-  assert.equal(props(childFile.source)["dida-parent"], undefined);
+  assert.equal(props(childFile.source)["kotaracal-parent"], undefined);
   assert.equal(notes.size, 3);
   entries[1].task.parentId = task.id;
   await refresh();
   const removed = entries.splice(1, 1)[0];
   await clearLinks(removed, new TaskNotes(app));
   await refresh();
-  assert.equal(props(parentFile.source)["dida-children"], undefined);
-  assert.equal(props(childFile.source)["dida-parent"], undefined);
+  assert.equal(props(parentFile.source)["kotaracal-children"], undefined);
+  assert.equal(props(childFile.source)["kotaracal-parent"], undefined);
   assert.equal(linkedId(childFile.source), child.id);
   assert.ok(childFile.source.endsWith(task.content));
 });
 
 test("双链不会改动私人字段、注释和正文，属性同步也不清除双链", () => {
-  const source = "\uFEFF" + newNote(task, "body").replace("dida-id:", "aliases: [旧名称] # 说明\ndida-id:")
+  const source = "\uFEFF" + newNote(task, "body").replace("kotaracal-id:", "aliases: [旧名称] # 说明\nkotaracal-id:")
     .replaceAll("\n", "\r\n") + "\r\n---\r\n[[个人记录]]\r\n";
   const links = { parent: "[[上级任务]]", children: ["[[A|项目]]", "[[B|任务]]"] };
   const next = updateLinks(source, task.id, links);
@@ -259,11 +357,11 @@ test("双链不会改动私人字段、注释和正文，属性同步也不清�
   assert.equal(actual.content, "本周进度\n---\n[[个人记录]]\n");
   const uploaded = { ...actual, id: "new-id", title: "新标题", content: "远端描述" };
   const saved = updateNote(next, actual, uploaded);
-  assert.match(saved, /dida-parent:/);
-  assert.match(saved, /dida-children:/);
+  assert.match(saved, /kotaracal-parent:/);
+  assert.match(saved, /kotaracal-children:/);
   assert.deepEqual(readNote(saved, uploaded), uploaded);
   assert.throws(() => updateLinks(saved, task.id, links), /关联/);
-  assert.throws(() => updateLinks(source.replace("dida-id:", "dida-parent: 私人字段\r\ndida-id:"), task.id, links), /未覆盖/);
+  assert.throws(() => updateLinks(source.replace("kotaracal-id:", "kotaracal-parent: 私人字段\r\nkotaracal-id:"), task.id, links), /未覆盖/);
 });
 
 test("冲突、重复关联、非法层级和并发更换文件时不误写双链", async () => {
@@ -359,7 +457,7 @@ test("屏蔽不合法文件夹、路径跳转与 Windows 保留文件名", async
 test("显式绑定无属性、空属性、带 BOM 或 CRLF 的原笔记，完整保留正文", async () => {
   for (const front of ["", "---\r\n---\r\n", "---\r\n# 留下注释\r\n---\r\n"]) {
     const { app, add } = fakeApp();
-    const body = "# 项目记录\r\n\r\n---\r\ndida-content: 正文中的文字\r\n";
+    const body = "# 项目记录\r\n\r\n---\r\nkotaracal-content: 正文中的文字\r\n";
     const file = add("已有笔记.md", "\uFEFF" + front + body);
     const notes = new TaskNotes(app);
     await notes.bind(file, task);
@@ -369,7 +467,7 @@ test("显式绑定无属性、空属性、带 BOM 或 CRLF 的原笔记，完整
     assert.doesNotMatch(file.source, /(?<!\r)\n/);
     if (front.includes("#")) assert.match(file.source, /# 留下注释/);
     assert.deepEqual(await notes.read(file, task), task);
-    for (const match of newNote(task).matchAll(/^dida-[a-z]+:/gm)) assert.ok(file.source.includes(match[0]));
+    for (const match of newNote(task).matchAll(/^kotaracal-[a-z]+:/gm)) assert.ok(file.source.includes(match[0]));
   }
 });
 
@@ -405,12 +503,12 @@ test("绑定拒绝已有任务属性、错误 YAML 或已有关联的任务，�
   const file = add("目标.md", "");
   const notes = new TaskNotes(app);
   for (const bad of [
-    'dida-id: old', '"dida-custom": 未知', "Dida-title: 标题", "existing: {dida-priority: 0}",
+    'kotaracal-id: old', '"dida-custom": 未知', "Dida-title: 标题", "existing: {kotaracal-priority: 0}",
     "tags: [未闭合", "title: 一\ntitle: 二", "title: *unknown", "- 数组",
   ]) {
     const original = `---\n${bad}\n---\n我的正文`;
     file.source = original;
-    await assert.rejects(notes.bind(file, task), /dida-|YAML/);
+    await assert.rejects(notes.bind(file, task), /kotaracal-|dida-|YAML/);
     assert.equal(file.source, original);
   }
   file.source = "---\n未关闭 YAML";
@@ -433,8 +531,8 @@ test("新建笔记默认使用正文，旧版及手动绑定的属性模式不�
     assert.equal(snapshot.mode, mode ?? "body");
     assert.equal(snapshot.content, task.content);
     if (mode !== "property") {
-      assert.match(note.source, /dida-description-mode: "body"/);
-      assert.doesNotMatch(note.source, /^dida-content:/m);
+      assert.match(note.source, /kotaracal-description-mode: "body"/);
+      assert.doesNotMatch(note.source, /^kotaracal-content:/m);
       assert.equal(snapshot.body, task.content);
       note.source += "\n- [ ] 复核";
       assert.equal((await store.read(created, task)).content, "本周进度\n- [ ] 复核");
@@ -448,9 +546,9 @@ test("新建笔记默认使用正文，旧版及手动绑定的属性模式不�
 });
 
 test("多行正文双向同步，保留原始 YAML、注释、CRLF 和 Markdown 中的分隔线", () => {
-  const initial = "\uFEFF" + newNote(task, "body").replace("dida-id:", "alias: 旧名称 # 注释\ndida-id:")
+  const initial = "\uFEFF" + newNote(task, "body").replace("kotaracal-id:", "alias: 旧名称 # 注释\nkotaracal-id:")
     .replace(/\n/g, "\r\n");
-  const content = "# 新描述\n\n---\ndida-content: 这只是正文\n---\n\n- [ ] 一  \n二\n";
+  const content = "# 新描述\n\n---\nkotaracal-content: 这只是正文\n---\n\n- [ ] 一  \n二\n";
   const updated = updateNote(initial, task, { ...task, content });
   assert.equal(updated, initial.slice(0, -task.content.length) + content.replace(/\n/g, "\r\n"));
   assert.deepEqual(readNote(updated, task), { ...task, content });
@@ -468,8 +566,8 @@ test("多行正文双向同步，保留原始 YAML、注释、CRLF 和 Markdown 
 test("正文被同时编辑时保护用户输入，明确拒绝模棱两可的描述来源", () => {
   const local = newNote(task, "body") + "刚刚修改";
   assert.throws(() => updateNote(local, task, { ...task, content: "滴答更新" }), /正文已变更/);
-  const invalidMode = local.replace('dida-description-mode: "body"', "dida-description-mode: unknown");
-  const duplicate = local.replace("dida-id:", "dida-content: 旧描述\ndida-id:");
+  const invalidMode = local.replace('kotaracal-description-mode: "body"', "kotaracal-description-mode: unknown");
+  const duplicate = local.replace("kotaracal-id:", "kotaracal-content: 旧描述\nkotaracal-id:");
   for (const invalid of [invalidMode, duplicate]) {
     assert.throws(() => readNote(invalid, task), /描述来源/);
     assert.throws(() => updateNote(invalid, task, task), /描述来源/);
@@ -482,7 +580,7 @@ test("切换到正文模式时可明确采用原正文，切回属性模式后�
   const file = add("历史笔记.md", "---\naliases: [历史] # 原注释\n---\n历史正文\n\n# 进展\n");
   await store.bind(file, task);
   const snapshot = await store.description(file, task);
-  assert.deepEqual(snapshot, { mode: "property", content: task.content, body: "历史正文\n\n# 进展\n" });
+  assert.deepEqual(snapshot, { mode: "property", contentKey: "kotaracal-content", content: task.content, body: "历史正文\n\n# 进展\n" });
   const result = await store.switchMode(file, task, "body", "body", snapshot);
   assert.equal(result.content, snapshot.body);
   assert.ok(file.source.endsWith(snapshot.body));
@@ -498,7 +596,7 @@ test("切换到正文模式时可明确采用原正文，切回属性模式后�
 });
 
 test("用任务描述替换已有非空正文前安全备份，无重名覆盖或双重关联", async () => {
-  for (const body of ["原始手写正文\r\n", "---\r\ndida-id: other\r\n---\r\n原始内容"]) {
+  for (const body of ["原始手写正文\r\n", "---\r\nkotaracal-id: other\r\n---\r\n原始内容"]) {
     const { app, add, notes } = fakeApp();
     const store = new TaskNotes(app);
     const file = add("项目/进度.md", "---\r\naliases: [历史]\r\n---\r\n" + body);
@@ -508,7 +606,7 @@ test("用任务描述替换已有非空正文前安全备份，无重名覆盖�
     assert.deepEqual(result, task);
     assert.equal(occupied.source, "已有备份");
     const saved = notes.get("项目/进度（切换前正文） (2).md")!;
-    assert.ok(saved.source.startsWith("<!-- dida-private-body-backup -->"));
+    assert.ok(saved.source.startsWith("<!-- kotaracal-private-body-backup -->"));
     assert.ok(saved.source.endsWith(body));
     assert.equal(linkedId(saved.source), undefined);
     assert.equal((await store.description(file, task)).body, task.content);

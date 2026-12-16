@@ -1,6 +1,7 @@
 import { t } from "./i18n";
 import type { App, MarkdownView, TFile } from "obsidian";
 import { parseDocument } from "yaml";
+import { hasTaskProperties } from "./note-keys";
 import type { Project, Task } from "./model";
 
 export const NATIVE_PROJECT: Project = { id: "native-local", get name() { return t("Obsidian 任务", "Obsidian tasks"); }, color: "#8971d3" };
@@ -36,7 +37,9 @@ function validDate(value: string) {
 }
 
 // Other Markdown plugins may append a completion date after our marker.
-const keyPattern = /[ \t]<!--[ \t]*dida-task:([\w-]+)[ \t]*-->/;
+// Both spellings identify the same binding key. Never stamp a second marker.
+export const taskMarker = /<!--[ \t]*(?:kotaracal|dida)-task:([\w-]+)[ \t]*-->/;
+const keyPattern = new RegExp("[ \\t]" + taskMarker.source);
 const trailing = /[ \t]+(?:#[^\s#]+|\^\S+|<!--[^<>]*-->|%%[^%]*%%|\[[\w-]+::[^\]]*\]|(?:✅|⏳|🛫|➕|❌)\uFE0F?[ \t]*\d{4}-\d{2}-\d{2}|[🔺⏫🔼🔽⏬]|(?:🔁|🏁|🆔|⛔)\uFE0F?[ \t]+.+)$/u;
 
 // Recognise a single date outside inline code. Keep every other character
@@ -61,7 +64,7 @@ function fields(raw: string, start: number) {
 }
 
 function bodyStart(source: string) {
-  if (/^\uFEFF?<!-- (?:dida-private-body-backup|正文备份|Note body backup) -->/.test(source)) return -1;
+  if (/^\uFEFF?<!-- (?:(?:kotaracal|dida)-private-body-backup|正文备份|Note body backup) -->/.test(source)) return -1;
   const opening = /^\uFEFF?---[ \t]*(?:\r?\n|$)/.exec(source);
   if (!opening) return 0;
   const closing = /^(?:---|\.\.\.)[ \t]*\r?$/gm;
@@ -69,7 +72,7 @@ function bodyStart(source: string) {
   const end = closing.exec(source);
   if (!end) return -1;
   const doc = parseDocument(source.slice(opening[0].length, end.index), { prettyErrors: false });
-  if (doc.errors.length || doc.has("dida-id")) return -1;
+  if (doc.errors.length || hasTaskProperties(doc)) return -1;
   return closing.lastIndex;
 }
 
@@ -143,13 +146,13 @@ function addSuffix(raw: string, value: string) {
 function withKey(row: Row, key: string) {
   if (key === row.key || (!key && !row.key)) return row.raw;
   if (!key) return row.raw.replace(keyPattern, "");
-  if (!/^[\w-]+$/.test(key) || /<!--[ \t]*dida-task:/i.test(row.raw)) {
+  if (!/^[\w-]+$/.test(key) || /<!--[ \t]*(?:kotaracal|dida)-task:/i.test(row.raw)) {
     throw new Error(t(
       "原生任务已有标识或标识无效，请先核对原文。",
       "The checkbox task already has a marker or the marker is invalid. Check the note first.",
     ));
   }
-  return addSuffix(row.raw, "<!-- dida-task:" + key + " -->");
+  return addSuffix(row.raw, "<!-- kotaracal-task:" + key + " -->");
 }
 
 function edit(row: Row, patch: Patch) {

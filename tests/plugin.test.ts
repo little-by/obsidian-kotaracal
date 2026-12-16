@@ -71,7 +71,7 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     },
     metadataCache: {
       on() {},
-      getFileCache: (file: TFile) => ({ frontmatter: { "dida-id": linkedId(file.body) } }),
+      getFileCache: (file: TFile) => ({ frontmatter: { "kotaracal-id": linkedId(file.body) } }),
     },
     vault: {
       configDir: ".obsidian",
@@ -264,9 +264,9 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
   assert.equal(opened.length, 1);
   const file = files[0];
   assert.ok(linkedId(file.body)?.startsWith("local-"));
-  assert.match(file.body, /dida-description-mode: "body"/);
+  assert.match(file.body, /kotaracal-description-mode: "body"/);
   assert.ok(file.body.endsWith("---\n摘要"));
-  assert.doesNotMatch(file.body, /dida-content:/);
+  assert.doesNotMatch(file.body, /kotaracal-content:/);
   file.body = file.body.replace("---\n", "---\nprivate-property: 其他字段不得上传\n");
   const { configure } = plugin.preferences();
   const connect = () => configure({ folder: "滴答任务", interval: 0, defaultProject: "inbox" }, secret);
@@ -292,7 +292,7 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
   assert.equal(remote!.title, "整理手稿终版");
   assert.equal(remote!.content, "摘要\n\n- 补充手稿\n- 核对数据");
   assert.ok(payloads.every(s => !s.includes("其他字段不得上传")));
-  assert.match(file.body, /dida-priority: 5/);
+  assert.match(file.body, /kotaracal-priority: 5/);
   remote!.content = "滴答端修改\n\n新的描述";
   await sync();
   assert.ok(file.body.endsWith("---\n滴答端修改\n\n新的描述"));
@@ -302,17 +302,17 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
   assert.equal(files.length, 1);
 
   // The same note can opt out. Future body edits then stay private, while
-  // changes to the remote description update only the dida-content property.
+  // changes to the remote description update only the kotaracal-content property.
   click(".dc-open");
   click('[aria-label="配置笔记正文同步"]');
   await idle();
   clickButton("切换为属性同步");
   await idle();
-  assert.match(file.body, /dida-content:/);
+  assert.match(file.body, /kotaracal-content:/);
   file.body += "\n个人笔记不得上传";
   remote!.content = "属性模式描述";
   await sync();
-  assert.match(file.body, /dida-content: .*属性模式描述/);
+  assert.match(file.body, /kotaracal-content: .*属性模式描述/);
   assert.ok(file.body.endsWith("个人笔记不得上传"));
   assert.ok(payloads.every(s => !s.includes("个人笔记不得上传")));
   click('[aria-label="关闭详情"]');
@@ -321,7 +321,7 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
   await idle();
   await sync();
   assert.equal(remote!.status, 2);
-  assert.match(file.body, /dida-status: 2/);
+  assert.match(file.body, /kotaracal-status: 2/);
   assert.equal(doc.querySelector(".dc-task"), null);
   await pane.onClose();
   plugin.onunload();
@@ -480,8 +480,8 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     await redirect;
     assert.equal(prefs.state.nativePath, target.path);
     assert.equal(other.body, "- [ ] 范围之外");
-    assert.equal((stamped.match(/dida-task:/g) ?? []).length, 1);
-    assert.equal(stamped.replace(/ <!-- dida-task:[\w-]+ -->/, ""), body);
+    assert.equal((stamped.match(/kotaracal-task:/g) ?? []).length, 1);
+    assert.equal(stamped.replace(/ <!-- kotaracal-task:[\w-]+ -->/, ""), body);
     assert.deepEqual(processed.slice(before.writes), [target]);
     assert.equal(payloads.length, before.calls, "仅手动同步时保存设置不上传");
     assert.equal(other.body, "- [ ] 范围之外");
@@ -540,7 +540,7 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     assert.equal(other.body, "- [ ] 范围之外");
     assert.equal(files.length, before.files);
     assert.equal(processed.filter(item => item === target).length, 2);
-    assert.doesNotMatch(payloads.slice(before.calls).join(""), /私人段落|代码示例|范围之外|dida-task:|\^meeting|日记\/今日/);
+    assert.doesNotMatch(payloads.slice(before.calls).join(""), /私人段落|代码示例|范围之外|(?:kotaracal|dida)-task:|\^meeting|日记\/今日/);
     click(".dc-done input");
     click('[aria-label="查看任务 周会准备"]');
     click('.dc-detail [aria-label="删除任务"]');
@@ -651,7 +651,7 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     await idle();
     for (const { before, markdown } of tree) {
       assert.equal(task(before.title).projectId, "p1", "取消后不可移动");
-      assert.match(markdown, /dida-project: "p1"/);
+      assert.match(markdown, /kotaracal-project: "p1"/);
       assert.equal(note(before.title).body, markdown);
     }
     detail("规划行程");
@@ -662,10 +662,10 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     await idle();
     for (const { before, markdown } of tree) {
       assert.deepEqual(task(before.title), { ...before, projectId: "inbox" });
-      assert.equal(note(before.title).body, markdown.replace('dida-project: "p1"', 'dida-project: "inbox"'));
+      assert.equal(note(before.title).body, markdown.replace('kotaracal-project: "p1"', 'kotaracal-project: "inbox"'));
     }
     assert.equal(task(single).projectId, "p1", "同一清单的独立任务不随整组移动");
-    assert.match(note(single).body, /dida-project: "p1"/);
+    assert.match(note(single).body, /kotaracal-project: "p1"/);
 
     detail(single);
     quick("修改日期");
@@ -675,20 +675,20 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     await idle();
     assert.equal(task(single).startDate, "2030-04-09");
     assert.equal(task(single).dueDate, "2030-04-12", "全天结束日按滴答约定不包含当天");
-    assert.match(note(single).body, /dida-start: "2030-04-09"/);
-    assert.match(note(single).body, /dida-due: "2030-04-12"/);
+    assert.match(note(single).body, /kotaracal-start: "2030-04-09"/);
+    assert.match(note(single).body, /kotaracal-due: "2030-04-12"/);
     detail(single);
     quick("修改优先级");
     quick("高优先级");
     await idle();
     assert.equal(task(single).priority, 5);
-    assert.match(note(single).body, /dida-priority: 5/);
+    assert.match(note(single).body, /kotaracal-priority: 5/);
     detail(single);
     quick("修改清单");
     quick("移至 收集箱");
     await idle();
     assert.equal(task(single).projectId, "inbox");
-    assert.match(note(single).body, /dida-project: "inbox"/);
+    assert.match(note(single).body, /kotaracal-project: "inbox"/);
     assert.equal(payloads.length, calls, "手动同步下本地草稿的快捷编辑不发起网络请求");
   });
   await t.test("详情删除子任务只处理确认范围，保留父项、其他任务和原文件，回收多余双链", async () => {
@@ -790,7 +790,7 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     previous.newNoteMode = "property";
     previous.nativeEnabled = false;
     assert.ok(previous.entries.some(entry => files.some(file => file.path === entry.path &&
-      file.body.includes('dida-description-mode: "body"'))));
+      file.body.includes('kotaracal-description-mode: "body"'))));
     const calls = payloads.length;
     const originals = files.map(file => file.body);
     plugin = new Constructor();

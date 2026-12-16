@@ -13,7 +13,7 @@ const task: Task = {
   status: 0, items: [{ id: "child", title: "Step", status: 1, sortOrder: -5 }],
 };
 type File = { path: string; extension: string; text: string };
-const root = ".personal/plugins/dida-calendar/backups";
+const root = ".personal/plugins/kotaracal/backups";
 function fixture() {
   const notes = new Map<string, File>();
   const data = new Map<string, string>();
@@ -48,7 +48,7 @@ function fixture() {
     cachedRead: async (file: File) => file.text,
     read: async (file: File) => { reads.push(file.path); return file.text; },
   };
-  const metadataCache = { getFileCache: (file: File) => ({ frontmatter: { "dida-id": linkedId(file.text) } }) };
+  const metadataCache = { getFileCache: (file: File) => ({ frontmatter: { "kotaracal-id": linkedId(file.text) } }) };
   const app = { vault, metadataCache } as unknown as App;
   return { app, vault, adapter, data, folders, reads, add, snapshots: () => [...data.values()].map(s => JSON.parse(s)) };
 }
@@ -107,6 +107,10 @@ test("Native snapshots cover unstamped rows once per file and omit paused files"
   f.add("journal/day.md", "Private replacement with no marker");
   await backupBatch(f.app, "move", [entry]);
   assert.deepEqual(f.snapshots()[3].files, []);
+  const current = source.replace("dida-task:", "kotaracal-task:");
+  f.add("journal/day.md", current);
+  await backupBatch(f.app, "move", [entry]);
+  assert.equal(f.snapshots()[4].files[0].source, current);
 });
 
 test("Empty batches skip I/O, missing known notes still preserve tasks and changed note content forces a new backup", async () => {
@@ -210,7 +214,7 @@ test("Duplicate IDs, raced replacements and unreadable notes stop the operation"
 test("Reject paths outside the vault and never read plugin settings as a note", async () => {
   const f = fixture();
   await assert.rejects(backupBatch(f.app, "native", [], ["../private.md"]), /备份/);
-  await assert.rejects(backupBatch(f.app, "native", [], [".obsidian/plugins/dida-calendar/data.json"]), /备份/);
+  await assert.rejects(backupBatch(f.app, "native", [], [".obsidian/plugins/kotaracal/data.json"]), /备份/);
   f.vault.configDir = "../other";
   await assert.rejects(backupBatch(f.app, "sync", [{ task }]), /备份/);
   assert.equal(f.data.size, 0);

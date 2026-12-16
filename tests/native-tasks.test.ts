@@ -52,6 +52,7 @@ test("正文切换备份即使改名也不进入原生任务同步范围", async
     add(name, "- [ ] private");
   }
   add("日记/改名.md", "<!-- dida-private-body-backup -->\r\n- [ ] private");
+  add("日记/正文存档.md", "<!-- kotaracal-private-body-backup -->\n- [ ] private");
   add("日记/今天.md", "- [ ] normal");
   await scan();
   assert.deepEqual(native.tasks.map(task => task.title), ["normal"]);
@@ -67,11 +68,14 @@ test("原生任务只读取启用的库内位置，排除同名前缀、任务�
   add("日记/已绑定.md", '\uFEFF---\r\n"dida-id": "abc"\r\n---\r\n' + text);
   add("日记/无效属性.md", "---\ndida-id: [abc\n---\n" + text);
   add("日记/已绑定空字段.md", "---\ndida-id:\n---\n" + text);
+  add("日记/任务笔记.md", "---\nkotaracal-id: sample\n---\n" + text);
+  add("日记/标识缺失.md", "---\nkotaracal-content: confidential\n---\n" + text);
+  add("日记/双重标记.md", "---\nkotaracal-id: sample\ndida-id: another\n---\n" + text);
   await native.scan(false, "", "");
   assert.deepEqual(reads, []);
   await scan("日记/");
   assert.deepEqual(native.tasks.map(t => t.title), ["明天", "今天"]);
-  assert.equal(reads.length, 5);
+  assert.equal(reads.length, 8);
   assert.ok(native.tasks.every(t => t.id.startsWith("native-") && t.projectId === NATIVE_PROJECT.id));
   await scan("日记\\子文件夹\\今天.md");
   assert.deepEqual(native.tasks.map(t => t.title), ["今天"]);
@@ -151,7 +155,7 @@ test("无日期、前置日期、日期变更与取消，插入标记保持末�
   assert.equal(second.title, "安排");
   await native.setKey(first, "local-a");
   await native.update(first, { startDate: "2026-12-15" });
-  assert.equal(file.body.split("\n")[0], "- [ ] 无日期 #阅读 📅 2026-12-15 <!-- dida-task:local-a --> ^page-1  ");
+  assert.equal(file.body.split("\n")[0], "- [ ] 无日期 #阅读 📅 2026-12-15 <!-- kotaracal-task:local-a --> ^page-1  ");
   await native.update(second, { title: "新安排", startDate: "" });
   assert.equal(file.body.split("\n")[1], "- [ ] 新安排 #工作");
   await native.setKey(native.get(first.id)!, "");
@@ -161,7 +165,7 @@ test("无日期、前置日期、日期变更与取消，插入标记保持末�
 test("原生任务逐文件批量分配标识，重扫不重复写入，复制的标识不合并", async () => {
   const { native, add, scan, writes } = createVault();
   const file = add("日记/项目.md", "- [ ] 项目 ^task-one\n  - [x] 子任务");
-  add("日记/复制.md", "- [ ] 同名 <!-- dida-task:a -->\n- [ ] 同名 <!-- dida-task:a -->");
+  add("日记/复制.md", "- [ ] 同名 <!-- dida-task:a -->\n- [ ] 同名 <!-- kotaracal-task:a -->");
   await scan();
   const [a, b, c, d] = native.tasks;
   assert.equal(writes.length, 0);
@@ -172,7 +176,7 @@ test("原生任务逐文件批量分配标识，重扫不重复写入，复制�
   assert.ok(key);
   assert.notEqual(key, native.source(b.id)!.key);
   assert.equal(native.get(b.id)!.parentId, a.id);
-  assert.ok(file.body.includes("<!-- dida-task:" + key + " --> ^task-one"));
+  assert.ok(file.body.includes("<!-- kotaracal-task:" + key + " --> ^task-one"));
   await scan();
   await native.stampMissing();
   assert.deepEqual(writes, ["日记/项目.md"]);
@@ -215,7 +219,7 @@ test("标记之前有改动的文件不写入，其他文件仍能标记", async
   changed.body += "刚刚修改";
   await assert.rejects(native.stampMissing(), /已改/);
   assert.equal(changed.body, "- [ ] 任务一\n- [ ] 任务二刚刚修改");
-  assert.ok(good.body.includes("dida-task:"));
+  assert.ok(good.body.includes("kotaracal-task:"));
   assert.deepEqual(writes, ["日记/有效.md"]);
 });
 

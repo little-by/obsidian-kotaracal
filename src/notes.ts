@@ -2,6 +2,7 @@ import { t } from "./i18n";
 import type { App, MarkdownView, TFile } from "obsidian";
 import type { Task } from "./model";
 import { same } from "./merge";
+import { noteIdKeys } from "./note-keys";
 import {
   bindNote, convertDescription, descriptionSnapshot, linkedId, newNote, readNote, updateLinks, updateNote, type NoteLinks,
 } from "./notes-format";
@@ -11,11 +12,18 @@ export interface DescriptionSnapshot {
   mode: NoteMode;
   body: string;
   content: string;
+  readonly contentKey: string;
+}
+
+function cachedIds(app: App, file: TFile): string[] {
+  const data = app.metadataCache.getFileCache(file)?.frontmatter;
+  if (!data) return [];
+  return noteIdKeys.map(key => data[key]).filter((id): id is string => typeof id === "string" && !!id);
 }
 
 export function noteId(app: App, file: TFile): string | undefined {
-  const id: unknown = app.metadataCache.getFileCache(file)?.frontmatter?.["dida-id"];
-  return typeof id === "string" && id ? id : undefined;
+  const ids = cachedIds(app, file);
+  return ids.length === 1 ? ids[0] : undefined;
 }
 
 const reserved = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
@@ -37,8 +45,11 @@ export class TaskNotes {
     if (!this.index) {
       this.index = new Map();
       for (const file of vault.getMarkdownFiles()) {
-        const key = noteId(this.app, file);
-        if (key) this.index.set(key, [...(this.index.get(key) ?? []), file]);
+        // Index both candidates, even for a mixed note. The actual file must
+        // then be checked for conflicts before either task creates a new note.
+        for (const key of cachedIds(this.app, file)) {
+          this.index.set(key, [...(this.index.get(key) ?? []), file]);
+        }
       }
     }
     const candidates = new Set(this.index.get(id));
@@ -50,8 +61,8 @@ export class TaskNotes {
       // A rename or local-to-server ID change can race with the metadata cache.
       if (linkedId(await vault.cachedRead(file)) !== id) continue;
       if (found) throw new Error(t(
-        `两篇笔记的 dida-id 重复，请检查 ${found.path} 和 ${file.path}。`,
-        `Two notes share a dida-id. Check ${found.path} and ${file.path}.`,
+        `两篇笔记的任务 ID 重复，请检查 ${found.path} 和 ${file.path}。`,
+        `Two notes share a task ID. Check ${found.path} and ${file.path}.`,
       ));
       found = file;
     }
@@ -116,7 +127,7 @@ export class TaskNotes {
     // Avoid vault.process on a no-op. A write here triggers metadata events
     // and would otherwise continually schedule another pass.
     const source = await vault.cachedRead(file);
-    if (!links.parent && !links.children.length && !/dida-(?:parent|children)/.test(source)) return;
+    if (!links.parent && !links.children.length && !/(?:kotaracal|dida)-(?:parent|children)/.test(source)) return;
     const updated = updateLinks(source, id, links);
     if (updated === source) return;
     await vault.process(file, current => {
@@ -144,7 +155,8 @@ export class TaskNotes {
     if (!unchanged()) throw new Error(t("笔记已移动或替换，请重新打开。", "The note was moved or replaced. Open it again."));
     const original = await vault.read(file);
     const actual = descriptionSnapshot(original, task);
-    if (snapshot.mode !== actual.mode || snapshot.body !== actual.body || snapshot.content !== actual.content ||
+    if (snapshot.mode !== actual.mode || snapshot.contentKey !== actual.contentKey ||
+      snapshot.body !== actual.body || snapshot.content !== actual.content ||
       !same(task, readNote(original, task))) {
       throw new Error(t("任务或笔记有新修改，请重新核对后再切换描述来源。", "The task or note changed. Review both before switching the description source."));
     }
@@ -158,7 +170,7 @@ export class TaskNotes {
       // A body that starts with --- must remain ordinary Markdown in the
       // backup, even when its first lines look like a second task's metadata.
       // Mark the entire backup as private, even if later moved to an opted-in checkbox folder.
-      const guard = "<!-- dida-private-body-backup -->\n";
+      const guard = "<!-- kotaracal-private-body-backup -->\n";
       await vault.create(backupPath, guard + converted.backup);
     }
     await vault.process(file, value => {

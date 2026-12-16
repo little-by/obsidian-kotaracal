@@ -4,194 +4,188 @@
 
 English · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [Disclaimer](DISCLAIMER.md) · [Rights reports](DISCLAIMER.md#rights-reports-and-takedowns) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-Plan tasks in an Obsidian calendar. Click to edit details or double-click to open a linked Markdown note. Use the calendar offline without an account.
+Plan tasks in an Obsidian calendar. **Click a task to change its date. Double-click to open its Markdown note.** KotaraCal creates the note for you the first time you open it.
 
-**User guide** — Open **Settings → KotaraCal → User guide** or find **KotaraCal: Open user guide** in the command palette. Try the example in **Notes & tasks** to compare note body and property sync. The example never reads your notes or changes sync settings.
+The plugin and the standalone Android app both work offline without an account. To share a list between your computer and phone, connect both to the same dedicated WebDAV folder. The plugin also supports CalDAV task calendars.
 
-A fresh install starts with **local lists**. For cross-device sync, connect a **CalDAV** or **WebDAV** list. KotaraCal for Android can sync tasks manually through the same dedicated WebDAV folder.
+![KotaraCal month view with sample tasks and subtasks](preview/english.png)
 
-![KotaraCal month view with sample tasks](preview/english.png)
+[Install](#install) · [Calendar controls](#calendar-controls) · [Task notes](#task-notes) · [Connect a server](#connect-a-server) · [Sync with Android](#sync-with-android) · [Markdown checkboxes](#markdown-checkboxes) · [Troubleshooting](#troubleshooting)
 
-**Try it offline.** Open the standalone `preview.html` in a browser. Find it in the release files or build it with `npm run preview`. The bilingual demo uses sample data and resets on refresh. It has no access to your vault or connected services.
+## Install
 
-## Install or upgrade
+### Obsidian plugin 0.9.0
 
-1. Use Obsidian **1.11.4 or later**. Extract the installable `dida-calendar-0.8.1.zip` into your vault’s `.obsidian/plugins/` directory. Substitute your own configuration directory if you use one.
-2. Check that `main.js`, `manifest.json`, and `styles.css` are directly inside `.obsidian/plugins/dida-calendar/`.
-3. Restart Obsidian. Enable **KotaraCal** in **Settings → Community plugins**. Open the calendar from the ribbon or search for **KotaraCal** in the command palette.
+1. Use Obsidian 1.11.4 or later. Extract `kotaracal-0.9.0.zip` into your vault’s `.obsidian/plugins/` folder. If you downloaded the source, [build the installation archive](#build-from-source) first.
+2. Check that `main.js`, `manifest.json`, and `styles.css` sit directly inside `.obsidian/plugins/kotaracal/`. If your vault uses a custom configuration folder, substitute its name for `.obsidian`.
+3. Restart Obsidian and enable KotaraCal in **Settings → Community plugins**. Click the sunrise and page icon in the ribbon, or search for KotaraCal in the command palette and choose **Open calendar**.
 
-**Upgrading from an earlier version?** The plugin ID is still `dida-calendar`. Back up the vault, disable the plugin, replace only the three files above, and enable it again. Keep `data.json` and the existing folder name to preserve your settings and sync history.
+**Want to try it first?** Open the generated `preview.html` in a browser. Edit the fictional tasks, then refresh or switch languages to reset the demo. The preview has no access to your vault or accounts.
 
-**Changes in 0.8.0.** The default plugin disables the previous Dida365 connection. The original account’s lists and tasks stay out of the calendar and are never forwarded to DAV. The vault and secret storage retain the original data, credentials and sync history. Open existing notes directly from the file explorer. Ordinary offline drafts from vaults with no prior account connection or sync history appear in **Local inbox**. Keep the existing `dida-` properties and checkbox markers for compatibility. The source retains the original integration. See the [disclaimer](DISCLAIMER.md).
+### Android app 0.1.1
 
-**Language.** KotaraCal follows Obsidian by default. Chinese locales use Simplified Chinese and all other locales use English. To override this, choose **Interface language** in KotaraCal settings, select **Save settings**, then reload the plugin or restart Obsidian. Switching languages leaves your tasks, list names, and existing note paths intact. Previously saved sync messages may keep their original language until the next sync.
+Install the test build `KotaraCal-0.1.1-debug.apk` on Android 8.0 or later with an up-to-date System WebView. Open **Agenda** and tap the plus button at the bottom right to add a task. The phone app works independently of Obsidian. See the Android guide on [GitHub](https://github.com/little-by/obsidian-kotaracal/blob/main/android/README.md) or [Gitee](https://gitee.com/kotar/obsidian-kotaracal/blob/main/android/README.md) for build instructions and permissions.
 
-## Connect your lists
+## Create your first task
 
-To work offline, use **Local inbox** or create a local list. To sync tasks, choose **WebDAV** or **CalDAV** in **Settings → KotaraCal → Two-way sync method**. This selector changes the settings panel only. You can keep several lists connected. Choose the intended list when creating a task.
+1. Double-click an empty spot on a Friday in **Month**. Enter “Friday book club”, choose **Local inbox** and save.
+2. Click the task, choose **Add subtask** and enter “Pick a book”. Give the subtask an earlier date if you want to set aside time for it.
+3. Double-click “Friday book club” and write a discussion outline in the note body. With the default settings, the outline appears in the task description when you return to the calendar. This exercise in a local list uploads nothing.
 
-**Check the destination before you sync.** Set **Default list** for new calendar tasks and **List for new checkbox tasks** for new imports. Connecting a DAV list or changing the default leaves local tasks in place. Existing tasks cannot move from a local list to DAV or between DAV lists. Tasks created offline in a DAV list upload on the next successful sync. New task notes in DAV lists default to body mode. The whole Markdown body, including links and checkboxes, can become visible to other list members. For private writing, set **Description source for new notes → Sync dida-content only** and review existing notes individually under **Note sync**.
+For an interactive example, go to **Settings → KotaraCal → User guide** or search the command palette for **Open user guide**. The **Notes & tasks** section lets you compare description sources using fictional content without changing your settings.
 
-Read the [privacy notice](PRIVACY.md). For a first test, save **Automatic sync → Manual only** before connecting, then sync a fictional task to a private list. Automatic sync defaults to every five minutes and also runs on startup and after edits. Connection tests and confirmed deletions of synced DAV tasks contact the relevant service immediately, even in manual mode.
-
-### CalDAV or WebDAV
-
-Each connection maps one existing calendar collection or dedicated folder to one list.
-
-| Method | Server URL | Scope |
-| --- | --- | --- |
-| CalDAV | Full URL of a calendar supporting `VTODO`, such as `https://example.org/calendars/me/tasks/` | Tasks only. Calendar events (`VEVENT`) are excluded. A resource containing several tasks, a recurrence override or an unsupported time zone stops sync for that list. |
-| WebDAV | Full URL of a dedicated folder you created, such as `https://example.org/dav/kotaracal/` | One `kotaracal-<UUID>.json` file per task. Other files and the rest of the vault stay outside this sync. |
-
-1. Select **Connect list** or **Manage lists → Add list**. Enter a list name, the direct HTTPS URL, your username and an app password for HTTP Basic authentication. Use HTTP only for loopback tests on your own machine, such as `localhost`. Omit credentials, query parameters and fragments from the URL.
-2. Select **Test read access** to list resources without writing. Check the host and task count. This test cannot verify write access. Review the task and note body disclosure, tick the consent box and select **Save and enable**. Changes on the server can also update your notes. In manual mode, click **Sync**.
-3. In **Manage lists**, check the last sync and any errors, or pause and resume one list. **Disconnect** clears its saved credentials and keeps local tasks, notes and server data. Use **Reconnect** with the same URL and username to restore the link.
-
-The server must provide strong ETags and honor conditional writes. KotaraCal checks the resource version before replacing or deleting it. If a version changes, sync again and review the result. Treat task files on shared servers as plaintext. CalDAV links subtasks using `RELATED-TO`. Other clients may ignore KotaraCal’s custom checklist field.
-
-### Sync with KotaraCal for Android
-
-1. Create an empty WebDAV folder for one list, separate from your vault. Connect it to the plugin as described above.
-2. In KotaraCal for Android, configure the corresponding list with the same HTTPS folder URL and an account with read and write access. The folder determines which tasks sync. List names are labels.
-3. Add a fictional task to the WebDAV list in Obsidian. Sync the plugin, then sync manually on Android. Edit the title on Android, sync the phone, then sync in Obsidian to check the result.
-
-The clients exchange tasks through the server. Keep `data.json` and your vault out of the shared folder. With body sync enabled, a task description includes the whole Markdown body. Use a private folder for your first test. Avoid concurrent writes to the same plugin cache.
-
-## Use the calendar
+## Calendar controls
 
 | Action | How |
 | --- | --- |
-| Create a task | Double-click a blank area in **Month** or **Week**, click a date’s **+**, or choose **New task**. A single click on blank space closes the details. |
-| Navigate | Click the month heading to jump to a date. Use the arrows to page through **Month**, **Week**, **Day**, or **Agenda**. The **Today** button between the arrows returns to the current date. |
-| Scroll across months or weeks | Toggle **Continuous scroll** at the bottom right, shown as ↕ on narrow screens. Use a wheel, trackpad, touchscreen, or drag a blank area vertically. A light outline marks the current month or week. Toggle again to return to pages. |
-| See everything on a date | Click the date number or `+N`. On narrow screens, open the day to edit or check off tasks. |
-| Review your workload | The **Today** tab separates overdue tasks from today’s tasks. **No date** collects unscheduled tasks. **Agenda** groups the current month by day. |
-| Find a task | Filter by list, search titles, descriptions, or `#tags`, and enable **Show completed** to include closed tasks. |
-| Reschedule | On desktop, drag an open task to another date to keep its time and duration. The pencil opens the full editor. |
-| Edit in place | Click a task, then its title, date, list, priority, or tags. **Today**, **Tomorrow**, and **Next Monday** preserve the time and duration. You can also set an all-day or timed range. |
-| Browse with the keyboard | Focus a task title. Press **Space** to toggle details, **↑ / ↓** to browse, and **Tab** to enter the details. **Esc** cancels the active edit, then closes the details. |
-| Open a note | Double-click the title, press **Enter** on a focused title, or choose **Open note** in the details. Checkbox tasks take you to the original line. |
-| Finish or delete | Check the box to complete a task. Enable **Show completed** and uncheck it to reopen the task. Use **Delete** in the details or the trash icon beside a subtask. Review the [deletion rules](#delete-tasks-and-handle-linked-notes) first. |
+| Add a task | Double-click empty space in **Month** or **Week**, click a day’s **+**, or select **New task**. A single click on empty space closes the details. |
+| Edit a task | Click a task, then click its title, date, list, priority or tags. The pencil opens the full editor. |
+| Reschedule | On desktop, drag an open task to a different day, or pick **Today**, **Tomorrow** or **Next Monday** in the details. The time and duration stay the same. |
+| Navigate | Click the month heading to jump to a date. **Today** returns to the current date. Page through **Month**, **Week**, **Day** and **Agenda**. Click a date number or `+N` to see the full day. |
+| Scroll across months or weeks | Turn on **Continuous scroll** at the bottom right (↕ on narrow screens). Use a wheel, trackpad or touchscreen, or drag empty space vertically. A light outline marks the current month or week. |
+| Review your workload | The **Today** tab separates overdue tasks from tasks due today. **No date** collects unscheduled tasks. **Agenda** groups the month by day. |
+| Find a task | Filter by list or search titles, descriptions and `#tags`. Enable **Show completed** to include closed tasks. |
+| Open a note | Double-click a title or choose **Open note** in the details. A checkbox task takes you to its line in the source note. |
+| Use the keyboard | Focus a title. **Space** toggles details, **↑ / ↓** browse tasks, **Tab** enters details and **Enter** opens the note. **Esc** cancels the active edit, then closes details. |
+| Complete or reopen | Check the box to finish. Enable **Show completed** and uncheck the task to reopen it. |
 
-### Hotkeys and appearance
+### Lists, subtasks and checklists
 
-In [Settings → Hotkeys](https://help.obsidian.md/hotkeys), search for **KotaraCal**. Assign individual shortcuts to the calendar, month, week, today’s tasks, and lists. These commands reuse an open calendar tab. The plugin assigns no default shortcuts.
+- **Local lists.** Click the **+** beside the list filter or run **New list**. Select a list you created and click the pencil to rename it or change its color. To move a task between local lists, click its list name in the details. Check the whole group before moving a task with parents or children.
+- **Subtasks.** Use **Add subtask** for work that needs its own date, priority or note. Subtasks can have children of their own. Choose a parent in the same list, or select **None · Top-level task** to detach a subtask.
+- **Checklists.** For small steps that belong to one task, expand **Checklist** in the editor to add, remove or check off items. Checklist items have no separate notes.
 
-Under **Views and hotkeys**, choose **Match Obsidian**, **Silver**, **Lagoon**, **Wisteria**, **Warm sand**, or **Midnight**. Silver keeps a light gray grid and cool blue accents even in a dark workspace. Choose a PNG, JPG, WebP, GIF, AVIF, or SVG from the vault and adjust **Background opacity**. Clear the path to restore the theme background. KotaraCal saves the vault-relative path and keeps the image local.
+**Visible task levels** applies to every view. Top-level tasks count as level 1. The default is 2 levels. Choose 1–5 levels or **Expand all**. Click the arrow beside a task to expand or collapse it. Searches expand matching results.
 
-## Lists, subtasks, and checklists
+In **Month**, **Week**, **Day**, **Agenda** and **Today**, an undated subtask appears under its nearest scheduled ancestor. It remains in **No date** and adds no extra overdue count. Drag it to another day to give it a separate date.
 
-Create a local list with **New list** beside the filter or in the command palette. Choose a color and optionally make the list the default for new tasks in this vault. Select a list you created and click the pencil to rename or recolor it. Canceling a task draft leaves a newly created list in place. To use a remote collection, connect a DAV list in settings.
+### Language, hotkeys and appearance
 
-To move a task between local lists, click the list name in task details. For a hierarchy, check the root task and descendants before confirming.
+- KotaraCal follows Obsidian’s language by default. To choose Simplified Chinese or English, change **Settings → KotaraCal → Interface language**, save and reload the plugin or restart Obsidian.
+- Search for **KotaraCal** in **Settings → Hotkeys** to assign shortcuts for the calendar, month, week, today's tasks or lists. The plugin assigns no default shortcuts and reuses the open calendar tab.
+- Under **Views and hotkeys**, choose **Match Obsidian**, **Silver**, **Lagoon**, **Wisteria**, **Warm sand** or **Midnight**. Pick a PNG, JPG, WebP, GIF, AVIF or SVG from your vault and adjust **Background opacity**. The image stays local. Clear the path to restore the theme background.
 
-- **Subtasks** have separate IDs, dates, priorities, and notes. Use **Add subtask** at any level or choose a **Parent task** from the same list. Select **None · Top-level task** to detach a subtask. KotaraCal prevents cycles. DAV sync processes parents before children. For missing parents or invalid relationships, check **Review**.
-- **Visible task levels** applies to every view. Choose 1–5 levels or **Expand all**. The default is two levels, counting the root as one. Use the arrow beside a task to expand or collapse it. If a day cell is full, the last arrow opens that day.
-- **Dates** determine where subtasks appear. An unscheduled child appears under its nearest scheduled ancestor and stays in **No date**. It adds no extra overdue count. Drag it to a date to give it its own schedule. A child with its own date appears on that date even if the parent is absent.
-- **Checklist** items belong to one task. Expand **Checklist** in the editor to add, remove, edit, or check items. KotaraCal merges changes by item ID and creates no separate notes for these items.
+## Task notes
 
-## Link tasks and notes
+When you first open a task note, KotaraCal creates it in `KotaraCal/` if needed. Duplicate filenames get a number. Change **Note folder** to create notes elsewhere. Syncing a standalone task by itself creates no file.
 
-Double-click an ordinary task to create its note on first use. **Note folder** defaults to `KotaraCal/` for new installations and upgrades from the old default folder. Existing files stay in place and custom folder settings carry over. Duplicate filenames get a number. Syncing an unrelated standalone task creates no note.
+To use an existing note, open it and run **Link this note to an existing task**. Select an unlinked task. KotaraCal adds properties and keeps the note body intact. A note that contains linked checkboxes cannot also represent a whole task.
 
-To use an existing note, open it and run **Link this note to an existing task**. Select an unlinked task. KotaraCal preserves the note’s contents and adds task properties. A note with linked checkbox tasks cannot also represent a whole task.
+**Links between task notes.** With **Create notes for parents and subtasks** on (the default), opening or linking a task note creates missing notes for the immediate parent and direct children. Open one of those notes to continue to the next level. Turn the setting off to maintain links only between existing notes. These links live in note properties and stay out of task descriptions.
 
-**Create notes for parents and subtasks** is on by default. Opening or linking a note creates any missing notes for the immediate parent and direct children. Open one of those notes to continue to the next level. Turn the setting off to maintain links only between existing notes. These links live in note properties and stay out of task descriptions.
+You can rename or move a note. KotaraCal finds it by task ID. Changing a task’s title leaves its filename alone. Avoid `#`, `^`, `|`, `[` and `]` in linked paths.
 
-You can move or rename notes. KotaraCal tracks them by `dida-id` and updates links as names and relationships change. Changing a task title leaves the filename alone. Avoid `#`, `^`, `|`, `[`, and `]` in linked paths. Never edit an ID by hand or duplicate a note’s task properties.
+### Choose a description source
 
-### Choose what goes into the description
-
-| Mode | What syncs |
+| Source | What appears in the task description |
 | --- | --- |
-| **Sync note body** | The full Markdown body outside the properties, including link and checkbox text. Linked attachments stay local. Clearing the body clears the task description. For DAV lists, confirm the upload scope before using this mode. |
-| **Sync dida-content only** | The `dida-content` property holds the description. Use it for a short summary while keeping the body private. Older notes and manually linked notes start in this mode. |
+| Note body, the default for notes created by the plugin | All Markdown outside the properties, including links and checkbox text. Linked attachments stay local. Clearing the body clears the description. |
+| Property, the default for manually linked notes | Only the `kotaracal-content` property supplies the description. Put a short summary there to keep personal writing in the note body. |
 
-Changing the default affects future notes only. For one linked note, choose **Note sync** in task details or run **Choose how this note syncs with its task description**. Compare the two versions and choose which one to use. KotaraCal backs up a nonempty body in the same folder before replacing it with a different task description. Switching to property sync preserves the body locally. It cannot retract earlier uploads.
+Both modes sync task fields such as titles and dates. **For a DAV list, the server receives the description and other list members may see it.** Changes on the server can also update your notes.
 
-### Markdown properties
+**Description source for new notes** affects future notes only. For a single note, select **Note sync** in task details, compare the two texts and choose which one to keep. Before replacing a nonempty body with a different task description, KotaraCal saves a copy in the same folder. Switching to property sync keeps the body locally and cannot retract earlier uploads.
 
-| Property | Meaning |
+### Note properties
+
+KotaraCal fills in the YAML properties at the top of the note. You can edit the title, dates, priority or tags directly in the note.
+
+| Property | Use |
 | --- | --- |
-| `dida-title` | Required task title. |
-| `dida-parent`, `dida-children` | Generated links to the direct parent and children. Change the parent in the task editor. |
-| `dida-description-mode`, `dida-content` | Description source and property text. Use **Note sync** to switch modes. |
-| `dida-status` | 0 open, 2 completed, −1 abandoned. Change 0 to 2 to complete a task. |
-| `dida-priority` | 0 none, 1 low, 3 medium, 5 high. |
-| `dida-start`, `dida-due` | Use `2026-12-12` for all-day dates or `2026-12-12T09:30` for timed tasks. Use matching formats at both ends. Clear a value with `""`. |
-| `dida-tags` | A YAML list such as `["work", "review"]`. Use `[]` to clear tags. |
-| `dida-id`, `dida-project`, `dida-repeat`, `dida-timezone` | Managed by KotaraCal. Change editable fields through the task editor. |
+| `kotaracal-title` | Required task title. |
+| `kotaracal-status` | 0 open, 2 completed, -1 abandoned. Change 0 to 2 to complete the task. |
+| `kotaracal-priority` | 0 none, 1 low, 3 medium, 5 high. |
+| `kotaracal-start`, `kotaracal-due` | Use `2027-03-12` for all-day tasks or `2027-03-12T09:30` for timed tasks. Match both formats. Clear a value with `""`. |
+| `kotaracal-tags` | A YAML list such as `["work", "review"]`. Use `[]` to clear. |
+| `kotaracal-description-mode`, `kotaracal-content` | Description source and property text. Use **Note sync** to switch modes. |
+| `kotaracal-parent`, `kotaracal-children` | Generated links to the direct parent and children. Change the hierarchy in the task editor. |
+| `kotaracal-id`, `kotaracal-project`, `kotaracal-repeat`, `kotaracal-timezone` | KotaraCal manages identifiers, lists, repeat rules and time zones. Avoid editing IDs by hand or copying task properties into another note. |
 
-Timed tasks display in device-local time to the minute. All-day tasks follow the task’s time zone. **The end date in a note is exclusive for all-day ranges.** A start of December 12 and an end of December 14 display on December 12 and 13. In the editor, select December 13 as the inclusive end. A single all-day task needs only a start date.
+Timed tasks display in device-local time to the minute. All-day tasks use the task’s time zone. **The YAML end date for a multi-day all-day task is exclusive.** To display a task on March 12 and 13, choose March 13 as the last day in the editor. The note will show an end date of March 14. A single all-day task can have just a start date.
 
-## Sync Markdown checkboxes
+## Connect a server
 
-This feature is **off by default**. Connect a private DAV list first. Under **Native Markdown checkboxes**, select one Markdown file or a folder including subfolders and choose that DAV list as the destination. **Count tasks** previews the scope locally. Review the path, task counts and estimated new uploads before enabling **Two-way sync with the selected list**. Confirm again if you change the scope, destination list or excluded task notes folder. New checkboxes added later in the approved scope are included. Automatic sync can start on save. In manual mode, click **Sync** to upload.
+Skip this section to use local lists only. Before connecting, read the [privacy notice](PRIVACY.md). For a first test, use a private list and fictional tasks. Save **Automatic sync → Manual only** to control when sync begins.
+
+| Method | Prepare on the server | What syncs |
+| --- | --- | --- |
+| WebDAV | A dedicated folder such as `https://example.org/dav/kotaracal/` | Each task uses a `kotaracal-<UUID>.json` file. The Android app uses the same format. |
+| CalDAV | A calendar collection that supports `VTODO`, such as `https://example.org/calendars/me/tasks/` | Tasks only. Calendar events (`VEVENT`) are excluded. Parent links use `RELATED-TO`. |
+
+1. Choose a service in **Settings → KotaraCal → Two-way sync method**. Select **Connect list** or **Manage lists → Add list**. Each connection maps a collection or folder to one list. You can connect multiple lists.
+2. Enter a list name, the direct HTTPS URL, your username and an app password. Omit credentials, query parameters and fragments from the URL. The plugin allows HTTP only for loopback tests on your own device.
+3. Select **Test read access** and check the host and task count. The test reads the resource list and cannot verify write access. Review the scope and note body information, check the consent box and select **Save and enable**.
+4. Choose this DAV list when creating a task. In manual mode, click **Sync** at the bottom of the calendar. **Manage lists** shows errors and lets you pause or resume each list. **Disconnect** forgets its credentials and keeps local tasks, notes and server data. Reconnect with the same URL and username.
+
+**Each task syncs through its own list.** Changing **Default list** affects new tasks only. Connecting DAV leaves local lists on your device. Existing tasks cannot move from a local list into DAV or between DAV lists. Tasks added offline to a DAV list upload on the next successful sync.
+
+Automatic sync defaults to every five minutes and also runs at startup and after edits. Connection tests and confirmed deletions of synced DAV tasks contact the server immediately, even in manual mode. Each sync checks all task resources in enabled collections, including completed tasks, without a date cutoff.
+
+The server must support HTTP Basic authentication, strong ETags and conditional writes. Task files are readable on the server. CalDAV pauses sync for a list if a resource contains several tasks, a recurrence override or an unsupported time zone. Other clients may ignore KotaraCal’s custom checklist field. The plugin preserves repeat rules without generating future occurrences.
+
+### Sync with Android
+
+1. Create a dedicated empty WebDAV folder for one list, such as `https://example.org/dav/book-club/`. Use your own server address. Keep the folder separate from your vault and the root of your cloud drive. Connect it to the plugin as described above.
+2. In Obsidian, create “Test book club” in the **WebDAV list** and click **Sync**.
+3. In **Lists** on Android, create an empty list and tap **WebDAV**. Use the same HTTPS folder URL and an account with read and write access. Check the number of tasks and pending deletions, then select **Sync now**. The first sync also uploads any tasks already in the selected phone list.
+4. Rename “Test book club” on your phone, sync the phone manually, then sync Obsidian and check the title. The phone supports manual WebDAV sync only. The two list names can differ. Device reminders and login details stay on each device.
+
+The clients exchange tasks without sharing the vault or the plugin’s `data.json`. Avoid concurrent writes to a single plugin cache from multiple devices.
+
+## Markdown checkboxes
+
+**Native Markdown checkboxes** is off by default. To bring checkboxes from ordinary notes into the calendar, connect a DAV list first. Select one Markdown file or a folder including subfolders. Set **List for new checkbox tasks** and use **Count tasks** to preview the selection locally. Check the path, task count and estimated uploads before enabling **Two-way sync with the selected list** and saving.
 
 ```markdown
-- [ ] Plan a trip 📅 2026-12-20
+- [ ] Plan a trip 📅 2027-03-12
   - [ ] Pick a train
     - [x] Check the timetable
 ```
 
-- All standard checkboxes with titles in scope are included, even `[x]` and `[X]`. The scanner skips frontmatter, code blocks, the task notes folder, and notes linked by `dida-id`. Surrounding paragraphs stay local. The chosen list applies only to newly imported checkboxes.
-- The title, completion state, and `📅 YYYY-MM-DD` date sync both ways. KotaraCal updates the matching line, preserving indentation, trailing tags, and block IDs. Extra fields such as priority and description stay in the calendar and the selected service.
-- Indentation creates parent and child tasks. DAV sync processes parents first. Changing indentation updates the parent. Reparenting on the server updates the calendar and leaves the original paragraphs in place.
-- Each imported line gets a hidden `<!-- dida-task:… -->` marker. Keep it when moving a task and remove it from a copy meant to become a new task. Use **Rescan Markdown checkboxes** and **Review** to investigate missing or duplicate markers.
-- Unchecking a task updates its status on the next DAV sync. If the two versions differ, sync and check **Review**.
-- Disabling the feature or narrowing its scope pauses excluded links. Removing a line leaves its remote task intact. Deleting the cloud task leaves the line intact. Use **Review** to unlink a missing task after checking it.
+- **Scope.** All standard checkboxes with titles are included, even `[x]`, `[X]` and tasks added later. The scanner skips frontmatter, code blocks, the task notes folder and notes linked by `kotaracal-id`. Surrounding paragraphs stay out of task descriptions.
+- **Two-way edits.** Titles, completion state and `📅 YYYY-MM-DD` dates sync both ways. Double-click a task to open its line. KotaraCal preserves indentation, trailing tags and block IDs. Extra fields such as priority and description stay in the calendar and the target list.
+- **Hierarchy and markers.** Indentation defines parent links. Reparenting on the server leaves the original paragraphs in place. Each linked line gets a hidden `<!-- kotaracal-task:… -->` marker. Keep it when moving a task and remove it from copies meant to become new tasks.
+- **Pause or delete.** Confirm again if you change the selection, destination or excluded folder. The destination applies to new imports only. Disabling the feature or narrowing the scope pauses the affected links. Removing a line leaves its server task intact. Deleting the remote task leaves the line intact. Check **Review** before unlinking a missing task.
 
-## Delete tasks and handle linked notes
+## Deletion and backups
 
-**Confirming deletion removes a synced task from its remote list immediately, even in manual mode.** Check the title, linked notes, and descendants. Move any subtasks you want to keep out of the hierarchy first. KotaraCal requires confirmation for loaded descendants, deletes the deepest ones first, and stops on failure. Completed deletions cannot be rolled back automatically. If the server has additional subtasks, sync and review the full group first. Deleting a recurring task can affect future occurrences.
+Select **Delete** in the details or the trash icon beside a subtask. Before deleting a parent, review its descendants and move any subtasks you want to keep out of the group. KotaraCal deletes children first. Sync first if some subtasks have not loaded. A partial failure cannot undo completed deletions.
 
-Under **Linked notes when deleting tasks**, choose **Ask each time** (default), keep the file, move it into an `Archived` subfolder beside the original, or move it to Obsidian trash. You can override the action in the confirmation dialog. For synced tasks, KotaraCal waits for cloud deletion to succeed before acting on the file. A checkbox task keeps its line and note and stops syncing.
+Under **Linked notes when deleting tasks**, choose **Ask each time** (default), keep the file, move it into the **Archived** subfolder or use the vault trash. For synced DAV tasks, KotaraCal verifies deletion on the server before handling linked notes. Deleting a local note leaves the remote task intact. Deleting a checkbox task keeps the original note and line.
 
-If a task disappears from its remote list, check the remote folder and its permissions. Confirm what happened in **Review** before acting on the note. Deleting a local file leaves the cloud task in place. Open the task again to recreate its note. Run **Review orphaned task notes** to inspect older unmatched files individually.
+Recovery copies made before batch changes or deletions live in `.obsidian/plugins/kotaracal/backups/` and may contain entire notes. Keep that folder and `data.json` private. Back up the vault separately. Local copies cannot undo server deletions. See the [privacy notice](PRIVACY.md) for retention and recovery instructions.
 
-### Local recovery copies
+## Troubleshooting
 
-Before batch changes and deletions, KotaraCal can save task data and complete affected Markdown files, including private paragraphs, under `.obsidian/plugins/dida-calendar/backups/`. Keep a separate backup of the vault. See [storage and recovery](PRIVACY.md) for retention and safe recovery. Restoring local text cannot undo a remote deletion.
-
-## Sync scope and troubleshooting
-
-Every sync checks the complete resource listing for each enabled DAV list, including completed tasks. No date cutoff applies. Completed tasks appear on their scheduled dates. For undated ones, enable **Show completed** in **No date**. The plugin uses polling. A change becomes visible on another device after both have synced.
-
-| Situation | What to do |
+| Symptom | What to do |
 | --- | --- |
-| Conflicting edits | KotaraCal merges changes to separate fields using the last synced values. Start, end, time zone, and recurrence form one group. If both sides change the same group, use **Review** in the footer to choose a version. |
-| Interrupted sync | Reconnect and sync again. Check the task title, description and status before creating another copy. Use **Review** to compare versions if the same identifier has different content. |
-| Note sync paused | Check for duplicate IDs, invalid properties, or a second edit during sync. Fix the issue and sync again. To relink a retained note, back it up before removing any obsolete `dida-` properties. |
-| Long description or HTTP 413 | The plugin limits each DAV task resource to 4 MiB, including formatting and all fields. The server or another client can have lower limits. Use property sync for a short summary. |
-| Collection too large | DAV listings are limited to 16 MiB and 10,000 response entries. The folder itself and unrelated files can count toward this limit. Use a separate folder per list. |
-| HTTP 401 or 403 | Check the DAV username, app password and permissions. |
-| HTTP 409 or 412 | The remote resource may have changed. Sync and compare before submitting again. |
+| Conflicting edits | The plugin can merge edits to different fields. Start, end, time zone and repeat rules form a group. For competing changes to the same group, compare versions in **Review** at the bottom of the calendar. On Android, sync again after choosing a version. |
+| Interrupted sync or missing task | Sync again and verify the list, permissions and task status. When a task disappears from the server, the plugin keeps its local content. Check **Review** before taking action. |
+| Note or checkbox sync paused | Check for duplicate IDs, invalid properties, missing line markers or edits during sync. Run **Rescan Markdown checkboxes** or select **Check notes** in settings. |
+| Long description or HTTP 413 | Each DAV task file is limited to 4 MiB including formatting and all fields. The server may have a lower limit. Use property sync to send a summary. |
+| Collection too large | The plugin accepts DAV listings up to 16 MiB and 10,000 responses. The folder itself and unrelated files may count toward the limit. Split the collection into dedicated folders. |
+| HTTP 401 or 403 | Check the username, app password and read/write permissions. |
+| HTTP 409 or 412 | The server version may have changed. Sync and compare before submitting again. |
 
-The plugin can store repeat rules but does not generate future occurrences in the calendar. Keep independent backups of important notes and protect the whole vault, including the plugin’s `data.json` and `backups/` directory.
+## Build from source
 
-## Development
-
-Use Node.js 22 and npm from the project root.
+Get the project from [GitHub](https://github.com/little-by/obsidian-kotaracal) or [Gitee](https://gitee.com/kotar/obsidian-kotaracal). Use Node.js 22 and npm from the project root.
 
 ```sh
 npm ci
-npm run check
-npm run preview
 npm run release
 ```
 
-`npm run check` type-checks the project, builds the plugin and preview, and runs automated tests with simulated APIs and in-memory vaults. Use `npm run dev` for watch mode or `npm run preview` to rebuild only the standalone demo. See the [Release guide](RELEASING.md) for packaging and publication on GitHub and Gitee.
+`npm run release` type-checks the project, builds the plugin and demo, runs the tests and writes the installation archive, sources, offline preview and checksums into `dist/`. Use `npm run dev` to watch changes, `npm run check` to run the checks or `npm run preview` to generate just the demo. The Android app builds separately. See the [release guide](RELEASING.md).
 
-Test with fictional data in a private collection using the Android steps above. For a conflict test, use manual mode, give one task two different titles on the two devices, sync the phone first and the plugin second, and check that **Review** offers a choice.
+## License and feedback
 
-## License
-
-[MIT](LICENSE) covers the project’s own code. See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled components and external services.
-
-To report potential infringement, see [Rights reports and takedowns](DISCLAIMER.md#rights-reports-and-takedowns). The maintainer will review reports and promptly correct, replace, remove or withdraw affected material when confirmed. Keep identity documents, authorization letters and private data out of public issues.
+[MIT](LICENSE) covers the project’s own code. See [third-party notices](THIRD_PARTY_NOTICES.md) for components and services. To report a rights concern, follow the [rights reporting process](DISCLAIMER.md#rights-reports-and-takedowns). Keep identity documents, authorization letters, credentials and private notes out of public issues.
 
 ## Support KotaraCal
 
-If KotaraCal helps you plan your day, you can [buy me a coffee](https://buymeacoffee.com/little_by) or visit [my page on 面包多](https://mbd.pub/o/author-bW6UlW5qaA==). Support is optional. All features are free to use.
+If KotaraCal helps you plan your day, you can buy me a coffee or visit [my page on 面包多](https://mbd.pub/o/author-bW6UlW5qaA==). Support is optional. All features are free to use.
 
-<a href="https://buymeacoffee.com/little_by"><img src="branding/buy-me-a-coffee.png" width="180" height="180" alt="Scan to visit little_by on Buy Me a Coffee"></a>
+| WeChat Appreciation | [Buy Me a Coffee](https://buymeacoffee.com/little_by) |
+| :---: | :---: |
+| <img src="branding/wechat-appreciation.jpg" width="164" alt="Scan with WeChat to support the author"> | <a href="https://buymeacoffee.com/little_by"><img src="branding/buy-me-a-coffee.png" width="164" alt="Scan to visit little_by on Buy Me a Coffee"></a> |

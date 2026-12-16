@@ -88,8 +88,8 @@ class UploadReviewDialog extends Modal {
         "正文模式下，关联笔记的完整正文会成为滴答任务描述，包括链接和复选框文字。修改描述也会更新正文。附件文件不上传。",
         "For notes linked to Dida365 tasks in body mode, the full body becomes the task description, including links and checkbox text. Editing the description updates the note too. Attachment files stay local.") });
       section.createEl("p", { cls: "dida-help", text: t(
-        "想把正文留在本地？在设置中为新笔记选「只同步 dida-content 属性」。已有笔记可在任务详情的「正文同步」中逐篇调整。",
-        "To keep the body local, choose Sync dida-content only for new notes. For existing notes, use Note sync in each task’s details.") });
+        "想把正文留在本地？在设置中为新笔记选「只同步 kotaracal-content 属性」。已有笔记可在任务详情的「正文同步」中逐篇调整。",
+        "To keep the body local, choose Sync kotaracal-content only for new notes. For existing notes, use Note sync in each task’s details.") });
       consent(section, "body", t("允许正文模式的笔记与滴答任务描述双向同步", "Allow two-way sync between note bodies in this mode and Dida365 descriptions"));
     }
     if (native) {
@@ -399,20 +399,20 @@ export class DescriptionDialog extends Modal {
     private save: (mode: NoteMode, from: "task" | "body") => Promise<void>) { super(app); }
   onOpen() {
     this.setTitle(t("笔记与任务描述", "Note and task description"));
-    const { body, content, mode } = this.snap;
+    const { body, content, mode, contentKey } = this.snap;
     const enabled = mode === "body";
     this.contentEl.createEl("p", { text: this.path });
     let characters = 0;
     for (const _ of body) characters++;
     const count = characters.toLocaleString(locale());
     this.contentEl.createEl("p", { cls: "dida-help", text: t(
-      `当前正文约 ${count} 个字符。长篇笔记可切到属性同步，在 dida-content 中填写摘要，完整正文留在本地。`,
-      `Note length · ${count} character${characters === 1 ? "" : "s"}. For long notes, switch to property sync and put a summary in dida-content to keep the full text local.`) });
+      `当前正文约 ${count} 个字符。长篇笔记可切到属性同步，在 ${contentKey} 中填写摘要，完整正文留在本地。`,
+      `Note length · ${count} character${characters === 1 ? "" : "s"}. For long notes, switch to property sync and put a summary in ${contentKey} to keep the full text local.`) });
     this.contentEl.createEl("p", { text: enabled
-      ? t("正在同步正文。切换为属性后，当前描述保存在 dida-content，正文保留在本地。",
-        "The note body is syncing. Switching to property sync saves the current description in dida-content and keeps the body local.")
-      : t("当前使用 dida-content 属性。开启后，属性区以外的完整正文会与任务描述双向同步，包括链接和复选框文本。附件文件不会上传。共享清单的其他成员也可能看到这些内容。",
-        "The dida-content property is syncing. Body sync shares all Markdown outside the properties with the task’s source, including links and checkbox text. Attachments stay local. Shared list members may see this content.") });
+      ? t(`正在同步正文。切换为属性后，当前描述保存在 ${contentKey}，正文保留在本地。`,
+        `The note body is syncing. Switching to property sync saves the current description in ${contentKey} and keeps the body local.`)
+      : t(`当前使用 ${contentKey} 属性。开启后，属性区以外的完整正文会与任务描述双向同步，包括链接和复选框文本。附件文件不会上传。共享清单的其他成员也可能看到这些内容。`,
+        `The ${contentKey} property is syncing. Body sync shares all Markdown outside the properties with the task’s source, including links and checkbox text. Attachments stay local. Shared list members may see this content.`) });
     if (!enabled) {
       for (const [caption, text] of [[t("笔记正文", "Note body"), body], [t("当前任务描述", "Current task description"), content]]) {
         const block = this.contentEl.createDiv("dida-diff");
@@ -632,9 +632,9 @@ export function settings(el: HTMLElement, prefs: Preferences, done: () => void) 
       "Opening or linking a task note also creates notes for its immediate parent and children. Turn off to maintain links only between existing notes."))
     .addToggle(input => input.setValue(autoLinkNotes).onChange(value => { autoLinkNotes = value; }));
   new Setting(el).setName(t("新任务笔记的描述来源", "Description source for new notes"))
-    .setDesc(t("正文模式会同步整个 Markdown 正文。旧笔记和手动绑定的文件可在任务详情中逐篇切换。",
-      "Body sync includes the entire Markdown body. For existing or manually linked notes, change this in task details."))
-    .addDropdown(input => input.addOptions({ body: t("同步笔记正文", "Sync note body"), property: t("只同步 dida-content 属性", "Sync dida-content only") })
+    .setDesc(t("正文模式会同步整个 Markdown 正文。可在任务详情中为每篇笔记单独选择描述来源。",
+      "Body sync includes the entire Markdown body. You can choose a source for each note in task details."))
+    .addDropdown(input => input.addOptions({ body: t("同步笔记正文", "Sync note body"), property: t("只同步 kotaracal-content 属性", "Sync kotaracal-content only") })
       .setValue(newNoteMode).onChange(value => { newNoteMode = value === "body" ? "body" : "property"; }));
   new Setting(el).setName(t("删除任务时的关联笔记", "Linked notes when deleting tasks"))
     .setDesc(t("删除前可以单独改选。若云端任务消失，请在「待处理」中核对后执行。删除笔记不会删除云端任务。",

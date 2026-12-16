@@ -19,7 +19,7 @@ const json = async path => JSON.parse((await regularFile(path)).toString());
 const { id, version, minAppVersion } = await json("manifest.json");
 const pkg = await json("package.json");
 const lock = await json("package-lock.json");
-assert.equal(id, "dida-calendar");
+assert.equal(id, "kotaracal");
 assert.match(version, /^\d+\.\d+\.\d+$/);
 for (const record of [pkg, lock, lock.packages[""]]) {
   assert.equal(record.name, id);
@@ -36,7 +36,8 @@ async function filesIn(folder, pattern) {
 const sources = [
   ".gitattributes", ".gitignore", ".github/workflows/check.yml",
   "PRIVACY.md", "PRIVACY.zh-CN.md", "DISCLAIMER.md", "THIRD_PARTY_NOTICES.md",
-  "logo.svg", "logo-mono.svg", "logo.png", "branding/preview.png", "branding/buy-me-a-coffee.png",
+  "logo.svg", "logo-mono.svg", "logo.png", "branding/preview.png",
+  "branding/buy-me-a-coffee.png", "branding/wechat-appreciation.jpg",
   "LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md", "RELEASING.md",
   "package.json", "package-lock.json", "manifest.json", "versions.json", "tsconfig.json",
   "build.mjs", "scripts/release.mjs", "preview.png", "preview/english.png",
@@ -48,10 +49,10 @@ const sources = [
 const files = new Map();
 for (const path of new Set([...sources, ...plugin, "preview.html"])) {
   const bytes = await regularFile(path);
-  if (!path.endsWith(".png")) {
+  if (!/\.(?:png|jpe?g)$/i.test(path)) {
     const text = bytes.toString();
     // Keep diagnostics free of any sensitive values they detect.
-    const sensitive = /(?:[a-z]:[\\/]+Users[\\/]+|\/Users\/[^/]+\/|\/home\/[^/]+\/|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[a-z0-9._~-]{24,}|"secretId"\s*:\s*"dida-calendar-|(?:ghp_|github_pat_)[a-z0-9_]{20,})/i;
+    const sensitive = /(?:[a-z]:[\\/]+Users[\\/]+|\/Users\/[^/]+\/|\/home\/[^/]+\/|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[a-z0-9._~-]{24,}|"secretId"\s*:\s*"(?:dida-calendar|kotaracal-token)-|(?:ghp_|github_pat_)[a-z0-9_]{20,})/i;
     assert(!sensitive.test(text), "Check for private data in " + path);
     if (path === "main.js" || path === "preview.html") {
       assert(!/dida365\.com|\/open\/v1\/|api\.ticktick\.com/i.test(text), "Legacy transport in default build: " + path);

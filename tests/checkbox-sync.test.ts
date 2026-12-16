@@ -129,7 +129,7 @@ test("复选框三级导入先建父项，云端 ID 回填后不重复创建，�
   const stamped = h.file.body;
   const keys = h.state.entries.map(e => e.checkbox!.key);
   assert.equal(new Set(keys).size, 4);
-  assert.equal((stamped.match(/dida-task:/g) ?? []).length, 4);
+  assert.equal((stamped.match(/kotaracal-task:/g) ?? []).length, 4);
   await h.sync();
   assert.equal(parent.task.id, "server-1");
   assert.equal(child.task.parentId, parent.task.id);
@@ -159,7 +159,7 @@ test("双向修改保持私有文本、云端描述和时间，完成勾选不�
   h.cloud.set(id, { ...h.cloud.get(id)!, title: "云端改名", content: "仅限云端的说明", priority: 5,
     isAllDay: false, startDate: "2026-12-15T14:30", dueDate: "2026-12-15T14:50" });
   await h.sync();
-  assert.equal(h.file.body, "这段私有笔记不参与同步\n- [ ] 云端改名 #工作 📅 2026-12-15 <!-- dida-task:" + key + " --> ^meeting");
+  assert.equal(h.file.body, "这段私有笔记不参与同步\n- [ ] 云端改名 #工作 📅 2026-12-15 <!-- kotaracal-task:" + key + " --> ^meeting");
   h.file.body = h.file.body.replace("2026-12-15", "2026-12-16").replace("[ ]", "[x]");
   await h.sync();
   assert.equal(h.cloud.get(id)?.status, 2);

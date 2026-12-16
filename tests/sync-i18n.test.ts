@@ -28,7 +28,7 @@ test("Language changes localize generated labels while preserving user lists, ta
   assert.ok(isArchiveFolder("已归档"));
   assert.deepEqual(readNote(source, task), task);
   assert.equal(newNote(task, "body"), source);
-  assert.throws(() => readNote(source.replace("dida-priority: 0", "dida-priority: 4"), task), /0, 1, 3, 5/);
+  assert.throws(() => readNote(source.replace("kotaracal-priority: 0", "kotaracal-priority: 4"), task), /0, 1, 3, 5/);
   setLanguage("zh");
   assert.equal((await api.projects())[0].name, "收集箱");
   assert.equal(labels.content, "描述");

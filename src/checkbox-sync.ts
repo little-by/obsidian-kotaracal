@@ -132,9 +132,9 @@ export async function reconcileCheckboxes(state: State, index: Index, choice?: C
       binding.missing = true;
       entry.noteError = hold.has(binding.path)
         ? t(
-          `在 ${binding.path} 找不到原标识，已暂缓导入该文件的新行。若误删标识，请在原行末尾恢复 <!-- dida-task:${key} -->。若已删行，请解除关联后重新扫描。`,
+          `在 ${binding.path} 找不到原标识，已暂缓导入该文件的新行。若误删标识，请在原行末尾恢复 <!-- kotaracal-task:${key} -->。若已删行，请解除关联后重新扫描。`,
           `Marker missing in ${binding.path}. Importing new lines from this note is paused. ` +
-          `Restore <!-- dida-task:${key} --> at the end of the original line. If you deleted the line, unlink the task and rescan.`,
+          `Restore <!-- kotaracal-task:${key} --> at the end of the original line. If you deleted the line, unlink the task and rescan.`,
         )
         : t(
           `找不到原生任务，已暂停此项同步。请检查 ${binding.path} 或解除关联。`,
@@ -143,7 +143,7 @@ export async function reconcileCheckboxes(state: State, index: Index, choice?: C
       continue;
     }
     if (rows.length !== 1) {
-      entry.noteError = t("复选框标识重复，请从副本删除 dida-task 注释后重新同步。", "Duplicate checkbox marker. Remove the dida-task comment from the copy and sync again. ") +
+      entry.noteError = t("复选框标识重复，请从副本删除重复的任务标识注释后重新同步。", "Duplicate checkbox marker. Remove the duplicate task marker from the copy and sync again. ") +
         rows.map(row => row.source.path + " #" + (row.source.line + 1)).join(t("、", ", "));
       continue;
     }

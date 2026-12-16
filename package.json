@@ -1,6 +1,6 @@
 {
-  "name": "dida-calendar",
-  "version": "0.8.1",
+  "name": "kotaracal",
+  "version": "0.9.0",
   "description": "KotaraCal — Local calendar and two-way task sync for CalDAV, WebDAV and Markdown in Obsidian",
   "license": "MIT",
   "author": "KotaraCal contributors",

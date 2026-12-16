@@ -31,7 +31,7 @@ import {
   emptyState, hasProblem, message, pending, resolve, resolveMoveGroup, SaveFailure, SyncEngine, type Entry, type FileAction, type State,
 } from "./sync";
 
-const VIEW = "dida-calendar-view";
+const VIEW = "kotaracal-view";
 const ICON = "kotaracal-calendar";
 // A monochrome version of logo.svg for the ribbon and tab strip.
 const iconPaths = '<g fill="currentColor" stroke="none">' +
@@ -250,7 +250,7 @@ export default class DidaPlugin extends Plugin {
   private token() {
     if (!DIDA_ENABLED) return "";
     const id = this.state.secretId;
-    if (!id || !/^dida-calendar-[a-f0-9-]+$/.test(id)) return "";
+    if (!id || !/^(?:kotaracal-token|dida-calendar)-[a-f0-9-]+$/.test(id)) return "";
     return this.app.secretStorage.getSecret(id) || "";
   }
 
@@ -636,8 +636,8 @@ export default class DidaPlugin extends Plugin {
         if (this.closed) return;
         if (DIDA_ENABLED && token !== undefined) {
           if (token) {
-            const id = this.state.secretId || "dida-calendar-" + crypto.randomUUID();
-            if (!/^dida-calendar-[a-f0-9-]+$/.test(id)) throw new Error(t("口令存储标识无效。", "The token storage key is invalid."));
+            const id = this.state.secretId || "kotaracal-token-" + crypto.randomUUID();
+            if (!/^(?:kotaracal-token|dida-calendar)-[a-f0-9-]+$/.test(id)) throw new Error(t("口令存储标识无效。", "The token storage key is invalid."));
             this.app.secretStorage.setSecret(id, token);
             this.state.secretId = id;
             this.state.projects = projects;
