@@ -2,7 +2,11 @@
 
 [English](#english) · [与电脑交换任务](#与电脑交换任务) · [隐私与权限](#隐私与权限) · [构建与测试](#构建与测试) · [MIT](LICENSE)
 
-KotaraCal 是一款可以离线使用的 Android 任务日历。无需注册账号，打开应用即可在手机上创建清单和任务。想在 Obsidian 中查看这些任务时，可为清单连接 WebDAV。
+**KotaraCal 的 Android 应用和 Obsidian 插件都能独立离线使用。** 在手机上打开应用就能创建清单和任务，无需安装 Obsidian、注册 KotaraCal 账号或配置服务器。
+
+需要多设备同步时，再连接自己的 WebDAV 服务。为每份共享清单建一个专用目录，让各台设备上的同一份清单连接同一个目录。手机端手动同步，CalDAV 仅限 Obsidian 插件使用。
+
+欢迎在 [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) 或 [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) 提问、报告问题或分享建议。贴图前请遮住账号、口令和私人任务。
 
 ![虚构数据的日程、月历和清单预览](preview.png)
 
@@ -69,9 +73,15 @@ node android/package.mjs
 
 ## English
 
-KotaraCal is an offline task calendar for Android 8.0 or newer with an up-to-date Android System WebView. No account is required. The app starts with an empty list. The screenshot shows fictional tasks from the separate browser demo.
+**The Android app and the Obsidian plugin each work offline on their own.** You can plan tasks on your phone without installing Obsidian, creating a KotaraCal account or setting up a server.
+
+To sync across devices, connect to your own WebDAV service. Use a separate folder for each shared list and enter the same folder URL for that list on every device. Android syncs manually. Only the Obsidian plugin supports CalDAV.
+
+Questions, bugs or suggestions? Let us know on [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) or [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues). Please hide account details, passwords and private tasks in screenshots.
 
 ### Plan a day
+
+Use Android 8.0 or newer with an up-to-date Android System WebView. The app starts with an empty list. The screenshot shows fictional tasks from the separate browser demo.
 
 Open **Agenda** and tap **+** to add a task. Choose a list and date, then add notes, tags, a priority, a checklist or a device reminder. For an all-day range, choose the last day you want to see on the calendar.
 

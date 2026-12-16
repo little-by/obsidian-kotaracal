@@ -4,9 +4,13 @@
 
 English · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [Disclaimer](DISCLAIMER.md) · [Rights reports](DISCLAIMER.md#rights-reports-and-takedowns) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-Plan tasks in an Obsidian calendar. **Click a task to change its date. Double-click to open its Markdown note.** KotaraCal creates the note for you the first time you open it.
+**The Obsidian plugin and the Android app each work offline on their own.** Use either one to create lists and plan tasks without a KotaraCal account or a server.
 
-The plugin and the standalone Android app both work offline without an account. To share a list between your computer and phone, connect both to the same dedicated WebDAV folder. The plugin also supports CalDAV task calendars.
+In Obsidian, click a task to change its date or double-click to open its Markdown note. KotaraCal creates the note the first time you open it.
+
+**Want to sync across devices?** Set up your own WebDAV connection when you need it. Give each shared list a dedicated folder and use the same folder URL for that list on every device. The Obsidian plugin also supports CalDAV task calendars.
+
+Questions, bugs or ideas? We’d love to hear from you on [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) or [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues). Please hide account details, passwords and private notes in screenshots.
 
 ![KotaraCal month view with sample tasks and subtasks](preview/english.png)
 
@@ -18,7 +22,7 @@ The plugin and the standalone Android app both work offline without an account. 
 
 1. Use Obsidian 1.11.4 or later. Extract `kotaracal-0.9.0.zip` into your vault’s `.obsidian/plugins/` folder. If you downloaded the source, [build the installation archive](#build-from-source) first.
 2. Check that `main.js`, `manifest.json`, and `styles.css` sit directly inside `.obsidian/plugins/kotaracal/`. If your vault uses a custom configuration folder, substitute its name for `.obsidian`.
-3. Restart Obsidian and enable KotaraCal in **Settings → Community plugins**. Click the sunrise and page icon in the ribbon, or search for KotaraCal in the command palette and choose **Open calendar**.
+3. Restart Obsidian and enable KotaraCal in **Settings → Community plugins**. Click the KotaraCal icon in the ribbon, or search for KotaraCal in the command palette and choose **Open calendar**.
 
 **Want to try it first?** Open the generated `preview.html` in a browser. Edit the fictional tasks, then refresh or switch languages to reset the demo. The preview has no access to your vault or accounts.
 
@@ -184,7 +188,7 @@ npm run release
 
 ## Support KotaraCal
 
-If KotaraCal helps you plan your day, you can buy me a coffee or visit [my page on 面包多](https://mbd.pub/o/author-bW6UlW5qaA==). Support is optional. All features are free to use.
+If KotaraCal helps you plan your day, you can buy me a coffee. Support is optional. All features are free to use.
 
 | WeChat Appreciation | [Buy Me a Coffee](https://buymeacoffee.com/little_by) |
 | :---: | :---: |

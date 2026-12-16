@@ -1,14 +1,12 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="100" android:viewportHeight="100">
-    <!-- Keep the full silhouette inside the safe area on circular launchers. -->
-    <group android:pivotX="50" android:pivotY="50" android:scaleX="0.72" android:scaleY="0.72">
-        <path android:fillColor="@color/kc_sun"
-            android:pathData="M21 30A12 12 0 1 1 45 30A12 12 0 1 1 21 30Z"/>
-        <path android:fillColor="@color/kc_fold"
-            android:pathData="M15 48C15 44.8 16.8 43 20 43.6C31 45.3 41 50 51 59L48 81C39 75.5 29 72.6 20 71.2Q15 70.5 15 66Z"/>
-        <path android:fillColor="#D1C8FF"
-            android:pathData="M48 81L61 54Q69 46 80 41.5C83.3 40.2 85 42 85 45V66Q85 70.5 80 71.2C69 72.6 61 75.6 52.5 81Q50 82.6 48 81Z"/>
+    <!-- Keep the full calendar inside the safe area on circular launchers. -->
+    <group android:pivotX="50" android:pivotY="50" android:scaleX="0.51" android:scaleY="0.51">
+        <path android:fillColor="#5846C7"
+            android:pathData="M21 11H23.5V15A6.5 6.5 0 0 0 36.5 15V11H63.5V15A6.5 6.5 0 0 0 76.5 15V11H79C89 11 97 19 97 29V79C97 89 89 97 79 97H21C11 97 3 89 3 79V29C3 19 11 11 21 11Z"/>
         <path android:fillColor="#FFFFFF"
-            android:pathData="M20 71.2C32 68.7 38.8 57.2 46 46.8C53.6 35.7 62.4 27.5 72.8 22.9C76 21.5 78 23 78 26.3V50Q78 54.1 74.5 56.2C65.1 61.8 58.3 69.6 53.1 79.6C51.9 81.9 49.9 82.2 47.5 80.8C38.7 75.2 29 72.6 20 71.2Z"/>
+            android:pathData="M23 37.5A5.7 5.7 0 0 1 34.4 37.5V52.4L53.6 33.6C56 31.2 59.5 31.2 61.7 33.4C63.9 35.6 63.8 39 61.4 41.4L44.9 57Q48 57 50.3 59.4L67.4 76.1C69.9 78.6 69.9 82 67.6 84.3C65.3 86.6 61.8 86.5 59.4 84.1L39.6 64C37.5 61.9 34.4 62.7 34.4 65.6V80.4A5.7 5.7 0 0 1 23 80.4Z"/>
+        <path android:fillColor="#74F2BD"
+            android:pathData="M26 7A4 4 0 0 1 34 7V15A4 4 0 0 1 26 15ZM66 7A4 4 0 0 1 74 7V15A4 4 0 0 1 66 15ZM60.5 54.1C60.1 43.4 68.4 35.8 80.4 33.4Q81.6 33.2 81.4 34.4C80 46.2 72.6 54.2 61.6 55.1Q60.5 55.2 60.5 54.1Z"/>
     </group>
 </vector>

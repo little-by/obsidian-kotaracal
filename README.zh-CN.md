@@ -4,9 +4,13 @@
 
 [English](README.md) · 简体中文 · [隐私说明](PRIVACY.zh-CN.md) · [免责声明](DISCLAIMER.md) · [权利反馈](DISCLAIMER.md#权利反馈与侵权处理) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
-在 Obsidian 里用日历安排任务，**单击任务改日期，双击任务打开对应的 Markdown 笔记**。还没有关联笔记时，KotaraCal 会帮你创建一篇。
+**Obsidian 插件和 Android 应用都能独立离线使用。** 任选一端就能创建清单、安排任务，无需注册 KotaraCal 账号或配置服务器。
 
-插件和独立的 Android 应用都可以离线使用，无需注册。想在电脑和手机之间同步一份清单，可以让两端连接同一个 WebDAV 专用目录。插件还支持 CalDAV 任务日历。
+在 Obsidian 里，单击任务可以改日期，双击就能打开对应的 Markdown 笔记。首次打开时，KotaraCal 会自动创建笔记。
+
+**需要多设备同步时**，再配置自己的 WebDAV 服务。为每份共享清单建一个专用目录，让各台设备上的同一份清单连接同一个目录。Obsidian 插件还支持 CalDAV 任务日历。
+
+欢迎在 [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) 或 [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) 提问、报告问题或分享建议。贴图前请遮住账号、口令和私人笔记。
 
 ![KotaraCal 月视图中的任务和子任务](preview.png)
 
@@ -18,7 +22,7 @@
 
 1. 准备好 Obsidian 1.11.4 或更高版本。将 `kotaracal-0.9.0.zip` 解压至笔记库的 `.obsidian/plugins/`。如果你下载的是源码，请按[从源码构建](#从源码构建)生成安装包。
 2. 检查 `.obsidian/plugins/kotaracal/` 下是否直接包含 `main.js`、`manifest.json` 和 `styles.css`。使用自定义配置目录时，将 `.obsidian` 换成相应目录。
-3. 重启 Obsidian，在「设置 → 第三方插件」启用 KotaraCal。点左侧的日出与翻页图标，或在命令面板搜索「KotaraCal」并选择「打开日历」。
+3. 重启 Obsidian，在「设置 → 第三方插件」启用 KotaraCal。点左侧的 KotaraCal 图标，或在命令面板搜索「KotaraCal」并选择「打开日历」。
 
 **想先试用？** 在浏览器中打开构建生成的 `preview.html`。示例数据可随意修改，刷新页面或切换语言即可重置。预览不读取你的笔记库，也不连接账号。
 
@@ -184,7 +188,7 @@ npm run release
 
 ## 支持开发
 
-如果 KotaraCal 对你有帮助，欢迎请我喝杯咖啡，或逛逛我的[面包多主页](https://mbd.pub/o/author-bW6UlW5qaA==)。赞赏完全自愿，所有功能都可以免费使用。
+如果 KotaraCal 对你有帮助，欢迎请我喝杯咖啡。赞赏完全自愿，所有功能都可以免费使用。
 
 | 微信赞赏 | [Buy Me a Coffee](https://buymeacoffee.com/little_by) |
 | :---: | :---: |

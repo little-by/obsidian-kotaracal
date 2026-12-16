@@ -16,8 +16,8 @@ async function load(name){
 const main="app/src/main/";
 const pack="java/app/kotaracal/mobile/";
 const assets=["index.html","mobile.css","mobile.js","tasks.js"];
-const icons=["res/drawable/ic_alert.xml","res/drawable/ic_launcher.xml","res/drawable/kc_sky.xml",
-  "res/color/kc_sun.xml","res/color/kc_fold.xml","res/mipmap-anydpi-v26/ic_launcher.xml","res/mipmap-anydpi-v33/ic_launcher.xml"];
+const icons=["res/drawable/ic_alert.xml","res/drawable/ic_launcher.xml","res/drawable/ic_launcher_background.xml",
+  "res/mipmap-anydpi-v26/ic_launcher.xml","res/mipmap-anydpi-v33/ic_launcher.xml"];
 const sources=[
   "LICENSE","README.md","build.ps1","preview.png","preview.mjs","package.mjs",
   "tests/dav.ps1","tests/ui.test.mjs","tests/interop.mjs",
