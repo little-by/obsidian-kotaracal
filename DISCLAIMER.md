@@ -6,7 +6,7 @@
 
 KotaraCal 是独立开发的任务日历，提供 Obsidian 插件和 Android 应用。项目与 Obsidian 及兼容服务的运营方均无隶属或合作关系，也未获得官方背书。产品名称和商标归各自权利人所有，在此用于说明兼容性。
 
-两个客户端均可离线使用。Obsidian 插件可按清单选择 CalDAV 或 WebDAV，Android 应用支持手动 WebDAV 同步。连接前请确认你有权读写所选目录或任务日历，检查共享范围并遵守服务提供方的条款。服务器上的任务文件可以被有读取权限的人查看，其中可能包含关联笔记的完整正文。详见[隐私说明](PRIVACY.zh-CN.md)。
+两个客户端均可离线使用。Obsidian 插件和 Android 0.2.0 开发版可按清单选择 CalDAV 或 WebDAV，手机端手动同步。公开的 Android 0.1.1 测试版仅支持 WebDAV。连接前请确认你有权读写所选目录或任务日历，检查共享范围并遵守服务提供方的条款。服务器上的任务文件可以被有读取权限的人查看，其中可能包含关联笔记的完整正文。详见[隐私说明](PRIVACY.zh-CN.md)。
 
 同步可能修改或删除本机和服务器上的数据。网络中断、服务变化和多端并发修改都可能造成冲突。请先备份重要数据，再用虚构任务验证同步范围。恢复本地文件不能撤销服务器上的删除。
 
@@ -26,7 +26,7 @@ KotaraCal 是独立开发的任务日历，提供 Obsidian 插件和 Android 应
 
 KotaraCal is an independent task calendar for Obsidian and Android. The project has no affiliation with or endorsement from Obsidian or the operators of compatible services. Product names and trademarks belong to their respective owners and identify compatible products.
 
-Both clients work offline. The Obsidian plugin offers optional CalDAV or WebDAV sync per list. The Android app supports manual WebDAV sync. Before connecting, check your permission to read and write the selected folder or task calendar, review its sharing settings and follow the provider’s terms. Anyone with read access to the server files may see task descriptions, including entire synced note bodies. See the [privacy notice](PRIVACY.md).
+Both clients work offline. The Obsidian plugin and Android 0.2.0 development build offer CalDAV or WebDAV sync per list. Sync on Android is manual. The published Android 0.1.1 test build supports WebDAV only. Before connecting, check your permission to read and write the selected folder or task calendar, review its sharing settings and follow the provider’s terms. Anyone with read access to the server files may see task descriptions, including entire synced note bodies. See the [privacy notice](PRIVACY.md).
 
 Sync can modify or delete data on your device and server. Network interruptions, service changes and concurrent edits can cause conflicts. Back up important data and verify the scope with fictional tasks. Restoring local files cannot undo deletions on the server.
 

@@ -59,6 +59,10 @@ function displayDate(key,opts={month:"short",day:"numeric"}){
   return new Date(key+"T12:00:00").toLocaleDateString(zh?"zh-CN":"en-US",opts);
 }
 const listBy=(id,s=state)=>s.lists.find(l=>l.id===id);
+// Before protocol selection, every bound list used WebDAV.
+const protocol=l=>l._davKind==="caldav"?"CalDAV":"WebDAV";
+const syncButton=l=>btn("sync",icon("sync")+(l._davAccount?lang("同步","Sync"):lang("连接","Connect")),
+  (l._davAccount?lang("同步 ","Sync ")+protocol(l):lang("连接 WebDAV 或 CalDAV","Connect WebDAV or CalDAV"))+" · "+l.name,"right soft",l.id);
 const pair=(key,s=state)=>{
   const [id,uid]=key.split("/");
   const list=listBy(id,s);
@@ -130,10 +134,10 @@ function listCards(){
   return '<div class="line"><h1>'+lang("我的清单","My lists")+'</h1>'+btn("newList",icon("plus")+lang("新建清单","New list"),"","soft right")+'</div>'+
     state.lists.map((l,i)=>{
       const n=l.tasks.filter(T.open).length, conflicts=l.tasks.filter(r=>"_davRemote" in r).length;
-      return '<div class="listCard"><div class="line">'+btn("pick",'<i class="badge c'+i%4+'">'+icon("lists")+'</i><span><b>'+esc(l.name)+'</b><small>'+n+lang(" 项未完成"," open")+' · '+(l._davAccount?"WebDAV":lang("仅本机","On device"))+'</small></span>',"","pick",l.id)+ib("rename","menu",lang("重命名清单","Rename list"),l.id)+'</div>'+
+      return '<div class="listCard"><div class="line">'+btn("pick",'<i class="badge c'+i%4+'">'+icon("lists")+'</i><span><b>'+esc(l.name)+'</b><small>'+n+lang(" 项未完成"," open")+' · '+(l._davAccount?protocol(l):lang("仅本机","On device"))+'</small></span>',"","pick",l.id)+ib("rename","menu",lang("重命名清单","Rename list"),l.id)+'</div>'+
         '<div class="line">'+(conflicts?btn("conflicts",conflicts+lang(" 个冲突"," conflicts"),"","danger",l.id):'<small>'+esc(l.synced?new Date(l.synced).toLocaleString(zh?"zh-CN":"en-US"):lang("未同步","Not synced"))+'</small>')+
-        btn("sync",icon("sync")+(l._davAccount?lang("同步","Sync"):"WebDAV"),"","soft right",l.id)+'</div></div>';
-    }).join("")+alertNote(lang("每个清单可单独连接一个 WebDAV 专用目录。同步由你手动发起。","Choose a dedicated WebDAV folder per list. Sync runs only on request."));
+        syncButton(l)+'</div></div>';
+    }).join("")+alertNote(lang("点「连接」选择 WebDAV 专用目录或 CalDAV 任务日历。每个清单单独绑定，手动同步。","Tap Connect to choose a WebDAV folder or a CalDAV task calendar. Each list syncs separately when you request it."));
 }
 function render(reset=false){
   document.documentElement.lang=zh?"zh-CN":"en";
@@ -155,7 +159,7 @@ function render(reset=false){
   }else if(tab==="lists"&&!filter) content=listCards();
   else if(tab==="lists") {
     const l=listBy(filter);
-    content='<div class="line">'+ib("allLists","back",lang("返回清单","Back to lists"))+'<h2>'+esc(l.name)+'</h2>'+btn("sync",icon("sync")+lang("同步","Sync"),"","right soft",filter)+'</div>';
+    content='<div class="line">'+ib("allLists","back",lang("返回清单","Back to lists"))+'<h2>'+esc(l.name)+(l._davAccount?'<small class="source">'+protocol(l)+'</small>':"")+'</h2>'+syncButton(l)+'</div>';
     content+=group(lang("全部任务","All tasks"),T.tree(l.tasks.filter(r=>!r.deleted)).map(([r,d])=>[l,r,d]),true)||empty(lang("清单里还没有任务","No tasks in this list"));
   }else if(tab==="calendar"){
     content=calendar(rows)+ (group(displayDate(focus,{weekday:"short",month:"short",day:"numeric"}),rows.filter(([,r])=>T.scheduled(r,focus)))||empty(lang("这天还没有安排","Nothing scheduled")));
@@ -238,11 +242,13 @@ function saveTask(key){
   const record=key?pair(key)[1]:T.doc(name,"",parent?pair(parent)[1].uid:undefined);
   const tags=$("#tags").value===record.task.tags.join(", ")?record.task.tags:
     [...new Set($("#tags").value.split(/[,，]/).map(x=>x.trim()).filter(Boolean))];
-  const items=Array.from(sheet.querySelectorAll(".item")).map(el=>({
-    id:el.dataset.id,title:el.querySelector('[type=text]').value.trim(),status:el.querySelector('[type=checkbox]').checked?1:0
-  })).filter(x=>x.title);
+  const previousItems=new Map((record.task.items||[]).map(item=>[item.id,item]));
+  const items=Array.from(sheet.querySelectorAll(".item")).map(el=>{
+    const id=el.dataset.id,prior=previousItems.get(id),text=el.querySelector('[type=text]').value;
+    return {...prior,id,title:prior?.title===text?text:text.trim(),status:el.querySelector('[type=checkbox]').checked?1:0};
+  }).filter(x=>x.title);
   const task={...record.task,title:name,content:$("#content").value,priority:+$("#priority").value,startDate:start,dueDate:due,
-    isAllDay:(start||due).length<=10,tags};
+    isAllDay:!start&&!due&&!record.task.startDate&&!record.task.dueDate?record.task.isAllDay:(start||due).length<=10,tags};
   if(record.task.items||items.length)task.items=items;
   if(task.isAllDay&&start&&due&&(due>start||(record.task.startDate===start&&record.task.dueDate>start)))task.dueDate=T.add(due,1);
   if(!update(s=>{
@@ -278,8 +284,8 @@ function settings(){
   modal(lang("设置","Settings"),field(lang("语言","Language"),'<select id="locale">'+option("",lang("跟随系统","System"),state.locale)+option("zh","简体中文",state.locale)+option("en","English",state.locale)+'</select>')+
     field(lang("外观","Appearance"),'<select id="theme">'+["auto","light","dark"].map((v,i)=>option(v,(zh?["跟随系统","浅色","深色"]:["System","Light","Dark"])[i],state.theme)).join("")+'</select>')+
     btn("trash",icon("trash")+lang("回收站","Trash"),"","soft")+
-    '<h3>KotaraCal · 0.1.1</h3>'+alertNote(native?
-      lang("任务保存在应用私有目录。前往「清单」手动连接 WebDAV，选择与桌面插件相同的专用目录。任务内容和检查项会以可读形式保存在服务器。请先备份。提醒使用设备本地时间，省电策略可能使通知延迟。","Tasks stay in app storage. In Lists, sync manually to the same dedicated WebDAV folder as your desktop plugin. Tasks and checklist items are readable on the server. Back up first. Reminders use device time and can be delayed by battery settings."):
+    '<h3>KotaraCal · 0.2.0</h3>'+alertNote(native?
+      lang("任务保存在应用私有目录。需要多端同步时，在「清单」中连接同一个 WebDAV 专用目录或支持 VTODO 的 CalDAV 任务日历。同步由你手动发起，任务内容和检查项在服务器上可读。请先备份。提醒使用设备本地时间，省电策略可能使通知延迟。","Tasks stay in app storage. To sync across devices, connect each list to the same WebDAV folder or CalDAV calendar with VTODO support. Sync is manual. Tasks and checklist items are readable on the server, so back up first. Reminders use device time and can be delayed by battery settings."):
       lang("本页使用虚构数据，在当前浏览器中保留更改。同步和通知仅在 Android 客户端可用。","Fictional data. Changes stay in this browser. Sync and notifications require the Android app."))+
     alertNote(lang("独立开发的开源应用。权利问题可在发布仓库 Issues 或发布平台反馈，请勿公开证件或账号资料。核实后将及时更正、替换或移除相关内容。","Independent open-source app. Report rights concerns to the publishing platform or repository. Keep private details out of issues. Confirmed issues will be corrected or removed."))+
     (native?btn("license",lang("开源许可","License"),"","soft"):btn("reset",lang("重置演示","Reset demo"),"","soft")),
@@ -298,15 +304,17 @@ function conflicts(id){
   if(!r){ close();render();return toast(lang("选择已保存，请再次同步","Choices saved. Sync again.")); }
   const details=row=>!row||row.deleted?lang("已删除","Deleted"):
     '<b>'+esc(row.task.title)+'</b><pre>'+esc(row.task.content)+'</pre><small>'+esc(row.task.isAllDay?T.lastDay(row):T.dateOf(row))+'</small><details><summary>'+lang("全部字段","All fields")+'</summary><pre>'+esc(JSON.stringify({parentUid:row.parentUid,task:row.task},null,2))+'</pre></details>';
-  modal(lang("选择保留的版本","Resolve changes"),'<h3>'+lang("本机","Device")+'</h3>'+details(r)+'<h3>'+lang("服务器","Server")+'</h3>'+details(r._davRemote)+
+  modal(lang("选择保留的版本","Resolve changes"),alertNote((l._davAccount?protocol(l)+" · ":"")+l.name)+'<h3>'+lang("本机","Device")+'</h3>'+details(r)+'<h3>'+lang("服务器","Server")+'</h3>'+details(r._davRemote)+
     alertNote(lang("未选版本将被舍弃。选择后需再次同步。","The other version is discarded. Sync again to apply.")),
     btn("remote",lang("保留服务器","Keep server"),"","soft",title(l,r))+primary("local",lang("保留本机","Keep device"),title(l,r)));
 }
 function sync(id){
-  if(!native)return toast(lang("请在安卓客户端使用 WebDAV","Use WebDAV in the Android app"));
-  if(listBy(id).tasks.some(r=>"_davRemote" in r))return conflicts(id);
+  if(!native)return toast(lang("请在安卓客户端使用 WebDAV 或 CalDAV","Use WebDAV or CalDAV in the Android app"));
+  const l=listBy(id);
+  if(l.tasks.some(r=>"_davRemote" in r))return conflicts(id);
   busy=true;
-  modal(lang("同步清单","Sync list"),alertNote(lang("正在准备 WebDAV 同步…","Preparing WebDAV sync…")));
+  modal(l.name,alertNote(l._davAccount?lang("正在准备 "+protocol(l)+" 同步…","Preparing "+protocol(l)+" sync…"):
+    lang("请在连接窗口选择 WebDAV 或 CalDAV。","Choose WebDAV or CalDAV in the connection dialog.")));
   native.sync(id);
 }
 window.syncStarted=()=>modal(lang("同步清单","Sync list"),alertNote(lang("正在核对并同步任务，请保持应用开启…","Checking and syncing tasks. Keep the app open…")));
@@ -315,23 +323,29 @@ window.onSync=code=>{
   if(!read())return;
   render();
   const messages={
-    OK:lang("同步完成","Sync complete"), DAV_ACCOUNT:lang("此清单已绑定其他目录或账号，请新建清单。","Use the original folder and account or create a new list."),
-    DAV_ADDRESS:lang("请使用专用目录的 HTTPS 直链","Use a direct HTTPS folder URL"),
+    OK:lang("同步完成","Sync complete"), DAV_ACCOUNT:lang("请使用原同步方式、地址和账号，或新建清单。","Use the original service, address and account or create a new list."),
+    DAV_ADDRESS:lang("请使用任务日历或专用目录的 HTTPS 直链","Use a direct HTTPS task calendar or folder URL"),
     DAV_BUSY:lang("仍在同步，请稍后重试。","Sync is still running. Try again later."),
     DAV_LOGIN_UNSAVED:lang("同步完成，凭据未能保存。","Synced. Could not remember login."),
     DAV_ETAG:lang("服务器缺少强 ETag，已暂停","Strong ETag required"),
     DAV_HIERARCHY:lang("父子任务关系有冲突，请核对数据","Check for missing parents or cycles"),
-    DAV_TASK:lang("服务器任务格式异常","Invalid task document"), DAV_LIST:lang("服务器目录响应不完整","Invalid folder response"),
+    DAV_TASK:lang("任务格式异常，请检查任务内容。","Check the task format."),
+    CAL_TASK:lang("存在无法安全处理的 CalDAV 任务，请检查格式、时区和重复规则。","Unsupported CalDAV task. Check its format, time zone and recurrence rules."),
+    DAV_LIST:lang("无法读取完整清单，请检查服务类型和地址。","Incomplete list. Check the service type and URL."),
     DAV_CHANGED:lang("同步时数据发生变化，请重新同步","Data changed. Sync again."),
     DAV_SIZE:lang("清单或文件过大","List or file too large"),
     DAV_NETWORK:lang("连接失败，请检查网络、地址和证书","Check connection, address and certificate"),
-    DAV_HTTP_401:lang("请核对账号和应用专用密码","Check username and app password")
+    DAV_HTTP_401:lang("请核对账号和应用专用密码","Check username and app password"),
+    DAV_HTTP_403:lang("请检查清单的读写权限和任务类型。","Check list permissions and supported task types."),
+    DAV_HTTP_404:lang("找不到清单，请检查完整地址。","List not found. Check the full URL."),
+    DAV_HTTP_405:lang("请检查同步方式和地址。CalDAV 需要支持 VTODO 的任务日历。","Check the service and URL. CalDAV needs a calendar with VTODO support."),
+    DAV_SAVE:lang("设备未能保存结果，请重新打开应用核对。","Could not save changes. Reopen the app to review them.")
   };
   if(code==="CANCEL")return;
-  if(code==="OK"&&state.lists.some(l=>l.tasks.some(r=>"_davRemote" in r))){
+  if((code==="OK"||code==="DAV_LOGIN_UNSAVED")&&state.lists.some(l=>l.tasks.some(r=>"_davRemote" in r))){
     tab="lists";filter="";render();toast(lang("请在清单中处理冲突","Review conflicts under Lists"));return;
   }
-  toast(messages[code]||lang("同步失败，未确认的修改可重试。","Sync failed. Retry pending changes. ")+code);
+  toast(messages[code]||lang("同步失败，未确认的修改可重试。","Sync failed. Retry pending changes.")+(/^DAV_HTTP_\d{3}$/.test(code)?" HTTP "+code.slice(-3):""));
 };
 window.onNotification=allowed=>{if(!allowed)toast(lang("未授权通知。请在系统设置中开启。","Enable notifications in Android settings."));};
 function back(){

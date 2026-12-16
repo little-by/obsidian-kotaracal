@@ -8,7 +8,7 @@
 
 在 Obsidian 里，单击任务可以改日期，双击就能打开对应的 Markdown 笔记。首次打开时，KotaraCal 会自动创建笔记。
 
-**需要多设备同步时**，再配置自己的 WebDAV 服务。为每份共享清单建一个专用目录，让各台设备上的同一份清单连接同一个目录。Obsidian 插件还支持 CalDAV 任务日历。
+**需要多设备同步时**，让两端的同一份清单连接自己的 WebDAV 专用目录或 CalDAV 任务日历。手机端的 CalDAV 功能在当前源码的 Android 0.2.0 开发版中提供，已发布的 Android 0.1.1 测试包仅支持 WebDAV。
 
 欢迎在 [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) 或 [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) 提问、报告问题或分享建议。贴图前请遮住账号、口令和私人笔记。
 
@@ -26,9 +26,9 @@
 
 **想先试用？** 在浏览器中打开构建生成的 `preview.html`。示例数据可随意修改，刷新页面或切换语言即可重置。预览不读取你的笔记库，也不连接账号。
 
-### Android 应用 0.1.1
+### Android 应用
 
-在 Android 8.0 或更高版本的设备上安装测试包 `KotaraCal-0.1.1-debug.apk`，保持系统 WebView 更新。打开「日程」点右下角的加号即可记一条任务。手机端可以独立使用，无需安装 Obsidian。测试包构建方法和权限说明见 [GitHub](https://github.com/little-by/obsidian-kotaracal/blob/main/android/README.md) 或 [Gitee](https://gitee.com/kotar/obsidian-kotaracal/blob/main/android/README.md) 上的 Android 指南。
+使用 Android 8.0 或更高版本，保持系统 WebView 更新。若要试用 CalDAV，请从当前源码构建 `KotaraCal-0.2.0-debug.apk`。构建方法和权限说明见 [GitHub](https://github.com/little-by/obsidian-kotaracal/blob/main/android/README.md) 或 [Gitee](https://gitee.com/kotar/obsidian-kotaracal/blob/main/android/README.md) 上的 Android 指南。安装后打开「日程」，点右下角的加号即可记一条任务。
 
 ## 创建第一条任务
 
@@ -129,10 +129,12 @@ KotaraCal 自动填写顶部的 YAML 属性。你可以直接在笔记里改标�
 
 ### 与手机同步
 
-1. 为一个清单新建空的 WebDAV 专用目录，例如 `https://example.org/dav/book-club/`。用你自己的服务器地址，按上面的步骤连接插件。请勿选择整个笔记库或网盘根目录。
-2. 在 Obsidian 的 **WebDAV 清单**中新建一条名为「测试读书会」的任务，点「同步」。
-3. 在 Android 端打开「清单」，新建一个空清单，点 WebDAV。填写同一 HTTPS 目录直链及有读写权限的账号信息，核对任务数和待删除数后点「确认同步」。手机端首次同步也会上传所选清单里的本机任务。
-4. 在手机上给「测试读书会」改名，手动同步手机，再同步电脑，核对标题。手机端只支持手动 WebDAV 同步。两端的清单名可以不同，设备提醒和登录信息不会随任务同步。
+1. 先备份重要数据。按上面的步骤为插件连接支持 `VTODO` 的 CalDAV 任务日历或 WebDAV 专用目录。在已连接的清单中新建「测试读书会」，点「同步」。
+2. 在 Android 0.2.0 开发版打开「清单」，新建空清单，点「连接」。在原生窗口选择与电脑相同的协议，输入同一个 HTTPS 直链、用户名和应用专用密码。
+3. 点「只读测试」。CalDAV 会下载并校验任务，WebDAV 只读取资源列表。两种测试均不写入数据，也不验证写入权限。
+4. 核对任务数和待删除数后点「确认同步」。**首次同步也会上传所选手机清单中的现有任务。** 在手机上给「测试读书会」改名，点「同步」并确认，再同步电脑，核对标题。
+
+手机端两种协议均需手动同步。已绑定的 WebDAV 清单继续使用原连接。更换协议、地址或账号时请新建清单。两端的清单名可以不同，设备提醒和登录信息不会随任务同步。
 
 两端交换任务时无需共享插件的 `data.json` 或笔记库。请避免多台设备同时改写同一份插件缓存。
 

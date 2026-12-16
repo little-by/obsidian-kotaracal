@@ -10,61 +10,97 @@ const root=fileURLToPath(new URL("../build",import.meta.url));
 const java=process.env.JAVA_HOME?join(process.env.JAVA_HOME,"bin","java"):"java";
 const cls=join(root,"dav-tests")+delimiter+(process.argv[2]||join(root,"android-json-test.jar"));
 const a="68de11b0-dc30-4671-8616-74dd5c99bdce", b="283bf92f-dab3-4201-b99c-613bdd7394c2";
-const project={id:"dav:check",kind:"webdav",name:"Work",enabled:true}, entries=[];
-const url="https://dav.example.test/work/";
-let version=0, files={}, mobile=Tasks.list("Mobile");
-const parent=Tasks.doc("演示父任务","2027-05-11");
-const child=Tasks.doc("准备附件","2027-05-11T10:00",a);
-Object.assign(parent,{uid:a,remind:true});
-Object.assign(child,{uid:b});
-parent.task.startDate="2027-05-09";
-parent.task.tags=["测试"];
-child.task.items=[{id:Tasks.uid(),title:"附件",status:0}];
-child.task.content="Markdown\n\n**Keep this.**";
-mobile.tasks.push(child,parent);
-const uid=href=>href.split("kotaracal-")[1].replace(".json","");
-const client={
-  async list(){return Object.keys(files).map(k=>({href:url+"kotaracal-"+k+".json",etag:files[k].etag}));},
-  async get(href){return files[uid(href)];},
-  async put(href,text,etag){
-    const id=uid(href);
-    assert.equal(etag,files[id]?.etag);
-    files[id]={text,etag:'"v'+(++version)+'"'};
+for (const kind of ["webdav","caldav"]) {
+  const project={id:"dav:check",kind,name:"Work",enabled:true}, entries=[];
+  const url="https://dav.example.test/work/";
+  let version=0, files={}, mobile=Tasks.list("Mobile");
+  const parent=Tasks.doc("演示父任务","2027-05-11");
+  const child=Tasks.doc("准备附件","2027-05-11T10:00",a);
+  Object.assign(parent,{uid:a,remind:true});
+  Object.assign(child,{uid:b});
+  parent.task.startDate="2027-05-09";
+  parent.task.tags=["测试"];
+  child.task.items=[{id:Tasks.uid(),title:"附件",status:0}];
+  child.task.content="Markdown\n\n**Keep this.**";
+  mobile.tasks.push(child,parent);
+  const key=href=>kind==="caldav"?href.slice(url.length):href.split("kotaracal-")[1].replace(".json","");
+  const member=id=>"kotaracal-"+id+(kind==="caldav"?".ics":".json");
+  const storage=id=>kind==="caldav"?member(id):id;
+  const client={
+    async list(){return Object.keys(files).map(k=>({href:url+(kind==="caldav"?k:member(k)),etag:files[k].etag}));},
+    async get(href){return files[key(href)];},
+    async put(href,text,etag){
+      const id=key(href);
+      assert.equal(etag,files[id]?.etag);
+      files[id]={text,etag:'"v'+(++version)+'"'};
+    }
+  };
+  async function desktop(){await syncDav(project,{url,client},entries,async()=>{});}
+  function phone(){
+    const p=spawnSync(java,["-cp",cls,"app.kotaracal.mobile.Interop"],
+      {encoding:"utf8",input:JSON.stringify({kind,version,files,mobile})+"\n"});
+    assert.equal(p.status,0,p.stderr||String(p.error));
+    ({version,files,mobile}=JSON.parse(p.stdout));
   }
-};
-async function desktop(){await syncDav(project,{url,client},entries,async()=>{});}
-function phone(){
-  const p=spawnSync(java,["-cp",cls,"app.kotaracal.mobile.Interop"],
-    {encoding:"utf8",input:JSON.stringify({version,files,mobile})+"\n"});
-  assert.equal(p.status,0,p.stderr||String(p.error));
-  ({version,files,mobile}=JSON.parse(p.stdout));
+  phone();
+  assert.equal(mobile._davKind,kind);
+  assert.equal(Object.keys(files).length,2);
+  if(kind==="caldav"){
+    assert.match(files[member(b)].text,/BEGIN:VTODO/);
+    assert.ok(files[member(b)].text.includes("RELATED-TO;RELTYPE=PARENT:"+a));
+  }
+  assert.doesNotMatch(JSON.stringify(files),/remind|_dav|Mobile/);
+  await desktop();
+  assert.equal(entries.length,2);
+  const entry=id=>entries.find(e=>e.task.id.endsWith(id));
+  const row=id=>mobile.tasks.find(e=>e.uid===id);
+  assert.equal(entry(b).task.parentId,entry(a).task.id);
+  assert.equal(entry(a).task.dueDate,"2027-05-11");
+  assert.equal(entry(b).task.content,child.task.content);
+  assert.equal(entry(a).task.startDate,"2027-05-09");
+  assert.equal(entry(b).task.dueDate,child.task.dueDate);
+  entry(b).task={...entry(b).task,content:"桌面改写\nabc",status:2,items:[{...entry(b).task.items[0],status:1}]};
+  await desktop();
+  phone();
+  assert.equal(row(b).task.status,2);
+  assert.equal(row(b).task.content,"桌面改写\nabc");
+  assert.equal(row(b).task.items[0].status,1);
+  assert.equal(row(a).remind,true);
+  row(a).task.title="手机改名";
+  row(b).task.dueDate="2027-05-12T12:45";
+  row(b).task.tags=["旅行","逗号,分号;","工作"];
+  row(b).task.priority=5;
+  phone();
+  await desktop();
+  assert.equal(entry(a).task.title,"手机改名");
+  assert.equal(entry(b).task.dueDate,"2027-05-12T12:45");
+  assert.deepEqual(entry(b).task.tags,row(b).task.tags);
+  assert.equal(entry(b).task.priority,5);
+  if(kind==="caldav"){
+    // Create a new task from the Obsidian side, then edit and remove it on Android.
+    const id="db03d069-5174-479a-bf05-574c556c8009";
+    const task={...entry(a).task,id:project.id+":"+id,title:"桌面新建",parentId:entry(a).task.id};
+    entries.push({task});
+    await desktop();
+    phone();
+    assert.equal(row(id).task.title,task.title);
+    assert.equal(row(id).parentUid,a);
+    row(id).task.title="手机已收到";
+    phone();
+    await desktop();
+    assert.equal(entry(id).task.title,"手机已收到");
+    row(id).deleted=true;
+    phone();
+    await desktop();
+    assert.ok(entry(id).problem.missing);
+  }
+  entry(a).task={...entry(a).task,content:"桌面版本"};
+  row(a).task.content="手机版本";
+  await desktop();
+  phone();
+  assert.equal(mobile._davConflicts,1);
+  assert.equal(row(a)._davRemote.task.content,"桌面版本");
+  assert.equal(row(a).task.content,"手机版本");
+  assert.deepEqual(Object.keys(files).sort(),[storage(a),storage(b)].sort());
+  console.log(kind+" Android → Obsidian → Android: hierarchy, dates, Markdown, status, checklists, metadata and conflict passed.");
 }
-phone();
-assert.doesNotMatch(JSON.stringify(files),/remind|_dav|Mobile/);
-await desktop();
-assert.equal(entries.length,2);
-const entry=id=>entries.find(e=>e.task.id.endsWith(id));
-const row=id=>mobile.tasks.find(e=>e.uid===id);
-assert.equal(entry(b).task.parentId,entry(a).task.id);
-assert.equal(entry(a).task.dueDate,"2027-05-11");
-assert.equal(entry(b).task.content,child.task.content);
-entry(b).task={...entry(b).task,content:"桌面改写\nabc",status:2,items:[{...entry(b).task.items[0],status:1}]};
-await desktop();
-phone();
-assert.equal(row(b).task.status,2);
-assert.equal(row(b).task.content,"桌面改写\nabc");
-assert.equal(row(b).task.items[0].status,1);
-assert.equal(row(a).remind,true);
-row(a).task.title="手机改名";
-phone();
-await desktop();
-assert.equal(entry(a).task.title,"手机改名");
-entry(a).task={...entry(a).task,content:"桌面版本"};
-row(a).task.content="手机版本";
-await desktop();
-phone();
-assert.equal(mobile._davConflicts,1);
-assert.equal(row(a)._davRemote.task.content,"桌面版本");
-assert.equal(row(a).task.content,"手机版本");
-assert.deepEqual(Object.keys(files).sort(),[a,b].sort());
-console.log("Android → Obsidian → Android: hierarchy, dates, Markdown, status, checklists, metadata and conflict passed.");

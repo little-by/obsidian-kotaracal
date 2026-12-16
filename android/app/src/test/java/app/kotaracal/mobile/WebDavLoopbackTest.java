@@ -23,9 +23,8 @@ import org.json.JSONObject;
 public final class WebDavLoopbackTest {
     private static final AtomicReference<Throwable> failure = new AtomicReference<>();
 
-    static void serve(HttpExchange exchange, Server dav) {
+    static void serve(HttpExchange exchange, WebDavClient.Transport dav, URI expected) {
         try {
-            URI expected = URI.create(dav.expectedFolder);
             Map<String, String> headers = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
             exchange.getRequestHeaders().forEach((name, values) -> headers.put(name, values.get(0)));
             check(headers.get("Host").equals(expected.getRawAuthority()));
@@ -38,7 +37,7 @@ public final class WebDavLoopbackTest {
             WebDavClient.Reply reply = dav.request(expected, exchange.getRequestURI().getRawPath(),
                 exchange.getRequestMethod(), headers, payload.toByteArray());
             if (reply.etag != null) exchange.getResponseHeaders().set("ETag", reply.etag);
-            if (reply.status == 307) exchange.getResponseHeaders().set("Location", dav.expectedFolder + "redirect/");
+            if (reply.status == 307) exchange.getResponseHeaders().set("Location", expected + "redirect/");
             byte[] response = reply.text == null ? new byte[0] : reply.text.getBytes(StandardCharsets.UTF_8);
             // Exercise both chunked and fixed-size framing.
             exchange.sendResponseHeaders(reply.status, reply.status == 207 ? 0 : response.length == 0 ? -1 : response.length);
@@ -63,9 +62,13 @@ public final class WebDavLoopbackTest {
         String folder = "https://127.0.0.1:" + server.getAddress().getPort() + "/work/";
         dav.expectedFolder = folder;
         server.setHttpsConfigurator(new HttpsConfigurator(context));
-        server.createContext("/", exchange -> serve(exchange, dav));
+        URI calendar = URI.create(folder).resolve("/calendar/");
+        CalDavClientTest.CalendarServer todo = new CalDavClientTest.CalendarServer();
+        server.createContext("/", exchange -> serve(exchange, dav, URI.create(folder)));
+        server.createContext("/calendar/", exchange -> serve(exchange, todo, calendar));
         server.start();
         try {
+            CalDavClientTest.roundTrip(new WebDavClient(calendar.toString(), "u", "p", new WebDavHttps(), true));
             JSONObject data = list(task(A,"测试 ✓"),task(B,"Step").put("parentUid",A));
             JSONObject state = WebDavSync.sync(folder, "u", "p", data);
             check(dav.writes.size() == 2 && dav.bodies.get(A).contains("测试 ✓"));
@@ -86,6 +89,6 @@ public final class WebDavLoopbackTest {
             server.stop(0);
             if (failure.get() != null) throw new AssertionError(failure.get());
         }
-        System.out.println("HTTPS loopback passed: PROPFIND, GET, PUT, DELETE, ETag, no redirects");
+        System.out.println("HTTPS loopback passed: PROPFIND, REPORT, GET, PUT, DELETE, ETag, no redirects");
     }
 }

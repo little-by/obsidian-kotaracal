@@ -417,6 +417,109 @@ test("Sync is explicit, scoped to one list and locked until native completion", 
   assert.deepEqual(calls.sync, [id, id, id]);
 });
 
+test("CalDAV and WebDAV are per-list choices, with legacy logins still using WebDAV", t => {
+  const { click, state, calls, doc, el, w } = boot(t, { setup(T) {
+    const s=T.fresh("Personal"), old=T.list("Shared files"), cal=T.list("Task calendar");
+    old._davAccount="old-binding";
+    cal._davAccount="new-binding";
+    cal._davKind="caldav";
+    s.lists.push(old,cal);
+    return s;
+  } });
+  const [local,old,cal]=state().lists;
+  click("tab","lists");
+  const cards=[...doc.querySelectorAll(".listCard")];
+  assert.match(cards[0].textContent,/On device.*Connect/);
+  assert.match(cards[1].textContent,/WebDAV.*Sync/);
+  assert.match(cards[2].textContent,/CalDAV.*Sync/);
+  assert.doesNotMatch(el("#page").textContent,/old-binding|new-binding/);
+  assert.deepEqual(calls.sync,[]);
+  click("sync",local.id);
+  assert.match(el("#sheet").textContent,/WebDAV or CalDAV/);
+  w.onSync("CANCEL");
+  assert.equal(state().lists[0]._davKind,undefined);
+  click("sync",old.id);
+  assert.match(el("#sheet").textContent,/WebDAV/);
+  w.onSync("CANCEL");
+  click("pick",cal.id);
+  assert.equal(el(".source").textContent,"CalDAV");
+  click("sync",cal.id);
+  assert.match(el("#sheet").textContent,/CalDAV/);
+  w.syncStarted();
+  w.onSync("CAL_TASK");
+  assert.match(el("#toast").textContent,/Unsupported CalDAV/);
+  assert.deepEqual(calls.sync,[local.id,old.id,cal.id]);
+  assert.equal(calls.writes,0);
+});
+
+test("A first CalDAV sync updates the Chinese list label and keeps login prompts native", t => {
+  const { click, state, calls, host, doc, el, w } = boot(t, { language:"zh-CN" });
+  click("tab","lists");
+  const original=state(),id=original.lists[0].id;
+  click("sync",id);
+  assert.match(el("#sheet").textContent,/请选择|选择 WebDAV 或 CalDAV/);
+  assert.equal(doc.querySelector("input[type=password], input[type=url]"),null);
+  assert.deepEqual(calls.sync,[id]);
+  w.onSync("DAV_HTTP_405");
+  assert.match(el("#toast").textContent,/VTODO/);
+  assert.deepEqual(state(),original);
+  click("sync",id);
+  const bound=state();
+  Object.assign(bound.lists[0],{_davAccount:"binding",_davKind:"caldav"});
+  host.raw=JSON.stringify(bound);
+  w.onSync("OK");
+  assert.match(el(".pick").textContent,/CalDAV/);
+  assert.equal(el(".listCard [data-act=sync]").textContent,"同步");
+  click("settings");
+  assert.match(el("#sheet").textContent,/WebDAV.*VTODO.*CalDAV/);
+  click("close");
+  click("sync",id);
+  w.onSync("UNKNOWN_private_detail");
+  assert.doesNotMatch(el("#toast").textContent,/private_detail/);
+});
+
+test("Edits preserve CalDAV identity, checklist extensions and undated timed tasks", t => {
+  const { click, list, key, set, el } = boot(t, { setup(T) {
+    const s=T.fresh("Calendar"),task=T.doc("Imported");
+    Object.assign(s.lists[0],{_davAccount:"binding",_davKind:"caldav"});
+    Object.assign(task,{_calUid:"calendar-id@example.invalid",_calResource:"entry.ics",_davBase:"version",_davEtag:'"tag"',remind:false});
+    task.task.isAllDay=false;
+    task.task.items=[{id:T.uid(),title:"Part",status:0,sortOrder:9,timeZone:"Etc/UTC"}];
+    s.lists[0].tasks.push(task);
+    return s;
+  } });
+  const expected=list();
+  click("tab","lists");
+  click("pick",expected.id);
+  click("edit",key(0));
+  set("#taskTitle","Revised");
+  el(".item input[type=checkbox]").click();
+  click("saveTask");
+  expected.tasks[0].task.title="Revised";
+  expected.tasks[0].task.items[0].status=1;
+  assert.deepEqual(list(),expected);
+});
+
+test("CalDAV conflicts show the source, block sync and require an explicit next sync", t => {
+  const { click, calls, list, el, w } = boot(t, { setup(T){
+    const s=T.fresh("Team"),r=T.doc("Phone",today);
+    Object.assign(s.lists[0],{_davKind:"caldav",_davAccount:"binding"});
+    r._davRemote={...r,task:{...r.task,title:"Calendar title"}};
+    s.lists[0].tasks.push(r);
+    return s;
+  } });
+  click("tab","lists");
+  click("sync",list().id);
+  assert.match(el("#sheet").textContent,/CalDAV · Team.*Phone.*Calendar title/s);
+  click("remote");
+  assert.equal(list().tasks[0].task.title,"Calendar title");
+  assert.equal(list()._davKind,"caldav");
+  assert.deepEqual(calls.sync,[]);
+  click("sync",list().id);
+  w.onSync("OK");
+  assert.deepEqual(calls.sync,[list().id]);
+});
+
 test("Review both sides, reject an unsafe choice, resolve and sync explicitly", t => {
   const { click, calls, el, w, host, state, list, T } = boot(t);
   click("tab", "lists");

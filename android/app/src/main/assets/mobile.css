@@ -75,6 +75,7 @@ em{font-style:normal;padding:0 5px}
 .soft svg{width:17px}
 .listCard{padding:6px 13px 13px;margin:13px 0}
 .listCard .line+.line{padding-top:9px;border-top:1px solid var(--line)}
+.source{display:block;margin-top:1px;color:var(--accent)}
 .pick{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
 .pick span{min-width:0}
 .c1{color:#157d63;background:#d7f2e9}.c2{color:#ac5330;background:#ffeadb}.c3{color:#3a71ac;background:#d9edff}

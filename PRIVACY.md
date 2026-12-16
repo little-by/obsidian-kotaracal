@@ -12,7 +12,7 @@ Each synced list connects directly to the DAV server you specify. Choose a trust
 
 **Test read access sends your username and app password** to the server using HTTP Basic authentication. The plugin requests resource names and version tags (ETags) from the selected collection. This can include unrelated filenames. The test uploads no tasks.
 
-HTTPS protects data in transit. The plugin writes readable task files on the server. Administrators and anyone with read access may see descriptions and synced note bodies. An Android client connected to the same WebDAV folder can read them too.
+HTTPS protects data in transit. The plugin writes readable task files on the server. Administrators and anyone with read access may see descriptions and synced note bodies. An Android client connected to the same task calendar or folder can read them too.
 
 ## Where data goes
 
@@ -50,6 +50,14 @@ Replacing a nonempty note body with a task description can create a separate Mar
 To recover text, disable the plugin and make a separate copy of the affected files. Open the snapshot in a local JSON viewer. Check `createdAt` and `reason`, then locate the note by its `path` in `files`. Compare its `source` with the current note. Restore only what you need to avoid duplicating task IDs or checkbox markers. Check the remote list before resuming sync manually. Local recovery copies cannot undo changes on the server. Keep an independent vault backup.
 
 To clear local records, back up pending work, disconnect lists and disable the plugin before removing snapshots or Markdown copies. Removing `data.json` resets settings and discards cached tasks, pending edits and sync history. Review linked notes, checkbox markers, trash and other backups separately. Manage remote records with the relevant provider.
+
+## Android app
+
+The Android 0.2.0 development build supports manual sync of CalDAV tasks and WebDAV files per list. The published Android 0.1.1 test APK supports WebDAV only. The app does not read your Obsidian vault.
+
+- **Test read** sends your credentials directly to the chosen server over HTTPS. WebDAV reads the resource list. CalDAV also downloads task content and validates its format and parent links. Neither test uploads tasks or verifies write access.
+- **Sync now** exchanges tasks in both directions for the selected list and applies pending deletions. The first sync also uploads existing tasks from that phone list. Back up first. To receive tasks only on the first sync, start with an empty list.
+- **Local storage** includes tasks, conflicting copies, list bindings and sync metadata. If you choose to remember your login, the app encrypts your URL, username and password using an Android Keystore key. **Forget login** keeps list bindings and tasks. Uninstalling the app or clearing its storage can erase unsynced changes.
 
 ## Public feedback
 

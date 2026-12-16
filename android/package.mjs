@@ -23,9 +23,11 @@ const sources=[
   "tests/dav.ps1","tests/ui.test.mjs","tests/interop.mjs",
   main+"AndroidManifest.xml",...icons.map(name=>main+name),
   ...assets.map(name=>main+"assets/"+name),
-  ...["MainActivity","Reminder","LocalStore","Credentials","WebDavClient","WebDavSync","WebDavDocument","WebDavHttps"]
+  ...["MainActivity","Reminder","LocalStore","Credentials","WebDavClient","WebDavSync","WebDavDocument","WebDavHttps",
+      "CalDavDocument","CalDavIds"]
     .map(name=>main+pack+name+".java"),
-  ...["Interop","WebDavLoopbackTest","WebDavTest"].map(name=>"app/src/test/"+pack+name+".java"),
+  ...["Interop","WebDavLoopbackTest","WebDavTest","CalDavClientTest","CalDavDocumentTest","CalDavSyncTest"]
+    .map(name=>"app/src/test/"+pack+name+".java"),
 ].sort();
 const entries={};
 const version=(await load(main+"AndroidManifest.xml")).toString().match(/versionName="(\d+\.\d+\.\d+)"/)[1];

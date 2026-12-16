@@ -8,9 +8,11 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -19,7 +21,7 @@ import org.w3c.dom.Node;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
-/** Only direct members named kotaracal-<uuid>.json belong to this protocol. */
+/** One HTTPS collection. WebDAV uses KotaraCal JSON UIDs, CalDAV uses resource names. */
 final class WebDavClient {
     static final int XML_LIMIT = 4 * 1024 * 1024;
     static final int TASK_LIMIT = 4 * 1024 * 1024;
@@ -30,6 +32,10 @@ final class WebDavClient {
     private static final Pattern DECLARATION = Pattern.compile("<!(DOCTYPE|ENTITY)", Pattern.CASE_INSENSITIVE);
     private static final String PROPS = "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
         + "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/><d:getetag/></d:prop></d:propfind>";
+    private static final String TODOS = "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+        + "<c:calendar-query xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\">"
+        + "<d:prop><d:getetag/></d:prop><c:filter><c:comp-filter name=\"VCALENDAR\">"
+        + "<c:comp-filter name=\"VTODO\"/></c:comp-filter></c:filter></c:calendar-query>";
 
     interface Transport {
         Reply request(URI base, String path, String method, Map<String, String> headers, byte[] body)
@@ -48,17 +54,25 @@ final class WebDavClient {
     }
 
     final String account;
+    final boolean calendar;
     private final URI base;
     private final String authorization;
     private final Transport transport;
 
     WebDavClient(String url, String user, String password, Transport transport) throws Exception {
+        this(url, user, password, transport, false);
+    }
+
+    WebDavClient(String url, String user, String password, Transport transport, boolean calendar) throws Exception {
+        this.calendar = calendar;
         base = address(url, null);
         if (user == null || user.trim().isEmpty() || user.contains(":") || password == null ||
                 password.isEmpty() || user.length() + password.length() > 4096 ||
                 CONTROL.matcher(user + password).find()) throw new IOException("DAV_ADDRESS");
         int port = base.getPort() == -1 ? 443 : base.getPort();
-        account = digest(base.getHost().toLowerCase(java.util.Locale.ROOT) + ":" + port + base.getPath() + "\n" + user);
+        // Preserve existing WebDAV bindings. A list must not change formats at the same URL.
+        account = digest((calendar ? "caldav\n" : "") + base.getHost().toLowerCase(java.util.Locale.ROOT)
+            + ":" + port + base.getPath() + "\n" + user);
         authorization = "Basic " + Base64.getEncoder().encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
         this.transport = transport;
     }
@@ -102,21 +116,35 @@ final class WebDavClient {
         }
     }
 
-    private Reply send(String method, String uid, String content, String tag, int... accepted) throws Exception {
+    // Validate stored keys as strictly as hrefs returned in a REPORT. Even on
+    // a write, the server never gets to change the configured path prefix.
+    private String member(String key) throws IOException {
+        if (key == null || key.isEmpty()) throw new IOException("DAV_TASK");
+        if (!calendar) {
+            if (!UID.matcher(key).matches()) throw new IOException("DAV_TASK");
+            return "kotaracal-" + key + ".json";
+        }
+        if (key.contains("/")) throw new IOException("DAV_ADDRESS");
+        return asciiName(address("/" + key, base));
+    }
+
+    private static String asciiName(URI href) {
+        String url = href.toASCIIString();
+        return url.substring(url.lastIndexOf('/') + 1);
+    }
+
+    private Reply send(String method, String key, String content, String tag, int... accepted) throws Exception {
         Map<String, String> headers = new HashMap<>();
         headers.put("Authorization", authorization);
-        String path = base.getRawPath();
-        if (uid != null) {
-            if (!UID.matcher(uid).matches()) throw new IOException("DAV_TASK");
-            path += "kotaracal-" + uid + ".json";
-        }
+        boolean listing = "PROPFIND".equals(method) || "REPORT".equals(method);
+        String path = base.getRawPath() + (listing ? "" : member(key));
         byte[] bytes = content == null ? null : content.getBytes(StandardCharsets.UTF_8);
         if (bytes != null && bytes.length > TASK_LIMIT) throw new IOException("DAV_SIZE");
-        if ("PROPFIND".equals(method)) {
+        if (listing) {
             headers.put("Depth", "1");
             headers.put("Content-Type", "application/xml; charset=utf-8");
         } else if ("PUT".equals(method)) {
-            headers.put("Content-Type", "application/json; charset=utf-8");
+            headers.put("Content-Type", (calendar ? "text/calendar" : "application/json") + "; charset=utf-8");
             if (tag == null) headers.put("If-None-Match", "*");
         }
         if (tag != null) headers.put("If-Match", strong(tag));
@@ -131,19 +159,22 @@ final class WebDavClient {
         throw new IOException("DAV_HTTP_" + reply.status);
     }
 
-    Reply get(String uid) throws Exception {
-        Reply result = send("GET", uid, null, null, 200, 404);
+    Reply get(String key) throws Exception {
+        Reply result = send("GET", key, null, null, 200, 404);
         if (result.status == 404) return null;
         strong(result.etag);
+        if (result.text == null || result.text.getBytes(StandardCharsets.UTF_8).length > TASK_LIMIT) {
+            throw new IOException("DAV_SIZE");
+        }
         return result;
     }
 
-    void put(String uid, String text, String etag) throws Exception {
-        send("PUT", uid, text, etag, 200, 201, 204);
+    void put(String key, String text, String etag) throws Exception {
+        send("PUT", key, text, etag, 200, 201, 204);
     }
 
-    void remove(String uid, String etag) throws Exception {
-        send("DELETE", uid, null, strong(etag), 200, 204);
+    void remove(String key, String etag) throws Exception {
+        send("DELETE", key, null, strong(etag), 200, 204);
     }
 
     private static String strong(String tag) throws IOException {
@@ -153,9 +184,11 @@ final class WebDavClient {
         return tag;
     }
 
+    /** Maps JSON UIDs or percent-encoded calendar member names to strong ETags. */
     Map<String, String> list() throws Exception {
-        String xml = send("PROPFIND", null, PROPS, null, 207).text;
-        check(xml.length() <= XML_LIMIT && !DECLARATION.matcher(xml).find());
+        String xml = send(calendar ? "REPORT" : "PROPFIND", null, calendar ? TODOS : PROPS, null, 207).text;
+        check(xml != null && xml.length() <= XML_LIMIT && xml.getBytes(StandardCharsets.UTF_8).length <= XML_LIMIT
+            && !DECLARATION.matcher(xml).find());
         Element root;
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -168,18 +201,22 @@ final class WebDavClient {
             throw new IOException("DAV_LIST");
         }
         check(is(root, "multistatus"));
+        check(root.getElementsByTagNameNS("*", "parsererror").getLength() == 0);
         check(root.getElementsByTagNameNS("DAV:", "error").getLength() == 0);
         check(root.getElementsByTagNameNS("DAV:", "number-of-matches-within-limits").getLength() == 0);
         Map<String, String> files = new LinkedHashMap<>();
+        Set<String> seen = new HashSet<>();
+        List<Element> responses = children(root, null);
+        check(responses.size() <= 10002);
         int count = 0;
-        for (Element row : children(root, null)) {
+        for (Element row : responses) {
             if (is(row, "responsedescription") || is(row, "sync-token")) continue;
             check(is(row, "response") && ++count <= 10000 && children(row, "status").isEmpty());
             URI href = address(field(row, "href"), base);
             String path = href.getPath(), prefix = base.getPath();
             check(path.startsWith(prefix) || (path + "/").equals(prefix));
             String file = path.length() <= prefix.length() ? "" : path.substring(prefix.length());
-            check(!file.contains("/") || file.matches("[^/]+/"));
+            check(!file.contains("/") || !calendar && file.matches("[^/]+/"));
             boolean collection = false;
             String etag = null;
             List<Element> parts = children(row, "propstat");
@@ -199,13 +236,15 @@ final class WebDavClient {
                     etag = field(props, "getetag");
                 }
             }
-            if (collection || !FILE.matcher(file).matches()) continue;
-            // Some servers omit quotes only in PROPFIND, not in GET.
-            if (etag != null && etag.matches("[A-Za-z0-9_.:-]+")) etag = "\"" + etag + "\"";
-            String uid = file.substring("kotaracal-".length(), file.length() - ".json".length());
-            check(files.put(uid, strong(etag)) == null);
+            if (collection || file.isEmpty() || !calendar && !FILE.matcher(file).matches()) continue;
+            // Compare decoded names to reject aliases. Keep encoded names for the wire.
+            check(seen.add(file));
+            String key = calendar ? asciiName(href) : file.substring("kotaracal-".length(), file.length() - ".json".length());
+            // WsgiDAV can omit quotes in PROPFIND, never relax validators for REPORT or GET.
+            if (!calendar && etag != null && etag.matches("[A-Za-z0-9_.:-]+")) etag = "\"" + etag + "\"";
+            check(files.put(key, strong(etag)) == null);
         }
-        check(count > 0 && count == root.getElementsByTagNameNS("*", "response").getLength());
+        check((calendar || count > 0) && count == root.getElementsByTagNameNS("*", "response").getLength());
         return files;
     }
 

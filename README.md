@@ -8,7 +8,7 @@ English · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [Disclaim
 
 In Obsidian, click a task to change its date or double-click to open its Markdown note. KotaraCal creates the note the first time you open it.
 
-**Want to sync across devices?** Set up your own WebDAV connection when you need it. Give each shared list a dedicated folder and use the same folder URL for that list on every device. The Obsidian plugin also supports CalDAV task calendars.
+**Want to sync across devices?** Connect each shared list to the same WebDAV folder or CalDAV task calendar on both devices. CalDAV on Android is available in the 0.2.0 development build from the current source. The published Android 0.1.1 test APK supports WebDAV only.
 
 Questions, bugs or ideas? We’d love to hear from you on [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) or [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues). Please hide account details, passwords and private notes in screenshots.
 
@@ -26,9 +26,9 @@ Questions, bugs or ideas? We’d love to hear from you on [GitHub Issues](https:
 
 **Want to try it first?** Open the generated `preview.html` in a browser. Edit the fictional tasks, then refresh or switch languages to reset the demo. The preview has no access to your vault or accounts.
 
-### Android app 0.1.1
+### Android app
 
-Install the test build `KotaraCal-0.1.1-debug.apk` on Android 8.0 or later with an up-to-date System WebView. Open **Agenda** and tap the plus button at the bottom right to add a task. The phone app works independently of Obsidian. See the Android guide on [GitHub](https://github.com/little-by/obsidian-kotaracal/blob/main/android/README.md) or [Gitee](https://gitee.com/kotar/obsidian-kotaracal/blob/main/android/README.md) for build instructions and permissions.
+Use Android 8.0 or later with an up-to-date System WebView. To try CalDAV, build `KotaraCal-0.2.0-debug.apk` from the current source. See the Android guide on [GitHub](https://github.com/little-by/obsidian-kotaracal/blob/main/android/README.md) or [Gitee](https://gitee.com/kotar/obsidian-kotaracal/blob/main/android/README.md) for build instructions and permissions. After installation, open **Agenda** and tap the plus button at the bottom right to add a task.
 
 ## Create your first task
 
@@ -129,10 +129,12 @@ The server must support HTTP Basic authentication, strong ETags and conditional 
 
 ### Sync with Android
 
-1. Create a dedicated empty WebDAV folder for one list, such as `https://example.org/dav/book-club/`. Use your own server address. Keep the folder separate from your vault and the root of your cloud drive. Connect it to the plugin as described above.
-2. In Obsidian, create “Test book club” in the **WebDAV list** and click **Sync**.
-3. In **Lists** on Android, create an empty list and tap **WebDAV**. Use the same HTTPS folder URL and an account with read and write access. Check the number of tasks and pending deletions, then select **Sync now**. The first sync also uploads any tasks already in the selected phone list.
-4. Rename “Test book club” on your phone, sync the phone manually, then sync Obsidian and check the title. The phone supports manual WebDAV sync only. The two list names can differ. Device reminders and login details stay on each device.
+1. Back up important data. Follow the steps above to connect the plugin to a CalDAV task calendar with `VTODO` support or a dedicated WebDAV folder. Create “Test book club” in the connected list and click **Sync**.
+2. In the Android 0.2.0 development build, open **Lists**, create an empty list and tap **Connect**. In the native dialog, choose the same protocol as in Obsidian. Enter the same HTTPS URL, your username and an app password.
+3. Tap **Test read**. CalDAV downloads and validates tasks. WebDAV reads the resource list only. Neither test writes data or verifies write access.
+4. Check the task and pending deletion counts, then tap **Sync now**. **The first sync uploads any tasks already in the selected phone list.** Rename “Test book club” on your phone, tap **Sync** and confirm. Sync Obsidian and check the new title.
+
+Android syncs manually with either protocol. Existing WebDAV lists keep their connections. Create a new list to switch protocols, URLs or accounts. The list names can differ. Device reminders and login details stay on each device.
 
 The clients exchange tasks without sharing the vault or the plugin’s `data.json`. Avoid concurrent writes to a single plugin cache from multiple devices.
 

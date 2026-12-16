@@ -18,7 +18,7 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
 /**
- * Android's HttpURLConnection does not portably support PROPFIND. Use the
+ * Android's HttpURLConnection does not portably support PROPFIND or REPORT. Use the
  * system TLS implementation with HTTPS endpoint verification, and speak a
  * small subset of HTTP/1.1. One connection per exchange. Never follow a
  * redirect, consult a cookie jar, or replay a failed write.
@@ -53,7 +53,7 @@ final class WebDavHttps implements WebDavClient.Transport {
                 if (data != null) out.write(data);
                 out.flush();
                 return read(new BufferedInputStream(tls.getInputStream()),
-                    "PROPFIND".equals(method) ? WebDavClient.XML_LIMIT : WebDavClient.TASK_LIMIT);
+                    ("PROPFIND".equals(method) || "REPORT".equals(method)) ? WebDavClient.XML_LIMIT : WebDavClient.TASK_LIMIT);
             }
         }
     }

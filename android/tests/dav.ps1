@@ -32,8 +32,9 @@ $jar = (Resolve-Path -LiteralPath $JsonJar).ProviderPath
 if ((Get-FileHash -LiteralPath $jar -Algorithm SHA256).Hash -ne $digest) { throw "Checksum mismatch for $artifact" }
 $src = Join-Path $android 'app/src/main/java/app/kotaracal/mobile'
 $tests = Join-Path $android 'app/src/test/java/app/kotaracal/mobile'
-$sources = @(Get-ChildItem -File -LiteralPath $src -Filter 'WebDav*.java' | ForEach-Object { $_.FullName })
-$sources += Join-Path $tests 'WebDavTest.java'
+$sources = @(Get-ChildItem -File -LiteralPath $src -Filter '*Dav*.java' | ForEach-Object { $_.FullName })
+$suites = @('WebDavTest','CalDavClientTest','CalDavDocumentTest','CalDavSyncTest')
+foreach ($suite in $suites) { $sources += Join-Path $tests "$suite.java" }
 $sources += Join-Path $tests 'Interop.java'
 if ($Loopback) { $sources += Join-Path $tests 'WebDavLoopbackTest.java' }
 $classes = Join-Path $output 'dav-tests'
@@ -42,9 +43,11 @@ if ((Get-Item -LiteralPath $classes).Attributes -band [IO.FileAttributes]::Repar
     throw 'Refusing to follow a redirected test output.'
 }
 & $javac -encoding UTF-8 --release 8 -Xlint:-options -d $classes -classpath $jar @sources
-if ($LASTEXITCODE -ne 0) { throw 'WebDAV test compilation failed.' }
-& $java -ea -classpath "$classes;$jar" app.kotaracal.mobile.WebDavTest
-if ($LASTEXITCODE -ne 0) { throw 'WebDAV tests failed.' }
+if ($LASTEXITCODE -ne 0) { throw 'DAV test compilation failed.' }
+foreach ($suite in $suites) {
+    & $java -ea -classpath "$classes;$jar" "app.kotaracal.mobile.$suite"
+    if ($LASTEXITCODE -ne 0) { throw "$suite failed." }
+}
 if ($Loopback) {
     # Trust the temporary server certificate only in this isolated JVM.
     $keytool = (Resolve-Path -LiteralPath (Join-Path $JavaHome 'bin/keytool.exe')).ProviderPath
@@ -55,7 +58,7 @@ if ($Loopback) {
         if ($LASTEXITCODE -ne 0) { throw 'Could not create a temporary loopback test certificate.' }
         & $java -ea "-Djavax.net.ssl.trustStore=$key" '-Djavax.net.ssl.trustStorePassword=loopback' `
             '-Djavax.net.ssl.trustStoreType=PKCS12' -classpath "$classes;$jar" app.kotaracal.mobile.WebDavLoopbackTest $key
-        if ($LASTEXITCODE -ne 0) { throw 'WebDAV loopback test failed.' }
+        if ($LASTEXITCODE -ne 0) { throw 'DAV loopback test failed.' }
     } finally {
         if (Test-Path -LiteralPath $key -PathType Leaf) { Remove-Item -LiteralPath $key -Force }
     }
