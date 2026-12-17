@@ -1,7 +1,7 @@
 import type { Project, Task } from "./model";
 import { isEnglish, locale, t } from "./i18n";
 import { DIDA_ENABLED, LOCAL_INBOX, localList } from "./features";
-import { canMove, dav } from "./routing";
+import { canMove, dav, didaList, listLabel } from "./routing";
 import { childIndex, outline, withParentDates, type OutlineRow } from "./calendar-tree";
 import { placeDetail } from "./calendar-placement";
 import { applyTheme, type ThemeOptions } from "./themes";
@@ -291,7 +291,7 @@ export class CalendarView {
     const selection = this.project.value;
     this.project.replaceChildren();
     this.add(this.project, "option", "", t("全部清单", "All lists")).value = "";
-    for (const project of data.projects) this.add(this.project, "option", "", project.name).value = project.id;
+    for (const project of data.projects) this.add(this.project, "option", "", DIDA_ENABLED ? listLabel(project) : project.name).value = project.id;
     if (this.projects.has(selection)) this.project.value = selection;
     this.refresh();
     if (this.selected) {
@@ -442,7 +442,7 @@ export class CalendarView {
       month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
     });
     const local = this.data.tasks.length ? t("本地模式", "Local only")
-      : DIDA_ENABLED ? t("双击空白日期新建，或连接滴答清单", "Double-click an empty date to add a task, or connect to Dida365.")
+      : DIDA_ENABLED ? t("双击空白日期新建，或连接滴答清单、DAV", "Double-click an empty date or connect Dida365 or DAV.")
       : t("双击空白日期新建任务", "Double-click an empty date to add a task.");
     const status = syncing ? t("同步中…", "Syncing…")
       : error || this.data.paused || (!connected ? local : last ? t("上次同步 ", "Last synced ") + last : t("尚未同步", "Never synced"));
@@ -451,7 +451,7 @@ export class CalendarView {
     if (pending) this.add(footerStatus, "span", "", pending + t(" 待同步", " pending"));
     if (issues) this.button(footerStatus, t("查看待处理项", "Review sync issues"), "alert-triangle", () => this.actions.issues(),
       "dc-warning", t(issues + " 待处理", "Review (" + issues + ")"));
-    const connect = DIDA_ENABLED ? t("连接滴答清单", "Connect to Dida365") : t("连接 DAV 清单", "Connect a DAV list");
+    const connect = DIDA_ENABLED ? t("连接滴答清单或 DAV", "Connect Dida365 or DAV") : t("连接 DAV 清单", "Connect a DAV list");
     this.button(footerSync, connected ? t("立即同步", "Sync now") : connect, connected ? "refresh-cw" : "link",
       () => connected ? this.actions.sync() : this.actions.settings(), syncing ? "dc-busy" : "",
       connected ? t("同步", "Sync") : t("连接", "Connect")).disabled = syncing;
@@ -805,7 +805,7 @@ export class CalendarView {
   }
 
   private reopenHint(task: Task) {
-    return DIDA_ENABLED && !dav(task.projectId) ? t("请在滴答清单中恢复", "Reopen in Dida365")
+    return DIDA_ENABLED && didaList(task.projectId) ? t("请在滴答清单中恢复", "Reopen in Dida365")
       : t("请在来源端恢复", "Reopen at the source");
   }
 

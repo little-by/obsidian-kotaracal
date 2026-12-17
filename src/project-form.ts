@@ -1,17 +1,22 @@
 import type { Project } from "./model";
 import { t } from "./i18n";
 import { DIDA_ENABLED } from "./features";
+import { didaList } from "./routing";
+
+export type ListLocation = "local" | "dida" | "choose";
 
 export interface ProjectDraft {
   name: string;
   color: string;
   makeDefault: boolean;
+  local: boolean;
 }
 
 /** Shared by the offline preview and the Obsidian modal. */
 export function projectForm(
   container: HTMLElement, project: Project | undefined, defaultId: string,
   save: (draft: ProjectDraft) => Promise<void>, close: () => void, preview = false,
+  location: ListLocation = DIDA_ENABLED ? "dida" : "local",
 ) {
   const element = <K extends keyof HTMLElementTagNameMap>(el: HTMLElement, tag: K, text?: string) => {
     const child = el.ownerDocument.createElement(tag);
@@ -29,6 +34,17 @@ export function projectForm(
   name.placeholder = t("例如，旅行计划", "e.g. Travel plans");
   name.required = true;
   name.value = project?.name || "";
+  let local = location === "local" || (location === "choose" && !didaList(defaultId));
+  if (DIDA_ENABLED && location === "choose") {
+    const source = element(form, "label", t("保存位置", "Save to"));
+    const select = element(source, "select");
+    select.name = "project-location";
+    select.className = "dropdown";
+    element(select, "option", t("本地", "Local")).value = "local";
+    element(select, "option", t("滴答清单", "Dida365")).value = "dida";
+    select.value = local ? "local" : "dida";
+    select.onchange = () => { local = select.value === "local"; describe(); };
+  }
 
   const group = element(form, "fieldset");
   element(group, "legend", t("清单颜色", "List color"));
@@ -70,10 +86,14 @@ export function projectForm(
   setDefault.type = "checkbox";
   setDefault.checked = setDefault.disabled = project?.id === defaultId;
   defaultLabel.append(t("设为新任务的默认清单", "Use as the default list for new tasks"));
-  element(form, "p", preview
+  const hint = element(form, "p");
+  function describe() {
+    hint.textContent = preview
     ? t("仅在本次离线预览中生效。", "Changes only apply to this offline preview.")
-    : DIDA_ENABLED ? t("保存后立即写入滴答清单，即使当前为手动同步。", "Saving updates Dida365 immediately, even if you sync manually.")
-    : t("这个清单只保存在本地。要同步到其他设备，请在设置中连接 DAV 清单。", "This list stays local. To sync across devices, connect a DAV list in settings."));
+    : DIDA_ENABLED && !local ? t("保存后立即写入滴答清单，即使当前为手动同步。", "Saving updates Dida365 immediately, even if you sync manually.")
+    : t("这个清单及其中的任务只保存在本地。", "This list and its tasks stay on this device.");
+  }
+  describe();
   const error = element(form, "div");
   error.setAttribute("role", "alert");
   const actions = element(form, "div");
@@ -98,11 +118,11 @@ export function projectForm(
     submit.disabled = cancel.disabled = true;
     try {
       await save({ name: name.value.trim(), color: color === project?.color ? "" : color,
-        makeDefault: setDefault.checked && !setDefault.disabled });
+        makeDefault: setDefault.checked && !setDefault.disabled, local });
       close();
     } catch (reason) {
       error.textContent = reason instanceof Error ? reason.message
-        : DIDA_ENABLED ? t("清单保存失败，请先核对滴答中的清单。", "Couldn’t save the list. Check your lists in Dida365 before trying again.")
+        : DIDA_ENABLED && !local ? t("清单保存失败，请先核对滴答中的清单。", "Couldn’t save the list. Check your lists in Dida365 before trying again.")
         : t("清单保存失败，请检查库的可写权限。", "Couldn’t save the list. Check that the vault is writable.");
       submit.disabled = cancel.disabled = false;
       submit.textContent = caption;

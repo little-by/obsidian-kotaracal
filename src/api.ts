@@ -129,7 +129,7 @@ export class DidaApi {
   private readonly snapshots = new Map<string, { task: Task; raw: Row }>();
   private inbox = "inbox";
 
-  constructor(token: string, private readonly transport: Transport) {
+  constructor(token: string, private readonly transport: Transport, private readonly expectedInbox?: string) {
     this.token = token.trim().replace(/^Bearer\s+/i, "");
     if (!this.token || /\s/.test(this.token)) throw new DidaApiError(t("请先设置有效的滴答 API 口令", "Enter a valid Dida365 API token first."));
   }
@@ -167,11 +167,19 @@ export class DidaApi {
     }
   }
 
+  private rememberInbox(id: string) {
+    if (this.expectedInbox && this.expectedInbox !== "inbox" && id !== this.expectedInbox) {
+      throw new DidaApiError(t("收集箱与当前库绑定的滴答账号不符。请使用原账号，或在其他库连接新账号。",
+        "This vault is linked to a different Dida365 account. Use the original account or a separate vault."));
+    }
+    this.inbox = id;
+  }
+
   private localProject(value: unknown): string {
     const id = identifier(value);
     if (id === this.inbox) return "inbox";
     if (!/^inbox\d+$/.test(id)) return id;
-    this.inbox = id;
+    this.rememberInbox(id);
     return "inbox";
   }
 
@@ -298,13 +306,26 @@ export class DidaApi {
     throw uncertain();
   }
 
-  async tasks(projectId: string): Promise<Task[]> {
+  private async listTasks(projectId: string) {
     const data = row(await this.request(`/project/${identifier(projectId)}/data`));
     const tasks = rows(data.tasks);
     if (projectId === "inbox") {
       const id = (data.project && row(data.project).id) || tasks[0]?.projectId;
-      if (id && id !== "inbox") this.inbox = identifier(id);
+      if (id && id !== "inbox") this.rememberInbox(identifier(id));
+      else this.rememberInbox(this.inbox);
     }
+    return tasks;
+  }
+
+  // The synthetic name "inbox" is the same on every account. Resolve the
+  // server's own ID on connection without importing or altering any tasks.
+  async identifyInbox() {
+    if (this.inbox === "inbox") await this.listTasks("inbox");
+    return this.inbox;
+  }
+
+  async tasks(projectId: string): Promise<Task[]> {
+    const tasks = await this.listTasks(projectId);
     return tasks.filter(raw => raw.kind !== "NOTE").map(raw => this.decode(raw, projectId));
   }
 

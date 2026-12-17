@@ -129,10 +129,9 @@ test("A DAV checkbox scope excludes suspended markers and never uploads local or
   assert.equal(localWorkspace(saved).state.entries.length, 2);
 });
 
-// Bundle the actual entry point with the production switch. Don't replace
-// the legacy API here, so the test catches unintended calls independently
-// of the second layer of protection in build.mjs.
-test("Default plugin never reads the old secret, changes its notes or contacts the old service", async t => {
+// Exercise the entry point with the connector compiled out as well. The
+// production-enabled path and explicit opt-in are covered in plugin.test.ts.
+test("A connector-free build never reads the old secret, changes its notes or contacts the old service", async t => {
   const { window } = new JSDOM("<body></body>");
   t.after(() => window.close());
   const doc = window.document;

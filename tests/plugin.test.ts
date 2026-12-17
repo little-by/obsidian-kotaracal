@@ -8,10 +8,12 @@ import type { State } from "../src/sync";
 import { emptyState } from "../src/sync";
 import type { DavRequest } from "../src/dav-client";
 import { DavAccounts } from "../src/dav-account";
+import { localWorkspace } from "../src/local-workspace";
+import { draft } from "../src/merge";
 
 // Load the CommonJS entry point exactly as a plugin would be loaded. The only
 // external module is the in-memory Obsidian host. All traffic stays in process.
-test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回填 ID → 两端编辑 → 完成 → 重载", async t => {
+test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 → 上传和回填 ID → 两端编辑 → 完成 → 重载", async t => {
   const { window } = new JSDOM("<body><main></main></body>", { url: "https://example.invalid" });
   t.after(() => window.close());
   const doc = window.document;
@@ -61,12 +63,14 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
   let onFileOpen: (file: TFile) => void;
   const notices: string[] = [];
   const secrets = new Map<string, string>();
+  const reads: string[] = [];
   const backups = new Map<string, string>();
   let blockBackup = false;
   let saved: State | undefined;
+  let storageFails = false;
   const app = {
     secretStorage: {
-      getSecret: (k: string) => secrets.get(k),
+      getSecret: (k: string) => { reads.push(k); return secrets.get(k); },
       setSecret: (k: string, v: string) => secrets.set(k, v),
     },
     metadataCache: {
@@ -127,7 +131,10 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     }
     registerView(_name: string, create: (leaf: object) => typeof pane) { pane = create({}); }
     loadData() { return structuredClone(saved); }
-    saveData(state: State) { saved = structuredClone(state); }
+    saveData(state: State) {
+      if (storageFails) throw new Error("Storage unavailable");
+      saved = structuredClone(state);
+    }
   }
   class Modal {
     contentEl = doc.createElement("section");
@@ -164,6 +171,7 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
   const secret = "fake-token-test-only";
   let remote: Record<string, unknown> | null = null;
   let created = 0;
+  let inboxIdentity = "inbox";
   const projects: { id: string; name: string; color: string }[] = [];
   const payloads: string[] = [];
   let davRequest: DavRequest | undefined;
@@ -182,7 +190,7 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
       case "/project/p1": response = Object.assign(projects[0], JSON.parse(req.body!)); break;
       case "/project/p1/data": response = { tasks: [] }; break;
       case "/task/completed": response = remote?.status === 2 ? [remote] : []; break;
-      case "/project/inbox/data": response = { tasks: remote?.status === 0 ? [remote] : [] }; break;
+      case "/project/inbox/data": response = { project: { id: inboxIdentity }, tasks: remote?.status === 0 ? [remote] : [] }; break;
       case "/project/inbox/task/server1":
       case "/project/inbox/task/server2":
         if (req.method === "DELETE") remote = null;
@@ -244,6 +252,45 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     assert.equal(files.length, 0);
   });
   assert.ok(doc.querySelectorAll(".dc-cell").length >= 28);
+  const { configure } = plugin.preferences();
+  const connect = () => configure({ folder: "滴答任务", interval: 0, defaultProject: "inbox" }, secret);
+  await t.test("未连接时离线创建，连接后的本地清单不进入滴答上传队列", async () => {
+    assert.equal(plugin.preferences().state.defaultProject, "local:inbox");
+    assert.equal(plugin.preferences().state.folder, "KotaraCal");
+    plugin.actions.create("2026-12-10");
+    read(".dida-name").value = "本地私人草稿";
+    click('form button[type=submit]');
+    await idle();
+    assert.equal(plugin.snapshot().pending, 0);
+    assert.equal(payloads.length, 0);
+    const declined = assert.rejects(connect(), /已保留原设置/);
+    await review("body", false);
+    await declined;
+    assert.equal(secrets.size, 0);
+    assert.equal(created, 0);
+    storageFails = true;
+    const failed = assert.rejects(connect(), /Storage unavailable/);
+    await review("body");
+    await failed;
+    storageFails = false;
+    assert.equal(plugin.preferences().connected, false);
+    assert.ok([...secrets.values()].every(value => !value));
+    const connected = connect();
+    await review("body");
+    await connected;
+    assert.equal(saved?.uploads?.body, true);
+    await sync();
+    assert.equal(created, 0);
+    const local = plugin.snapshot().tasks[0];
+    assert.equal(local.projectId, "local:inbox");
+    assert.equal(local.title, "本地私人草稿");
+    assert.equal(plugin.snapshot().projects.filter(p => p.id === "local:inbox").length, 1);
+    assert.ok(!payloads.join("").includes(local.title));
+    plugin.actions.remove!(local.id);
+    clickButton("删除本地任务");
+    await idle();
+    assert.equal(plugin.snapshot().tasks.length, 0);
+  });
   click('.dc-cell[aria-current="date"]');
   assert.equal(doc.querySelector(".dida-name"), null, "单击月历空白处不打开任务编辑器");
   read('.dc-cell[aria-current="date"]').dispatchEvent(new window.MouseEvent("dblclick", { bubbles: true, detail: 2 }));
@@ -268,17 +315,6 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
   assert.ok(file.body.endsWith("---\n摘要"));
   assert.doesNotMatch(file.body, /kotaracal-content:/);
   file.body = file.body.replace("---\n", "---\nprivate-property: 其他字段不得上传\n");
-  const { configure } = plugin.preferences();
-  const connect = () => configure({ folder: "滴答任务", interval: 0, defaultProject: "inbox" }, secret);
-  const declined = assert.rejects(connect(), /已保留原设置/);
-  await review("body", false);
-  await declined;
-  assert.equal(secrets.size, 0);
-  assert.equal(created, 0);
-  const connected = connect();
-  await review("body");
-  await connected;
-  assert.equal(saved?.uploads?.body, true);
   await sync();
   assert.equal(linkedId(file.body), "server1");
   assert.equal(remote!.content, "摘要");
@@ -917,8 +953,99 @@ test("插件完整流程：月历离线新建 → 双击笔记 → 上传和回�
     assert.equal(plugin.snapshot().projects.filter(p => p.id === list.id).length, 1);
     assert.ok(payloads.length > calls);
     assert.doesNotMatch(payloads.slice(calls).join(""), /正文编辑|远端正文|dav:|DAV only/);
+    const beforeDisconnect = payloads.length;
+    await plugin.preferences().configure({ folder: "", defaultProject: "inbox", interval: 5 }, "");
+    assert.equal(plugin.preferences().connected, false);
+    assert.equal(plugin.snapshot().connected, true);
+    assert.equal(plugin.preferences().state.defaultProject, list.id);
+    await sync();
+    assert.equal(payloads.length, beforeDisconnect);
+    assert.equal(plugin.snapshot().tasks[0].id, task.id);
     await pane.onClose();
     plugin.onunload();
     Reflect.deleteProperty(globalThis, "DOMParser");
+  });
+  await t.test("恢复前不读取停用口令，拒绝、重连、创建本地清单、重载、异账号拦截和断开均隔离数据", async () => {
+    const id = "dida-calendar-" + crypto.randomUUID();
+    secrets.set(id, secret);
+    inboxIdentity = "inbox725";
+    const old = localWorkspace({ ...emptyState(), secretId: id, uploads: { body: true }, interval: 5,
+      entries: [{ task: { ...draft("inbox", ""), title: "原账号待传" } }] });
+    old.state.entries.push({ task: { ...draft("local:inbox", ""), title: "本地任务" } });
+    old.state.interval = 0;
+    saved = old.cache();
+    const calls = payloads.length;
+    plugin = new Constructor();
+    await plugin.onload();
+    await pane.onOpen();
+    await idle();
+    assert.equal(plugin.preferences().connected, false);
+    assert.deepEqual(plugin.snapshot().tasks.map(item => item.title), ["本地任务"]);
+    plugin.actions.settings();
+    controls.get("双向同步方式")!("dida");
+    assert.equal(reads.includes(id), false);
+    assert.equal(payloads.length, calls);
+    clickButton("使用已保存的口令重新连接");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.ok(reads.includes(id));
+    assert.ok(payloads.slice(calls).every(text => text === ""));
+    click('[data-upload="body"]');
+    assert.equal(read(".dida-upload-review .mod-cta").disabled, true);
+    clickButton("取消");
+    await idle();
+    assert.equal(plugin.preferences().connected, false);
+    assert.equal(plugin.snapshot().tasks.length, 1);
+    assert.equal(secrets.get(id), secret);
+    clickButton("使用已保存的口令重新连接");
+    await new Promise(resolve => setImmediate(resolve));
+    click('[data-upload="account"]');
+    click('[data-upload="body"]');
+    clickButton("确认并保存");
+    await idle();
+    assert.equal(plugin.preferences().connected, true);
+    assert.equal(plugin.preferences().state.didaInbox, inboxIdentity);
+    assert.equal(plugin.preferences().state.defaultProject, "local:inbox");
+    assert.deepEqual(plugin.snapshot().tasks.map(item => item.title), ["本地任务", "原账号待传"]);
+    assert.equal(plugin.snapshot().pending, 1);
+    assert.ok(!JSON.stringify(saved).includes(secret));
+    const count = payloads.length;
+    plugin.actions.createProject!();
+    assert.equal(read("[name=project-location]").value,"local");
+    read('[name=project-name]').value = "本机";
+    click(".dida-project-form [type=submit]");
+    await idle();
+    const local = plugin.snapshot().projects.find(p => p.name === "本机")!;
+    assert.ok(local.id.startsWith("local:"));
+    plugin.actions.editProject!(local.id);
+    read('[name=project-name]').value = "本机工作";
+    click(".dida-project-form [type=submit]");
+    await idle();
+    assert.equal(payloads.length, count);
+    await pane.onClose();
+    plugin.onunload();
+    plugin = new Constructor();
+    await plugin.onload();
+    await pane.onOpen();
+    await idle();
+    assert.equal(plugin.snapshot().projects.find(p => p.id === local.id)?.name, "本机工作");
+    assert.equal(plugin.snapshot().tasks.length, 2);
+    const settings = { interval: 0, folder: "KotaraCal", defaultProject: "inbox" };
+    inboxIdentity = "inbox808";
+    await assert.rejects(plugin.preferences().configure(settings, secret), /账号不符/);
+    assert.equal(plugin.preferences().state.didaInbox, "inbox725");
+    assert.equal(secrets.get(id), secret);
+    assert.ok(payloads.slice(calls).every(text => !text));
+    assert.equal(plugin.preferences().connected, true);
+    await plugin.preferences().configure(settings);
+    plugin.actions.settings();
+    controls.get("笔记目录")!("/invalid");
+    clickButton("断开滴答清单");
+    await idle();
+    assert.equal(plugin.preferences().connected, false);
+    assert.equal(plugin.preferences().state.defaultProject,"local:inbox");
+    assert.equal(secrets.get(id), "");
+    assert.equal(plugin.snapshot().tasks.length, 2);
+    await pane.onClose();
+    plugin.onunload();
   });
 });

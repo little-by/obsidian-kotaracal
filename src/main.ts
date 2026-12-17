@@ -3,13 +3,13 @@ import {
 } from "obsidian";
 import { setLanguage, t } from "./i18n";
 import { DIDA_ENABLED, LOCAL_INBOX, localList } from "./features";
-import { localWorkspace, preservedEntries } from "./local-workspace";
+import { localWorkspace } from "./local-workspace";
 import { DidaApi } from "./api";
 import { DavAccounts } from "./dav-account";
 import { manageDav } from "./dav-dialog";
 import { openGuide } from "./guide";
 import { prepareDavDeletion, syncDav } from "./dav-sync";
-import { assertRoute, canMove, dav, didaScope, newTaskIn, withDav } from "./routing";
+import { assertRoute, canMove, dav, didaList, didaScope, newTaskIn, withDav } from "./routing";
 import { backupBatch } from "./backups";
 import { ApprovalCancelled, ApprovalPending, nativeApproved, previewCheckboxes, reviewUploads } from "./upload-review";
 import { reconcileFile, reconcileFiles } from "./bridge";
@@ -21,6 +21,7 @@ import { moveFamily, parentProblem, subtree } from "./hierarchy";
 import { prepareRemoval } from "./removal";
 import { draft, merge, reschedule, same } from "./merge";
 import type { Project, Task } from "./model";
+import type { ProjectDraft } from "./project-form";
 import { noteId, TaskNotes } from "./notes";
 import { clearLinks } from "./note-links";
 import { maintainLinks } from "./related-notes";
@@ -33,6 +34,7 @@ import {
 
 const VIEW = "kotaracal-view";
 const ICON = "kotaracal-calendar";
+const tokenKey = /^(?:kotaracal-token|dida-calendar)-[a-f0-9-]+$/;
 // Cut the K out of the calendar so the icon follows Obsidian's theme.
 const iconPaths = '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="' +
   'M21 11H23.5V15A6.5 6.5 0 0 0 36.5 15V11H63.5V15A6.5 6.5 0 0 0 76.5 15V11H79C89 11 97 19 97 29V79C97 89 89 97 79 97H21C11 97 3 89 3 79V29C3 19 11 11 21 11Z' +
@@ -98,8 +100,9 @@ class PreferencesTab extends PluginSettingTab {
 
 export default class DidaPlugin extends Plugin {
   private state = emptyState();
-  private local?: ReturnType<typeof localWorkspace>;
+  private local!: ReturnType<typeof localWorkspace>;
   private dormant: Entry[] = [];
+  private previousKey?: string;
   private syncing = false;
   private syncQueued = false;
   private waitingForApproval = false;
@@ -122,15 +125,12 @@ export default class DidaPlugin extends Plugin {
     if (data != null && (!Array.isArray(data.entries) || !Array.isArray(data.projects))) {
       throw new Error(t("KotaraCal 缓存格式错误，未覆盖原有数据。", "KotaraCal could not read the cache. Your data was left unchanged."));
     }
-    if (DIDA_ENABLED) {
-      this.state = { ...emptyState(), ...data };
-      this.dormant = preservedEntries(data);
-    } else {
-      this.local = localWorkspace(data);
-      this.dormant = this.local.dormant;
-      this.state = this.local.state;
+    this.local = localWorkspace(data, DIDA_ENABLED);
+    this.dormant = this.local.dormant;
+    this.state = this.local.state;
+    if (DIDA_ENABLED && !this.state.didaInbox && typeof data?.secretId === "string" && tokenKey.test(data.secretId)) {
+      this.previousKey = data.secretId;
     }
-    if (this.state.davLists?.length) this.state.projects = withDav(this.state.projects, this.state.davLists);
     if (!nativeApproved(this.state)) this.pauseCheckboxes();
     // "inbox" is a synthetic list. Never translate user-defined list names.
     const inbox = this.state.projects.find(project => project.id === "inbox");
@@ -246,9 +246,9 @@ export default class DidaPlugin extends Plugin {
   }
 
   private token() {
-    if (!DIDA_ENABLED) return "";
+    if (!DIDA_ENABLED || !this.state.didaInbox) return "";
     const id = this.state.secretId;
-    if (!id || !/^(?:kotaracal-token|dida-calendar)-[a-f0-9-]+$/.test(id)) return "";
+    if (!id || !tokenKey.test(id)) return "";
     return this.app.secretStorage.getSecret(id) || "";
   }
 
@@ -276,7 +276,7 @@ export default class DidaPlugin extends Plugin {
     return next;
   }
 
-  private persist = () => this.saveData(this.local ? this.local.cache() : this.state);
+  private persist = () => this.saveData(this.local.cache());
 
   private async backupSync() {
     const ordinary = this.state.entries.filter(item => !item.checkbox);
@@ -452,7 +452,7 @@ export default class DidaPlugin extends Plugin {
     return new DidaApi(token, options => {
       if (this.closed) throw new Error(t("插件已停用。", "The plugin is disabled."));
       return requestUrl(options);
-    });
+    }, this.state.didaInbox);
   }
 
   private sync(manual = false) {
@@ -554,9 +554,50 @@ export default class DidaPlugin extends Plugin {
     }).catch(notice);
   };
 
+  // Publish the new credential ID only after both its secret and the new
+  // workspace have been saved. A failed save must leave the old pair usable.
+  private async saveConnection(candidate: State, token: string, reuse?: string) {
+    const old = this.state.secretId;
+    const id = token && !reuse ? "kotaracal-token-" + crypto.randomUUID() : undefined;
+    candidate.secretId = reuse || id;
+    try {
+      if (id) this.app.secretStorage.setSecret(id, token);
+      await this.saveData(this.local.cache(candidate));
+    } catch (error) {
+      if (id) this.app.secretStorage.setSecret(id, "");
+      throw error;
+    }
+    Object.assign(this.state, candidate);
+    this.previousKey = undefined;
+    this.dormant = [];
+    this.lastError = "";
+    this.waitingForApproval = false;
+    this.pauseReason = "";
+    if (old && tokenKey.test(old)) {
+      try { this.app.secretStorage.setSecret(old, ""); }
+      catch { new Notice(t("请在 Obsidian 密钥库中清除旧滴答口令。", "Remove the old Dida365 token from Obsidian secret storage.")); }
+    }
+  }
+
+  private async disconnectDida() {
+    if (!this.state.didaInbox) return;
+    const candidate = { ...this.state };
+    const native = candidate.nativeProject || candidate.defaultProject;
+    if (didaList(candidate.defaultProject)) candidate.defaultProject = LOCAL_INBOX;
+    if (didaList(native)) {
+      candidate.nativeEnabled = false;
+      candidate.nativeProject = "";
+    }
+    candidate.uploads = dav(native) ? { native: candidate.uploads?.native } : undefined;
+    await this.saveConnection(candidate, "");
+    if (!nativeApproved(this.state)) this.pauseCheckboxes();
+    this.schedule();
+    new Notice(t("已断开滴答清单，保留任务和笔记。", "Disconnected Dida365. Tasks and notes are preserved."));
+  }
+
   preferences(): Preferences {
     return {
-      state: this.state, connected: !!this.token(), leftovers: this.leftovers,
+      state: this.state, connected: !!this.token(), canResume: !!this.previousKey, leftovers: this.leftovers,
       guide: () => openGuide(this.app),
       manageDav: (kind, closed) => {
         const accounts = this.accounts();
@@ -600,10 +641,16 @@ export default class DidaPlugin extends Plugin {
         const path = this.nativePath(value);
         return (await previewCheckboxes(this.app, this.state, path, folder)).summary;
       },
-      configure: (changes, token) => this.serial(async () => {
-        if (!DIDA_ENABLED && (token !== undefined || changes.syncMethod === "dida")) {
+      configure: (changes, credential) => this.serial(async () => {
+        if (!DIDA_ENABLED && (credential !== undefined || changes.syncMethod === "dida")) {
           throw new Error(t("此版本未启用该连接。", "This connection is disabled in this build."));
         }
+        const reuse = typeof credential === "object" ? this.previousKey : undefined;
+        const token = typeof credential === "object" ? (reuse && this.app.secretStorage.getSecret(reuse)) : credential;
+        if (typeof credential === "object" && !token) {
+          throw new Error(t("本机未找到之前的口令，请填写原账号的 API 口令。", "No saved token on this device. Enter a token for the original account."));
+        }
+        if (token === "") return this.disconnectDida();
         if (changes.background && changes.background !== this.state.background) {
           resolveBackground(this.app.vault, changes.background);
         }
@@ -614,49 +661,49 @@ export default class DidaPlugin extends Plugin {
             throw new Error(t("请选择任务笔记目录以外的目标，避免重复导入。", "Choose a location outside the task notes folder to avoid duplicates."));
           }
           const target = changes.nativeProject || changes.defaultProject;
-          if (!DIDA_ENABLED && !dav(target)) throw new Error(t("请先选择已连接的 DAV 清单。", "Choose a connected DAV list first."));
+          if (!dav(target) && !(DIDA_ENABLED && didaList(target))) throw new Error(t("请先选择已连接的同步清单。", "Choose a connected list first."));
           const expanding = !this.state.nativeEnabled || changes.nativePath !== this.state.nativePath ||
             target !== (this.state.nativeProject || this.state.defaultProject);
           const ready = dav(target) ? this.state.davLists?.some(l => l.id === target && l.enabled && this.accounts().connected(l)) : (token ?? this.token());
           if (expanding && !ready) throw new Error(t("请先连接目标清单，再开启原生任务同步。", "Connect the destination list before enabling checkbox sync."));
         }
-        // Check a new token using a read-only list request. Nothing is stored or
-        // uploaded until the user approves the proposed account and scope.
-        const projects = DIDA_ENABLED && token ? withDav(await this.api(token).projects(), this.state.davLists) : this.state.projects;
-        const candidate = { ...this.state, ...changes, projects };
-        if (token !== undefined) delete candidate.uploads;
+        const candidate = { ...this.state, ...changes };
+        let resumeCount = 0;
+        if (DIDA_ENABLED && token) {
+          const api = this.api(token);
+          const projects = await api.projects();
+          candidate.didaInbox = await api.identifyInbox();
+          candidate.projects = withDav([...this.state.projects.filter(p => localList(p.id)), ...projects], candidate.davLists);
+          if (!this.state.didaInbox) Object.assign(candidate, this.local.resume());
+          const records = candidate.entries.filter(e => didaList(e.task.projectId));
+          if (!this.state.didaInbox || this.state.didaInbox === "inbox") resumeCount = records.length;
+          // Existing DAV-only approvals do not grant access to Dida365 rows.
+          candidate.uploads = dav(candidate.nativeProject || candidate.defaultProject) && !records.some(e => e.checkbox)
+            ? { native: this.state.uploads?.native } : undefined;
+          candidate.historyScan = undefined;
+        }
+        if (!candidate.projects.some(p => p.id === candidate.defaultProject)) candidate.defaultProject = LOCAL_INBOX;
         if (this.state.newNoteMode === "property" && candidate.newNoteMode === "body") {
           candidate.uploads = { ...candidate.uploads, body: false };
         }
         const reviewed = (token ?? this.token()) || candidate.davLists?.some(l => l.enabled && this.accounts().connected(l))
-          ? await reviewUploads(this.app, candidate, review => confirmUploads(this.app, review), !!(token ?? this.token()), "settings")
+          ? await reviewUploads(this.app, candidate, review => confirmUploads(this.app, review), !!(token ?? this.token()), "settings", resumeCount)
           : undefined;
         if (this.closed) return;
-        if (DIDA_ENABLED && token !== undefined) {
-          if (token) {
-            const id = this.state.secretId || "kotaracal-token-" + crypto.randomUUID();
-            if (!/^(?:kotaracal-token|dida-calendar)-[a-f0-9-]+$/.test(id)) throw new Error(t("口令存储标识无效。", "The token storage key is invalid."));
-            this.app.secretStorage.setSecret(id, token);
-            this.state.secretId = id;
-            this.state.projects = projects;
-          } else if (this.state.secretId && this.token()) {
-            this.app.secretStorage.setSecret(this.state.secretId, "");
-          }
-          this.lastError = "";
+        candidate.uploads = reviewed?.permissions;
+        if (DIDA_ENABLED && token) await this.saveConnection(candidate, token, reuse);
+        else {
+          await this.saveData(this.local.cache(candidate));
+          Object.assign(this.state, candidate);
         }
-        Object.assign(this.state, changes);
-        this.state.uploads = reviewed?.permissions;
         this.waitingForApproval = false;
         if (!nativeApproved(this.state)) this.pauseCheckboxes();
-        if (!this.state.projects.some(p => p.id === this.state.defaultProject)) this.state.defaultProject = DIDA_ENABLED ? "inbox" : LOCAL_INBOX;
-        await this.persist();
         await this.scanNative(reviewed?.index);
         if (changes.autoLinkNotes !== undefined) await this.saveLinks();
         else await this.persist();
         this.schedule();
         if (this.connected() && changes.interval) this.sync();
-        new Notice(token === "" ? t("已断开连接，保留本地任务和笔记。", "Disconnected. Your local tasks and notes are still available.")
-          : t("KotaraCal 设置已保存。", "KotaraCal settings saved."));
+        new Notice(t("KotaraCal 设置已保存。", "KotaraCal settings saved."));
       }),
     };
   }
@@ -717,7 +764,7 @@ export default class DidaPlugin extends Plugin {
     if (original && original.parentId === task.parentId && original.projectId === task.projectId) return;
     if (original && original.projectId !== task.projectId &&
         this.state.entries.some(e => e.task.parentId === task.id)) {
-      throw new Error(DIDA_ENABLED ? t("有子任务的任务请在滴答中整体移动，再同步到日历。", "Move the whole group in Dida365, then sync the calendar.")
+      throw new Error(DIDA_ENABLED && didaList(original.projectId) ? t("有子任务的任务请在滴答中整体移动，再同步到日历。", "Move the whole group in Dida365, then sync the calendar.")
         : t("请在任务详情中点击清单名，整组移动父子任务。", "Select the list name in task details to move the whole group."));
     }
     const map = new Map(this.state.entries.map(e => [e.task.id, e.task]));
@@ -726,25 +773,28 @@ export default class DidaPlugin extends Plugin {
     if (task.parentId && map.get(task.parentId)?.status) throw new Error(t("请选择未完成的父任务。", "Choose an open parent task."));
   }
 
-  private projectDialog(id?: string, choose?: (project: Project) => void) {
+  private projectDialog(id?: string, choose?: (project: Project) => void, restrictTo?: string) {
     if (id && dav(id)) {
       const list = this.state.davLists?.find(l => l.id === id);
       if (list) this.preferences().manageDav(list.kind, () => {});
       return;
     }
-    if (!DIDA_ENABLED) return this.localProjectDialog(id, choose);
-    if (!this.token()) {
-      new Notice(t("请在设置中连接 CalDAV 或 WebDAV 清单，或配置滴答口令后新建滴答清单。", "Connect a CalDAV or WebDAV list in settings, or enter a Dida365 token to create a Dida365 list."));
-      this.actions.settings();
-      return;
-    }
     const before = this.state.projects.find(project => project.id === id);
-    if (id && (!before || id.startsWith("inbox"))) {
+    if (id && (!before || id.startsWith("inbox") || id === LOCAL_INBOX)) {
       new Notice(t("无法编辑该清单。", "This list can’t be edited."));
       return;
     }
+    const target = id || restrictTo;
+    const connected = DIDA_ENABLED && !!this.token();
+    if (target && didaList(target) && !connected) {
+      new Notice(t("请先连接滴答清单。", "Connect Dida365 first."));
+      this.actions.settings();
+      return;
+    }
+    const location = !connected || (target && localList(target)) ? "local" : target ? "dida" : "choose";
     const secret = this.state.secretId;
-    new ProjectDialog(this.app, before, this.state.defaultProject, draft => this.serial(async () => {
+    new ProjectDialog(this.app, before, this.state.defaultProject, location, draft => this.serial(async () => {
+      if (draft.local) return this.saveLocalProject(before, draft, choose);
       const token = this.token();
       if (!token || this.state.secretId !== secret) throw new Error(t("连接已变更，请重新打开清单。", "The connection changed. Reopen the list."));
       const api = this.api(token);
@@ -767,24 +817,17 @@ export default class DidaPlugin extends Plugin {
     })).open();
   }
 
-  private localProjectDialog(id?: string, choose?: (project: Project) => void) {
-    const before = this.state.projects.find(p => p.id === id);
-    if (id && (!before || !localList(id) || id === LOCAL_INBOX)) {
-      new Notice(t("无法编辑该清单。", "This list can’t be edited."));
-      return;
-    }
-    new ProjectDialog(this.app, before, this.state.defaultProject, draft => this.serial(async () => {
-      const projects = this.state.projects;
-      if (before && !projects.includes(before)) throw new Error(t("清单已变更，请重新打开。", "The list changed. Reopen it and try again."));
-      if (projects.some(p => p !== before && p.name === draft.name)) throw new Error(t("已有同名清单，请更换名称。", "A list with that name already exists."));
-      const saved = { id: before?.id ?? "local:" + crypto.randomUUID(), name: draft.name, color: draft.color || before?.color };
-      const previous = this.state.defaultProject;
-      this.state.projects = before ? projects.map(p => p === before ? saved : p) : withDav([...projects, saved], this.state.davLists);
-      if (draft.makeDefault) this.state.defaultProject = saved.id;
-      try { await this.persist(); }
-      catch (error) { this.state.projects = projects; this.state.defaultProject = previous; throw error; }
-      choose?.(saved);
-    })).open();
+  private async saveLocalProject(before: Project | undefined, draft: ProjectDraft, choose?: (project: Project) => void) {
+    const projects = this.state.projects;
+    if (before && !projects.includes(before)) throw new Error(t("清单已变更，请重新打开。", "The list changed. Reopen it and try again."));
+    if (projects.some(p => localList(p.id) && p !== before && p.name === draft.name)) throw new Error(t("已有同名清单，请更换名称。", "A list with that name already exists."));
+    const saved = { id: before?.id ?? "local:" + crypto.randomUUID(), name: draft.name, color: draft.color || before?.color };
+    const previous = this.state.defaultProject;
+    this.state.projects = before ? projects.map(p => p === before ? saved : p) : withDav([...projects, saved], this.state.davLists);
+    if (draft.makeDefault) this.state.defaultProject = saved.id;
+    try { await this.persist(); }
+    catch (error) { this.state.projects = projects; this.state.defaultProject = previous; throw error; }
+    choose?.(saved);
   }
 
   private edit(entry?: Entry, initial?: Task) {
@@ -808,7 +851,8 @@ export default class DidaPlugin extends Plugin {
         else if (!entry && next.parentId) await this.saveLinks().catch(notice);
       }), entry ? this.removalFor(entry) : undefined,
       this.state.entries.filter(e => !e.cleanup && !e.checkbox?.paused).map(e => e.task),
-      (!DIDA_ENABLED || this.token()) && (!entry || !dav(original.projectId)) ? choose => this.projectDialog(undefined, choose) : undefined,
+      !entry || localList(original.projectId) || (didaList(original.projectId) && this.token())
+        ? choose => this.projectDialog(undefined, choose, entry?.task.projectId) : undefined,
       entry?.checkbox ? sourceLabel(entry.checkbox) : undefined).open();
   }
 

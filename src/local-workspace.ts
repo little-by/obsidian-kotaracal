@@ -1,6 +1,6 @@
 import { LOCAL_INBOX, localList } from "./features";
 import { t } from "./i18n";
-import { assertRoute, dav, withDav } from "./routing";
+import { assertRoute, dav, didaList, withDav } from "./routing";
 import { emptyState, type Entry, type State } from "./sync";
 
 // Keep the original account's on-disk shape intact. In particular a previous
@@ -8,14 +8,14 @@ import { emptyState, type Entry, type State } from "./sync";
 // DAV entries are shared. The running plugin gets no inactive entries, pending
 // changes, account-specific approvals or credential IDs.
 type Profile = Pick<State, "entries" | "projects" | "folder" | "defaultProject" |
-  "syncMethod" | "nativeEnabled" | "nativePath" | "nativeProject" | "uploads" | "interval">;
+  "syncMethod" | "nativeEnabled" | "nativePath" | "nativeProject" | "uploads" | "interval" | "didaInbox">;
 type Cache = State & { local?: Profile };
 
 function invalid(): never {
   throw new Error(t("任务缓存中的清单来源异常，未覆盖原有数据。", "Inconsistent list sources in the cache. Your data was left unchanged."));
 }
 
-export function localWorkspace(stored?: Cache | null) {
+export function localWorkspace(stored?: Cache | null, supportDida = false) {
   const defaults = emptyState();
   const original: State = stored ?? {
     ...defaults, projects: [{ id: "inbox", name: t("收集箱", "Inbox") }], defaultProject: "inbox",
@@ -70,24 +70,61 @@ export function localWorkspace(stored?: Cache | null) {
     ignoredCheckboxes: [...(original.ignoredCheckboxes ?? []), ...reserved],
   };
   const startIgnored = state.ignoredCheckboxes!.length;
-  function cache(): Cache {
+  // Older offline builds kept a *separate*, inactive account in the root
+  // object. Its credential and approvals alone must never turn on sync.
+  // Only the marker written in the local profile by an explicit connection
+  // makes that account part of the running workspace.
+  const active = supportDida && !!saved?.didaInbox;
+  if (supportDida) {
+    state.historyDays = original.historyDays ?? defaults.historyDays;
+    if (saved?.syncMethod === "dida" || (!saved && !lists.length)) state.syncMethod = "dida";
+  }
+  if (active) {
+    dormant.forEach(assertRoute);
+    const { local, ...account } = stored!;
+    Object.assign(state, account, {
+      didaInbox: saved.didaInbox,
+      projects: withDav([...projects.filter(p => localList(p.id)), ...account.projects.filter(p => didaList(p.id))], lists),
+      entries: [...entries, ...dormant],
+      ignoredCheckboxes: [...(original.ignoredCheckboxes ?? [])],
+    });
+    if (!state.projects.some(p => p.id === state.defaultProject)) state.defaultProject = LOCAL_INBOX;
+  }
+  function resume() {
+    dormant.forEach(assertRoute);
+    const keys = new Set(reserved);
+    return {
+      entries: [...state.entries, ...dormant],
+      ignoredCheckboxes: state.ignoredCheckboxes?.filter(key => !keys.has(key) || original.ignoredCheckboxes?.includes(key)),
+    };
+  }
+  function cache(value = state): Cache {
     const { entries, projects, folder, defaultProject, syncMethod, nativeEnabled, nativePath, nativeProject,
       uploads, interval, language, newNoteMode, onDelete, autoLinkNotes, continuous, levels,
-      theme, background, backgroundOpacity, davLists } = state;
+      theme, background, backgroundOpacity, davLists } = value;
+    const local = {
+      entries: entries.filter(e => localList(e.task.projectId)), projects: projects.filter(p => localList(p.id)),
+      folder, defaultProject, syncMethod, nativeEnabled, nativePath, nativeProject, uploads, interval,
+    };
+    if (supportDida && value.didaInbox) {
+      // Keep local lists outside the Dida365 upload queue on disk, too.
+      const { didaInbox, ...account } = value;
+      return {
+        ...account, entries: entries.filter(e => !localList(e.task.projectId)),
+        projects: projects.filter(p => !localList(p.id)), local: { ...local, didaInbox },
+      };
+    }
     if (entries.some(e => !localList(e.task.projectId) && !dav(e.task.projectId))) invalid();
-    const added = state.ignoredCheckboxes?.slice(startIgnored) ?? [];
+    const added = value.ignoredCheckboxes?.slice(startIgnored) ?? [];
     return {
       ...original, language, newNoteMode, onDelete, autoLinkNotes, continuous, levels, theme, background, backgroundOpacity,
       davLists, entries: [...dormant, ...entries.filter(e => dav(e.task.projectId))],
       projects: [...original.projects.filter(p => !dav(p.id)), ...projects.filter(p => dav(p.id))],
       ignoredCheckboxes: added.length ? [...(original.ignoredCheckboxes ?? []), ...added] : original.ignoredCheckboxes,
-      local: {
-        entries: entries.filter(e => localList(e.task.projectId)), projects: projects.filter(p => localList(p.id)),
-        folder, defaultProject, syncMethod, nativeEnabled, nativePath, nativeProject, uploads, interval,
-      },
+      historyDays: supportDida ? value.historyDays : original.historyDays, local,
     };
   }
-  return { state, cache, dormant };
+  return { state, cache, dormant: active ? [] : dormant, resume };
 }
 
 export function preservedEntries(data?: Cache | null): Entry[] {

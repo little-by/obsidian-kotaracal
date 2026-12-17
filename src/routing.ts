@@ -16,6 +16,11 @@ export interface DavList {
 }
 
 export const dav = (id: string) => id.startsWith("dav:");
+export const didaList = (id: string) => !!id && !dav(id) && !localList(id);
+export function listLabel(project: Project) {
+  if (dav(project.id)) return project.name;
+  return project.name + " · " + (localList(project.id) ? t("本地", "Local") : t("滴答清单", "Dida365"));
+}
 export const canMove = (from: string, to: string) => from === to || (!dav(from) && !dav(to) && localList(from) === localList(to));
 export const davLabel = (list: DavList) => list.kind === "caldav" ? "CalDAV" : "WebDAV";
 export function withDav(projects: Project[], lists: DavList[] = []): Project[] {
@@ -51,18 +56,17 @@ export function assertRoute(entry: Entry) {
   }
 }
 
-// The legacy engine owns a view of just its original account. Share entries
+// The Dida365 engine owns a view of just its account. Share entries
 // for in-flight checkpoints, and publish newly downloaded rows exactly once.
 export function didaScope(state: State) {
-  const eligible = (id: string) => !dav(id) && !localList(id);
-  const entries = state.entries.filter(entry => eligible(entry.task.projectId));
+  const entries = state.entries.filter(entry => didaList(entry.task.projectId));
   entries.forEach(assertRoute);
-  const scoped: State = { ...state, entries, projects: state.projects.filter(p => eligible(p.id)), davLists: [] };
+  const scoped: State = { ...state, entries, projects: state.projects.filter(p => didaList(p.id)), davLists: [] };
   let size = entries.length;
   function publish() {
     while (size < entries.length) state.entries.push(entries[size++]);
     state.projects = withDav([...state.projects.filter(p => localList(p.id)), ...scoped.projects], state.davLists);
-    if (eligible(state.defaultProject)) state.defaultProject = scoped.defaultProject;
+    if (didaList(state.defaultProject)) state.defaultProject = scoped.defaultProject;
     state.lastSync = scoped.lastSync;
     state.historyScan = scoped.historyScan;
   }

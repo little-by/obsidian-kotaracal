@@ -60,6 +60,9 @@ export interface State {
   language?: LanguagePreference;
   uploads?: { body?: boolean; native?: string };
   secretId?: string;
+  // Set only after an explicit connection. "inbox" means the server did
+  // not return an account-specific Inbox ID.
+  didaInbox?: string;
   entries: Entry[];
   projects: Project[];
   lastSync: string;

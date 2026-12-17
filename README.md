@@ -8,6 +8,8 @@ English · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [Disclaim
 
 In Obsidian, click a task to change its date or double-click to open its Markdown note. KotaraCal creates the note the first time you open it.
 
+**The Obsidian plugin now supports [Dida365 sync](#connect-dida365) in the 0.10.0 development build.** You can connect your own account on the Chinese service (滴答清单) in settings. KotaraCal is an independent project with no affiliation or partnership with Dida365.
+
 **Want to sync across devices?** Connect each shared list to the same WebDAV folder or CalDAV task calendar on both devices. CalDAV on Android is available in the 0.2.1 development build from the current source. The published Android 0.1.1 test APK supports WebDAV only.
 
 Questions, bugs or ideas? We’d love to hear from you on [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) or [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues). Please hide account details, passwords and private notes in screenshots.
@@ -18,9 +20,11 @@ Questions, bugs or ideas? We’d love to hear from you on [GitHub Issues](https:
 
 ## Install
 
-### Obsidian plugin 0.9.0
+### Obsidian plugin
 
-1. Use Obsidian 1.11.4 or later. Extract `kotaracal-0.9.0.zip` into your vault’s `.obsidian/plugins/` folder. If you downloaded the source, [build the installation archive](#build-from-source) first.
+The published 0.9.0 plugin supports local lists, CalDAV and WebDAV. To try Dida365 sync, [build the unreleased `kotaracal-0.10.0.zip` from source](#build-from-source).
+
+1. Use Obsidian 1.11.4 or later. Extract your chosen plugin archive into your vault’s `.obsidian/plugins/` folder.
 2. Check that `main.js`, `manifest.json`, and `styles.css` sit directly inside `.obsidian/plugins/kotaracal/`. If your vault uses a custom configuration folder, substitute its name for `.obsidian`.
 3. Restart Obsidian and enable KotaraCal in **Settings → Community plugins**. Click the KotaraCal icon in the ribbon, or search for KotaraCal in the command palette and choose **Open calendar**.
 
@@ -55,11 +59,12 @@ For an interactive example, go to **Settings → KotaraCal → User guide** or s
 | Find a task | Filter by list or search titles, descriptions and `#tags`. Enable **Show completed** to include closed tasks. |
 | Open a note | Double-click a title or choose **Open note** in the details. A checkbox task takes you to its line in the source note. |
 | Use the keyboard | Focus a title. **Space** toggles details, **↑ / ↓** browse tasks, **Tab** enters details and **Enter** opens the note. **Esc** cancels the active edit, then closes details. |
-| Complete or reopen | Check the box to finish. Enable **Show completed** and uncheck the task to reopen it. |
+| Complete or reopen | Check the box to finish. Enable **Show completed** and uncheck a local or DAV task to reopen it. If a Dida365 task cannot be unchecked, reopen it in Dida365 and sync. |
 
 ### Lists, subtasks and checklists
 
-- **Local lists.** Click the **+** beside the list filter or run **New list**. Select a list you created and click the pencil to rename it or change its color. To move a task between local lists, click its list name in the details. Check the whole group before moving a task with parents or children.
+- **Create a list.** Click the **+** beside the list filter or run **New list**. Once connected to Dida365, choose **Local** or **Dida365** under **Save to**. Select a list you created and click the pencil to rename it or change its color. Saving updates a Dida365 list immediately.
+- **Move a task.** Click the list name in task details to move it between local lists or between Dida365 lists. Check the whole group before moving a task with parents or children.
 - **Subtasks.** Use **Add subtask** for work that needs its own date, priority or note. Subtasks can have children of their own. Choose a parent in the same list, or select **None · Top-level task** to detach a subtask.
 - **Checklists.** For small steps that belong to one task, expand **Checklist** in the editor to add, remove or check off items. Checklist items have no separate notes.
 
@@ -90,13 +95,13 @@ You can rename or move a note. KotaraCal finds it by task ID. Changing a task’
 | Note body, the default for notes created by the plugin | All Markdown outside the properties, including links and checkbox text. Linked attachments stay local. Clearing the body clears the description. |
 | Property, the default for manually linked notes | Only the `kotaracal-content` property supplies the description. Put a short summary there to keep personal writing in the note body. |
 
-Both modes sync task fields such as titles and dates. **For a DAV list, the server receives the description and other list members may see it.** Changes on the server can also update your notes.
+Both modes sync task fields such as titles and dates. **A connected list sends the description to Dida365 or the corresponding DAV server. Other list members may see it.** Changes on the server can also update your notes.
 
 **Description source for new notes** affects future notes only. For a single note, select **Note sync** in task details, compare the two texts and choose which one to keep. Before replacing a nonempty body with a different task description, KotaraCal saves a copy in the same folder. Switching to property sync keeps the body locally and cannot retract earlier uploads.
 
 ### Note properties
 
-KotaraCal fills in the YAML properties at the top of the note. You can edit the title, dates, priority or tags directly in the note.
+KotaraCal fills in the YAML properties at the top of the note. Local, Dida365 and DAV tasks all use the `kotaracal-` prefix. You can edit the title, dates, priority or tags directly in the note.
 
 | Property | Use |
 | --- | --- |
@@ -115,6 +120,23 @@ Timed tasks display in device-local time to the minute. All-day tasks use the ta
 
 Skip this section to use local lists only. Before connecting, read the [privacy notice](PRIVACY.md). For a first test, use a private list and fictional tasks. Save **Automatic sync → Manual only** to control when sync begins.
 
+**Each task syncs through its own list.** Dida365, CalDAV and WebDAV can stay connected together. Switching the **Two-way sync method** panel keeps your connections active. **Sync now** runs all enabled connections. Calendar filters only change what you see. **Default list** affects new tasks only. Local lists stay on your device. Existing tasks cannot move between services or between DAV lists.
+
+Automatic sync defaults to every five minutes and also runs at startup, when you save a connection and after edits. Token verification, connection tests, Dida365 list creation or edits and confirmed deletions of synced tasks contact the relevant service immediately, even in manual mode.
+
+### Connect Dida365
+
+1. Sign in to the [Dida365 web app](https://dida365.com/webapp/). In **Profile → Settings → Account & security → API token**, [create and copy a personal token](https://help.dida365.com/articles/7464976698707017728). Keep it private and use the same Dida365 account for this vault.
+2. Choose **Dida365** under **Settings → KotaraCal → Two-way sync method**. Paste the token into **API token** and click **Save settings**. If a previous connection is available, you can choose **Reconnect with saved token** instead. The plugin verifies the token with a read-only check of your lists and Inbox through the Dida365 Open API. Your default list stays the same.
+3. If prompted, check the number of notes using body sync, the checkbox scope and the destination list before confirming. To send summaries only, cancel and choose **Sync kotaracal-content only** for new notes. Review **Note sync** separately for existing notes.
+4. In manual mode, choose **Sync now**. Create a task in the Dida365 **Inbox** or another Dida365 list, save and sync. Change its date in Dida365, then sync the calendar to check the result.
+
+**Sync scope.** The first sync reads the Inbox and all active task lists you can access and submits pending Dida365 changes. Open tasks have no date cutoff. **Completed task history** defaults to 90 days, with options from 7 days to 2 years. The plugin checks the full range on first sync, after range changes, once a day and on manual sync. Other automatic checks cover the past 7 days.
+
+**Disconnect or reconnect.** Click **Disconnect Dida365** in the Dida365 settings panel to clear the saved token. Local tasks, notes and remote data stay intact. Enter a token for the same account to resume sync. If the plugin cannot verify the original account, check it yourself before confirming. Use a separate vault for another account.
+
+### Connect CalDAV or WebDAV
+
 | Method | Prepare on the server | What syncs |
 | --- | --- | --- |
 | WebDAV | A dedicated folder such as `https://example.org/dav/kotaracal/` | Each task uses a `kotaracal-<UUID>.json` file. The Android app uses the same format. |
@@ -125,13 +147,13 @@ Skip this section to use local lists only. Before connecting, read the [privacy 
 3. Select **Test read access** and check the host and task count. The test reads the resource list and cannot verify write access. Review the scope and note body information, check the consent box and select **Save and enable**.
 4. Choose this DAV list when creating a task. In manual mode, click **Sync** at the bottom of the calendar. **Manage lists** shows errors and lets you pause or resume each list. **Disconnect** forgets its credentials and keeps local tasks, notes and server data. Reconnect with the same URL and username.
 
-**Each task syncs through its own list.** Changing **Default list** affects new tasks only. Connecting DAV leaves local lists on your device. Existing tasks cannot move from a local list into DAV or between DAV lists. Tasks added offline to a DAV list upload on the next successful sync.
-
-Automatic sync defaults to every five minutes and also runs at startup and after edits. Connection tests and confirmed deletions of synced DAV tasks contact the server immediately, even in manual mode. Each sync checks all task resources in enabled collections, including completed tasks, without a date cutoff.
+Tasks added offline to a DAV list upload on the next successful sync. Each sync checks all task resources in enabled DAV collections, including completed tasks, without a date cutoff.
 
 The server must support HTTP Basic authentication, strong ETags and conditional writes. Task files are readable on the server. CalDAV pauses sync for a list if a resource contains several tasks, a recurrence override or an unsupported time zone. Other clients may ignore KotaraCal’s custom checklist field. The plugin preserves repeat rules without generating future occurrences.
 
 ### Sync with Android
+
+The KotaraCal Android app exchanges tasks through CalDAV or WebDAV. The Dida365 integration is available only in the Obsidian plugin.
 
 1. Back up important data. Follow the steps above to connect the plugin to a CalDAV task calendar with `VTODO` support or a dedicated WebDAV folder. Create “Test book club” in the connected list and click **Sync**.
 2. In the Android 0.2.1 development build, open **Lists**, create an empty list and tap **Connect**. In the native dialog, choose the same protocol as in Obsidian. Enter the same HTTPS URL, your username and an app password.
@@ -144,7 +166,7 @@ The clients exchange tasks without sharing the vault or the plugin’s `data.jso
 
 ## Markdown checkboxes
 
-**Native Markdown checkboxes** is off by default. To bring checkboxes from ordinary notes into the calendar, connect a DAV list first. Select one Markdown file or a folder including subfolders. Set **List for new checkbox tasks** and use **Count tasks** to preview the selection locally. Check the path, task count and estimated uploads before enabling **Two-way sync with the selected list** and saving.
+**Native Markdown checkboxes** is off by default. To bring checkboxes from ordinary notes into the calendar, connect Dida365 or a DAV list first. Select one Markdown file or a folder including subfolders. Set **List for new checkbox tasks** and use **Count tasks** to preview the selection locally. Check the path, task count and estimated uploads before enabling **Two-way sync with the selected list** and saving.
 
 ```markdown
 - [ ] Plan a trip 📅 2027-03-12
@@ -161,7 +183,7 @@ The clients exchange tasks without sharing the vault or the plugin’s `data.jso
 
 Select **Delete** in the details or the trash icon beside a subtask. Before deleting a parent, review its descendants and move any subtasks you want to keep out of the group. KotaraCal deletes children first. Sync first if some subtasks have not loaded. A partial failure cannot undo completed deletions.
 
-Under **Linked notes when deleting tasks**, choose **Ask each time** (default), keep the file, move it into the **Archived** subfolder or use the vault trash. For synced DAV tasks, KotaraCal verifies deletion on the server before handling linked notes. Deleting a local note leaves the remote task intact. Deleting a checkbox task keeps the original note and line.
+Under **Linked notes when deleting tasks**, choose **Ask each time** (default), keep the file, move it into the **Archived** subfolder or use the vault trash. For synced Dida365 and DAV tasks, KotaraCal verifies deletion on the server before handling linked notes. Deleting a local note leaves the remote task intact. Deleting a checkbox task keeps the original note and line.
 
 Recovery copies made before batch changes or deletions live in `.obsidian/plugins/kotaracal/backups/` and may contain entire notes. Keep that folder and `data.json` private. Back up the vault separately. Local copies cannot undo server deletions. See the [privacy notice](PRIVACY.md) for retention and recovery instructions.
 
@@ -172,9 +194,9 @@ Recovery copies made before batch changes or deletions live in `.obsidian/plugin
 | Conflicting edits | The plugin can merge edits to different fields. Start, end, time zone and repeat rules form a group. For competing changes to the same group, compare versions in **Review** at the bottom of the calendar. On Android, sync again after choosing a version. |
 | Interrupted sync or missing task | Sync again and verify the list, permissions and task status. When a task disappears from the server, the plugin keeps its local content. Check **Review** before taking action. |
 | Note or checkbox sync paused | Check for duplicate IDs, invalid properties, missing line markers or edits during sync. Run **Rescan Markdown checkboxes** or select **Check notes** in settings. |
-| Long description or HTTP 413 | Each DAV task file is limited to 4 MiB including formatting and all fields. The server may have a lower limit. Use property sync to send a summary. |
+| Long description or HTTP 413 | If Dida365 rejects the request or KotaraCal detects possible truncation, compare versions in **Review**. Each DAV task file is limited to 4 MiB. The server may have a lower limit. Use property sync to send a summary. |
 | Collection too large | The plugin accepts DAV listings up to 16 MiB and 10,000 responses. The folder itself and unrelated files may count toward the limit. Split the collection into dedicated folders. |
-| HTTP 401 or 403 | Check the username, app password and read/write permissions. |
+| HTTP 401 or 403 | Check the Dida365 API token or DAV username and app password. Verify read and write access to the list. |
 | HTTP 409 or 412 | The server version may have changed. Sync and compare before submitting again. |
 
 ## Build from source

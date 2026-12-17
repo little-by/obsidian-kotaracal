@@ -16,11 +16,9 @@ function pages(): Page[] {
       topic: "calendar", label: t("日历", "Calendar"),
       title: t("从一条任务开始", "Start with one task"),
       steps: [
-        [t("新建任务", "Create a task"), DIDA_ENABLED ? t(
-          "打开 KotaraCal，在月历或周历的空白处双击，或点「新建任务」。输入「周五读书会」，核对清单后保存。未连接服务时，任务保存在本地。",
-          "Open KotaraCal. Double-click an empty space in the month or week view, or choose New task. Enter “Friday book club”, check the list and save. Tasks stay local until you connect a service.") : t(
-          "在月历或周历的空白处双击，输入「周五读书会」。先选「本地收件箱」试用。新建清单也保存在本地，以后连接服务器时不会自动上传。",
-          "Double-click an empty space in the month or week view. Try adding “Friday book club” to Local inbox. Lists you create here also stay local, even after connecting a server.")],
+        [t("新建任务", "Create a task"), t(
+          "在月历或周历的空白处双击，输入「周五读书会」。先选「本地收件箱」试用。即使之后连接同步服务，本地清单也不会上传。",
+          "Double-click an empty space in the month or week view. Try adding “Friday book club” to Local inbox. Local lists stay offline even after you connect a service.")],
         [t("单击看详情", "Click for details"), t(
           "点标题、日期或优先级即可修改。点「添加子任务」记下「选一本书」。拖动任务可以改期。",
           "Click the title, date or priority to edit it. Use Add subtask for “Pick a book”. Drag a task to reschedule it.")],
@@ -37,8 +35,8 @@ function pages(): Page[] {
           "在「设置 → KotaraCal → 双向同步方式」中选服务。可同时连接多个清单。想自己控制首次同步时间，先将「自动同步」设为「仅手动」并保存。",
           "In Settings → KotaraCal → Two-way sync method, choose a service. You can connect several lists. To control the first sync, save Manual only under Automatic sync before connecting.")],
         DIDA_ENABLED ? [t("滴答清单", "Dida365"), t(
-          "在滴答网页版「设置 → 账户与安全」创建个人 API 口令，粘贴到插件设置后保存。仅用于个人自用或测试。无需向开发者提供口令。",
-          "Create a personal API token in Dida365 web settings under Account & security. Paste it into KotaraCal and save. Use it for personal use or testing only. Keep the token to yourself.")]
+          "在滴答网页版「设置 → 账户与安全」创建个人 API 口令，粘贴到插件设置，核对同步范围后保存。每个库只使用自己的同一账号。新建任务时选带「滴答清单」标记的清单即可同步。",
+          "Create a personal API token under Account & security in the Dida365 web app. Enter it here, check the sync scope and save. Keep one personal account per vault. Choose a list marked Dida365 for tasks you want to sync.")]
           : [t("连接手机", "Connect your phone"), t(
             "在安卓端与这里选择同一 WebDAV 专用目录。在这个清单中新建测试任务，然后在两端同步。清单显示名称可以不同。",
             "Connect the Android app and this plugin to the same dedicated WebDAV folder. Add a test task to that list and sync both devices. The list names can differ.")],
@@ -127,8 +125,8 @@ class UsageGuide extends Modal {
     const rights = root.createEl("details", { cls: "kc-guide-rights" });
     rights.createEl("summary", { text: t("关于 KotaraCal 与权利反馈", "About KotaraCal and rights reports") });
     rights.createEl("p", { text: DIDA_ENABLED ? t(
-      "KotaraCal 是独立开发的第三方插件。产品名称仅用于说明兼容性，项目未获 Obsidian 或滴答清单官方背书。",
-      "KotaraCal is an independent plugin. Product names identify compatible services. Neither Obsidian nor Dida365 endorses this project.") : t(
+      "KotaraCal 是独立开发的第三方插件，与 Obsidian 和滴答清单官方均无隶属或合作关系。产品名称仅用于说明兼容性。",
+      "KotaraCal is an independent third-party plugin, unaffiliated with Obsidian and Dida365. Product names identify compatible services.") : t(
       "KotaraCal 是独立开发的第三方插件，未获 Obsidian 官方背书。产品名称仅用于说明兼容性。",
       "KotaraCal is an independent third-party plugin. Product names identify compatible services. Obsidian does not endorse this project.") });
     rights.createEl("p", { text: t(

@@ -365,7 +365,7 @@ test("day overflow, week navigation, agenda, undated tasks, completion and sync 
   input("搜索任务或标签", "不存在", "input");
   assert.equal(doc.querySelectorAll(".dc-task").length, 0);
   view.render({ ...data, connected: false });
-  get("连接滴答清单").click();
+  get("连接滴答清单或 DAV").click();
   assert.deepEqual(actions, [["open", "e"], ["create", "", ""], ["sync"], ["settings"], ["issues"], ["settings"]]);
   view.destroy();
 });

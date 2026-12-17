@@ -55,7 +55,12 @@ for (const path of new Set([...sources, ...plugin, "preview.html"])) {
     const sensitive = /(?:[a-z]:[\\/]+Users[\\/]+|\/Users\/[^/]+\/|\/home\/[^/]+\/|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[a-z0-9._~-]{24,}|"secretId"\s*:\s*"(?:dida-calendar|kotaracal-token)-|(?:ghp_|github_pat_)[a-z0-9_]{20,})/i;
     assert(!sensitive.test(text), "Check for private data in " + path);
     if (path === "main.js" || path === "preview.html") {
-      assert(!/dida365\.com|\/open\/v1\/|api\.ticktick\.com/i.test(text), "Legacy transport in default build: " + path);
+      assert(!/api\.ticktick\.com/i.test(text), "Unexpected TickTick API in " + path);
+      if (path === "main.js") {
+        assert(/["'`]https:\/\/api\.dida365\.com\/open\/v1["'`]/.test(text), "Missing Dida365 Open API in plugin");
+      } else {
+        assert(!/dida365\.com|\/open\/v1\b/i.test(text), "Dida365 transport in offline preview");
+      }
       assert(!text.includes("sourceMappingURL="), "Expected a production build");
       assert(text.includes("MIT License") && text.includes("Eemeli Aro"), "Missing license notice");
     }

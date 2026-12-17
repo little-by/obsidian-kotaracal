@@ -1,13 +1,13 @@
 import { App, Modal, Setting, type DropdownComponent } from "obsidian";
 import type { DavKind } from "./dav-client";
-import { canMove, dav } from "./routing";
+import { canMove, dav, didaList, listLabel } from "./routing";
 import { DIDA_ENABLED, localList } from "./features";
 import { guideButton } from "./guide";
 import { ApprovalCancelled } from "./upload-review";
 import { t, locale } from "./i18n";
 import { addDays } from "./calendar-dates";
 import type { ChecklistItem, Project, Task } from "./model";
-import { projectForm, type ProjectDraft } from "./project-form";
+import { projectForm, type ListLocation, type ProjectDraft } from "./project-form";
 import { applyTheme, themeNames } from "./themes";
 import type { DescriptionSnapshot, NoteMode } from "./notes";
 import { parentProblem } from "./hierarchy";
@@ -37,6 +37,7 @@ function select(parent: HTMLElement, options: [string, string][], value: string)
 }
 
 export interface UploadReview {
+  resumeCount?: number;
   body?: boolean;
   notes?: { count: number; pending: number; future: boolean };
   when?: "sync" | "manual" | "auto";
@@ -63,13 +64,22 @@ class UploadReviewDialog extends Modal {
       "同步只涉及任务和下方选定的内容，不会上传整个笔记库。数据从本机直达所选服务，不经过开发者服务器。共享清单成员可能看到任务和描述。",
       "KotaraCal connects directly to your chosen service without uploading your whole vault. The developer receives no notes or credentials. People sharing a list may see its tasks and descriptions.") });
     const choices: HTMLInputElement[] = [];
-    const consent = (section: HTMLElement, scope: "body" | "native", caption: string) => {
+    const consent = (section: HTMLElement, scope: "body" | "native" | "account", caption: string) => {
       const label = section.createEl("label", { cls: "dida-check" });
       const input = label.createEl("input", { type: "checkbox" });
       input.dataset.upload = scope;
       label.createEl("span", { text: caption });
       choices.push(input);
     };
+    if (DIDA_ENABLED && this.review.resumeCount) {
+      const section = group.createEl("section");
+      const count = this.review.resumeCount;
+      section.createEl("strong", { text: t("恢复滴答清单同步", "Resume Dida365 sync") });
+      section.createEl("p", { text: t(
+        `库中有 ${count} 条滴答任务记录，可能包含尚未上传的修改。无法自动核实原账号，请确认口令属于原账号。本地和 DAV 清单会留在原处。`,
+        `This vault contains ${count} Dida365 task records, possibly with pending edits. We cannot verify the previous account automatically. Use a token from that account. Local and DAV lists stay separate.`) });
+      consent(section, "account", t("确认使用原滴答账号恢复同步", "Resume sync with the same Dida365 account"));
+    }
     if (DIDA_ENABLED && body) {
       const section = group.createEl("section");
       section.createEl("strong", { text: t("滴答清单 · 任务笔记正文", "Dida365 · Task note bodies") });
@@ -209,10 +219,10 @@ export class ConfirmRemoval extends Modal {
 
 export class ProjectDialog extends Modal {
   constructor(app: App, private project: Project | undefined, private defaultId: string,
-    private save: (draft: ProjectDraft) => Promise<void>) { super(app); }
+    private location: ListLocation, private save: (draft: ProjectDraft) => Promise<void>) { super(app); }
   onOpen() {
     this.setTitle(this.project ? t("编辑清单", "Edit list") : t("新建清单", "New list"));
-    projectForm(this.contentEl, this.project, this.defaultId, this.save, () => this.close());
+    projectForm(this.contentEl, this.project, this.defaultId, this.save, () => this.close(), false, this.location);
   }
   onClose() { this.contentEl.empty(); }
 }
@@ -239,7 +249,7 @@ export class TaskDialog extends Modal {
       `来自 ${this.source}。标题、日期和完成状态写回原行。描述等其他属性保存在任务中。请在原笔记中调整缩进。`,
       `From ${this.source}. The title, date and completion status sync to the original line. Other details stay in the task. Adjust indentation in the source note.`) });
     const row = form.createDiv("dida-pair");
-    const choices: [string, string][] = this.projects.filter(p => this.creating || canMove(task.projectId, p.id)).map(p => [p.id, p.name]);
+    const choices: [string, string][] = this.projects.filter(p => this.creating || canMove(task.projectId, p.id)).map(p => [p.id, listLabel(p)]);
     if (!this.projects.some(p => p.id === task.projectId)) choices.push([task.projectId, t("原清单不可用", "Original list unavailable")]);
     const projectSlot = row.createDiv("dida-project-picker");
     const project = select(field(projectSlot, t("清单", "List")), choices, task.projectId);
@@ -267,7 +277,7 @@ export class TaskDialog extends Modal {
     const changeProject = () => { parent.remove(); parent = parentPicker(""); };
     project.onchange = changeProject;
     if (this.newProject && !hasChildren && !this.source) button(projectSlot, t("＋ 新建", "+ New"), () => this.newProject?.(created => {
-      project.createEl("option", { value: created.id, text: created.name });
+      project.createEl("option", { value: created.id, text: listLabel(created) });
       project.value = created.id;
       changeProject();
     })).setAttribute("aria-label", t("新建清单并选用", "Create and select a list"));
@@ -308,8 +318,7 @@ export class TaskDialog extends Modal {
     const tags = field(bottom, t("标签", "Tags")).createEl("input", { type: "text", placeholder: t("用逗号分隔", "Separate with commas") });
     const initialTags = task.tags.join(t("，", ", "));
     tags.value = initialTags;
-    const content = field(form, DIDA_ENABLED ? t("描述（同步到所选清单）", "Description (syncs to the selected list)")
-      : t("描述（仅 DAV 清单会上传）", "Description (uploaded for DAV lists only)")).createEl("textarea");
+    const content = field(form, t("描述（本地清单不会上传）", "Description (local lists stay offline)")).createEl("textarea");
     content.rows = 3;
     content.value = task.content;
     const items = checklistEditor(form, task.items || []);
@@ -450,12 +459,13 @@ export interface Preferences {
   manageDav: (kind: DavKind, closed: () => void) => void;
   state: State;
   connected: boolean;
+  canResume?: boolean;
   leftovers: () => void;
   choosePath: (type: "background" | "native", select: (path: string) => void) => void;
   backgroundUrl: (path: string) => string;
   hotkeys: () => void;
   countNative: (path: string, folder: string) => Promise<string>;
-  configure: (changes: PreferencesValues, token?: string) => Promise<void>;
+  configure: (changes: PreferencesValues, credential?: string | { reuse: true }) => Promise<void>;
 }
 
 export function settings(el: HTMLElement, prefs: Preferences, done: () => void) {
@@ -469,9 +479,11 @@ export function settings(el: HTMLElement, prefs: Preferences, done: () => void) 
   let syncMethod = DIDA_ENABLED ? state.syncMethod ?? "dida" : state.syncMethod === "caldav" ? "caldav" : "webdav";
   const listFields: { input: DropdownComponent; value: () => string; native?: boolean }[] = [];
   function listOptions(input: DropdownComponent, native?: boolean) {
-    const davOnly = native && !DIDA_ENABLED;
-    if (davOnly) input.addOption("", t("请选择 DAV 清单", "Choose a DAV list"));
-    for (const p of state.projects) if (!davOnly || dav(p.id)) input.addOption(p.id, p.name);
+    if (native) input.addOption("", t("请选择已连接的清单", "Choose a connected list"));
+    for (const p of state.projects) {
+      if (native && !dav(p.id) && !(DIDA_ENABLED && connected && didaList(p.id))) continue;
+      input.addOption(p.id, listLabel(p));
+    }
   }
   const selector = new Setting(el).setName(t("双向同步方式", "Two-way sync method"))
     .setDesc(t("选择要配置的服务。可同时连接多种服务，任务只同步到所属清单。切换此选项不会移动任务或断开其他连接。",
@@ -486,16 +498,19 @@ export function settings(el: HTMLElement, prefs: Preferences, done: () => void) 
   let theme = state.theme || "default", background = state.background || "", backgroundOpacity = state.backgroundOpacity ?? 30;
   let levels = state.levels ?? 2, continuous = !!state.continuous;
   let nativeEnabled = !!state.nativeEnabled, nativePath = state.nativePath || "";
-  let nativeProject = state.nativeProject || (DIDA_ENABLED || dav(defaultProject) ? defaultProject : "");
+  let nativeProject = state.nativeProject || (dav(defaultProject) || (connected && didaList(defaultProject)) ? defaultProject : "");
   if (DIDA_ENABLED && didaPanel) {
+    didaPanel.createEl("p", { cls: "dida-help", text: t(
+      "KotaraCal 是独立开发的第三方插件，与滴答清单官方无隶属或合作关系。本地清单和 DAV 清单不会上传到滴答。",
+      "KotaraCal is an independent plugin, unaffiliated with Dida365. Local and DAV lists are never sent to Dida365.") });
     const help = didaPanel.createEl("p");
     help.createEl("a", { href: "https://dida365.com/webapp/", text: t("滴答清单网页版", "Dida365 web app") });
     help.appendText(t(" → 头像 → 设置 → 账户与安全 → API 口令。个人口令仅供自用或测试，请勿分享。每个库请始终使用同一账号，口令保存在 Obsidian 密钥库中。",
       " → Profile → Settings → Account & security → API token. Personal tokens are for individual use or testing only. Never share yours. Use one account per vault. Obsidian stores the token in its secret storage."));
     new Setting(didaPanel).setName(t("API 口令", "API token")).setDesc(connected
       ? t("已连接。留空沿用当前口令。保存新口令时会向滴答验证。", "Connected. Leave blank to keep this token. Saving a new token verifies it with Dida365.")
-      : t("可以离线使用。保存口令时会直接向滴答读取清单以验证连接。首次同步会收取已有任务，并提交本地待同步的滴答任务。",
-        "You can work offline. Saving a token checks access by reading your lists directly from Dida365. The first sync downloads existing tasks and sends pending local Dida365 tasks."))
+      : t("保存口令时，插件会直连滴答读取清单和收集箱来验证账号。同步后可在日历查看滴答任务。新建任务时选滴答清单，或将它设为默认清单。",
+        "Saving a token checks your lists and Inbox directly with Dida365. Sync to see your tasks. Choose a Dida365 list for new tasks or set one as your default."))
       .addText(input => {
         input.inputEl.type = "password";
         input.inputEl.autocomplete = "off";
@@ -651,7 +666,7 @@ export function settings(el: HTMLElement, prefs: Preferences, done: () => void) 
     .addDropdown(input => input.addOptions({ "0": t("仅手动", "Manual only"), "5": t("每 5 分钟", "Every 5 minutes"),
       "15": t("每 15 分钟", "Every 15 minutes"), "30": t("每 30 分钟", "Every 30 minutes"), "60": t("每小时", "Hourly") })
       .setValue(String(interval)).onChange(value => { interval = Number(value); }));
-  if (DIDA_ENABLED) new Setting(el).setName(t("已完成任务回溯范围", "Completed task history"))
+  if (DIDA_ENABLED && didaPanel) new Setting(didaPanel).setName(t("已完成任务回溯范围", "Completed task history"))
     .setDesc(t("仅限滴答清单。首次、修改范围后、每天及手动同步时查询完整范围，其余自动同步只查最近 7 天。DAV 清单不受此限制。",
       "Dida365 only. The full range is checked on first sync, after changes, daily and on manual sync. Other polls check the past 7 days. DAV lists have no history cutoff."))
     .addDropdown(input => input.addOptions({ 7: t("最近 7 天", "Last 7 days"), 30: t("最近 30 天", "Last 30 days"),
@@ -659,20 +674,23 @@ export function settings(el: HTMLElement, prefs: Preferences, done: () => void) 
       365: t("最近 1 年", "Last year"), 730: t("最近 2 年", "Last 2 years") })
       .setValue(String(history)).onChange(value => { history = historyDays(Number(value)); }));
   const count = state.entries.filter(pending).length;
-  el.createEl("p", { cls: "dida-help", text: (DIDA_ENABLED ? t("收集箱及开放清单中的未完成任务不受回溯范围限制。正文模式下，共享清单的成员也可能看到描述。",
-    "History limits do not apply to open tasks in Inbox or active lists. With body sync, shared list members may see your note content.")
+  el.createEl("p", { cls: "dida-help", text: (DIDA_ENABLED ? t("本地清单不会上传。同步时，共享清单的成员可能看到任务描述，包括正文模式下的完整笔记正文。",
+    "Local lists stay offline. Members of shared lists may see task descriptions, including complete note bodies in body mode.")
     : t("本地清单不会上传。正文模式下，共享 DAV 清单成员可能看到完整正文。", "Local lists stay offline. Members of shared DAV lists may see entire note bodies in body mode."))
     + (count ? t(` 当前有 ${count} 项本地修改待同步。`, ` Pending local changes · ${count}`) : "") });
   const error = el.createDiv("dida-error");
   const controls = el.createDiv("dida-controls");
-  const apply = async (disconnect: boolean) => {
+  const apply = async (action: "save" | "disconnect" | "resume") => {
+    const disconnect = action === "disconnect";
     const buttons = [...controls.querySelectorAll("button"), ...(didaPanel?.querySelectorAll("button") ?? [])];
     for (const item of buttons) item.disabled = true;
     try {
-      if (!DIDA_ENABLED && nativeEnabled && !dav(nativeProject)) throw new Error(t("请先选择已连接的 DAV 清单。", "Choose a connected DAV list first."));
-      if (folder && /(^[\\/]|[\\/]\.|^\.|[:*?"<>|])/.test(folder)) throw new Error(t("请填写库内的相对目录。", "Enter a folder path relative to the vault."));
+      if (action === "resume" && token) throw new Error(t("已填写新口令，请点「保存设置」或先清空输入框。", "Save the new token using Save settings, or clear the field to use the saved one."));
+      if (!disconnect && nativeEnabled && !dav(nativeProject) && !(DIDA_ENABLED && connected && didaList(nativeProject))) throw new Error(t("请先选择已连接的同步清单。", "Choose a connected list first."));
+      if (!disconnect && folder && /(^[\\/]|[\\/]\.|^\.|[:*?"<>|])/.test(folder)) throw new Error(t("请填写库内的相对目录。", "Enter a folder path relative to the vault."));
       await prefs.configure({ syncMethod, language, folder, interval, historyDays: history, defaultProject, onDelete, newNoteMode, autoLinkNotes,
-        theme, background, backgroundOpacity, levels, continuous, nativeEnabled, nativePath, nativeProject }, disconnect ? "" : syncMethod === "dida" && token || undefined);
+        theme, background, backgroundOpacity, levels, continuous, nativeEnabled, nativePath, nativeProject },
+        disconnect ? "" : action === "resume" ? { reuse: true } : syncMethod === "dida" && token || undefined);
       done();
     } catch (e) {
       error.className = e instanceof ApprovalCancelled ? "dida-help" : "dida-error";
@@ -680,8 +698,14 @@ export function settings(el: HTMLElement, prefs: Preferences, done: () => void) 
       for (const item of buttons) item.disabled = false;
     }
   };
-  if (DIDA_ENABLED && connected && didaPanel) button(didaPanel.createDiv("dida-controls"), t("断开滴答清单", "Disconnect Dida365"), () => void apply(true));
-  button(controls, t("保存设置", "Save settings"), () => void apply(false), true);
+  if (DIDA_ENABLED && didaPanel && prefs.canResume) {
+    didaPanel.createEl("p", { cls: "dida-help", text: t(
+      "检测到之前的连接记录。点下方按钮将从本机密钥库读取口令并验证账号，确认后恢复同步。也可在上方填写原账号的新口令并保存设置。",
+      "A previous connection was found. Use the button below to read the saved token from this device and verify the account, or enter a new token for the same account and save settings.") });
+    button(didaPanel.createDiv("dida-controls"), t("使用已保存的口令重新连接", "Reconnect with saved token"), () => void apply("resume"));
+  }
+  if (DIDA_ENABLED && connected && didaPanel) button(didaPanel.createDiv("dida-controls"), t("断开滴答清单", "Disconnect Dida365"), () => void apply("disconnect"));
+  button(controls, t("保存设置", "Save settings"), () => void apply("save"), true);
 }
 
 export class SettingsDialog extends Modal {

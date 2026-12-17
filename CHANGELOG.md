@@ -1,5 +1,21 @@
 # KotaraCal · 版本说明
 
+## Obsidian 0.10.0 · 未发布 · Unreleased
+
+### 简体中文
+
+- **支持滴答清单双向同步**　在「设置 → KotaraCal → 双向同步方式」选择「滴答清单」，填入自己的个人 API 口令。插件通过中国版滴答清单 Open API 直接同步清单和任务，口令保存在 Obsidian 密钥库中。
+- **按清单选择同步范围**　本地清单仍可离线使用。连接滴答清单不会把本地、CalDAV 或 WebDAV 清单的任务转发到滴答。同步关联笔记正文或指定范围的复选框前，请核对插件显示的上传范围。
+
+KotaraCal 是独立项目，与滴答清单官方无隶属关系。本次接入仅适用于 Obsidian 插件。详见[使用说明](README.zh-CN.md)和[隐私说明](PRIVACY.zh-CN.md)。
+
+### English
+
+- **Optional two-way sync with Dida365.** Choose **Settings → KotaraCal → Two-way sync method → Dida365** and enter your personal API token. The plugin connects directly to the Dida365 Open API in China and stores the token in Obsidian’s secret storage.
+- **Choose what to share.** Local lists still work offline. Connecting Dida365 keeps local, CalDAV and WebDAV tasks separate. Review the upload scope before syncing linked note bodies or selected Markdown checkboxes.
+
+KotaraCal is an independent project with no affiliation to Dida365. The integration is available in the Obsidian plugin only. See the [user guide](README.md) and [privacy notice](PRIVACY.md).
+
 ## Obsidian 0.9.0
 
 ### 简体中文

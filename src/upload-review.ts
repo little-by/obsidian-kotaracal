@@ -5,7 +5,7 @@ import { NativeTasks } from "./native-tasks";
 import { TaskNotes } from "./notes";
 import { usesNoteBody } from "./notes-format";
 import type { State } from "./sync";
-import { dav } from "./routing";
+import { dav, didaList } from "./routing";
 import { DIDA_ENABLED } from "./features";
 
 export class ApprovalPending extends Error {}
@@ -16,7 +16,8 @@ function scope(state: State) {
 }
 
 export function nativeApproved(state: State) {
-  return !!state.nativeEnabled && !!state.nativePath && (DIDA_ENABLED || dav(state.nativeProject || state.defaultProject))
+  const target = state.nativeProject || state.defaultProject;
+  return !!state.nativeEnabled && !!state.nativePath && (dav(target) || (DIDA_ENABLED && didaList(target)))
     && state.uploads?.native === scope(state);
 }
 
@@ -51,7 +52,7 @@ async function bodyScope(app: App, state: State) {
   let count = 0, pending = 0;
   const notes = new TaskNotes(app);
   for (const entry of state.entries) {
-    if (entry.checkbox || entry.cleanup || dav(entry.task.projectId)) continue;
+    if (entry.checkbox || entry.cleanup || !didaList(entry.task.projectId)) continue;
     const task = entry.written ?? entry.task;
     const file = await notes.locate(task.id, entry.path) ??
       (task.id !== entry.task.id ? await notes.locate(entry.task.id, entry.path) : null);
@@ -63,19 +64,20 @@ async function bodyScope(app: App, state: State) {
 }
 
 export async function reviewUploads(app: App, candidate: State, confirm: (review: UploadReview) => Promise<boolean>,
-  dida = true, context: "settings" | "sync" = "sync") {
+  dida = true, context: "settings" | "sync" = "sync", resumeCount = 0) {
   const permissions = { ...candidate.uploads };
   const notes = DIDA_ENABLED && dida && !permissions.body ? await bodyScope(app, candidate) : undefined;
   const checkboxes = candidate.nativeEnabled && !nativeApproved(candidate);
   if (!candidate.nativeEnabled) delete permissions.native;
-  if (!notes && !checkboxes) return { permissions };
+  if (!notes && !checkboxes && !resumeCount) return { permissions };
   const review: UploadReview = { body: !!notes, notes,
     when: context === "sync" ? "sync" : candidate.interval ? "auto" : "manual" };
   const path = candidate.nativePath || "";
+  if (resumeCount) review.resumeCount = resumeCount;
   let before: string | undefined;
   if (checkboxes) {
     const project = candidate.projects.find(p => p.id === (candidate.nativeProject || candidate.defaultProject));
-    if (!project || (!DIDA_ENABLED && !dav(project.id))) throw new ApprovalPending(t("请重新选择原生任务的目标清单。", "Choose a destination list for checkbox tasks again."));
+    if (!project || (!dav(project.id) && !(DIDA_ENABLED && dida && didaList(project.id)))) throw new ApprovalPending(t("请重新选择原生任务的目标清单。", "Choose a destination list for checkbox tasks again."));
     const sample = await previewCheckboxes(app, candidate, path, candidate.folder);
     before = sample.signature;
     const target = DIDA_ENABLED && !dav(project.id) ? t("滴答清单 · ", "Dida365 · ") + project.name : project.name;

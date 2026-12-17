@@ -44,6 +44,7 @@ test("The count covers linked Dida body notes only and distinguishes drafts from
   }, true, "settings");
   state.newNoteMode = "property";
   state.entries = [{ task, path: file.path }, { task: { ...task, projectId: "dav:demo" }, path: file.path },
+    { task: { ...task, projectId: "local:inbox" }, path: file.path },
     { task: { ...task, id: "removed", content: "kept locally" }, noteRemoved: true }];
   await reviewUploads(app, state, async r => {
     assert.deepEqual(r.notes, { count: 1, pending: 1, future: false });
@@ -65,6 +66,8 @@ test("Checkbox approval is specific to the folder, excluded notes directory and 
   assert.equal(nativeApproved({ ...state, nativeProject: "shared" }), false);
   await assert.rejects(reviewUploads(app, { ...state, nativeProject: "missing" },
     async () => assert.fail("Destination must exist before approval")), /目标清单/);
+  await assert.rejects(reviewUploads(app, { ...state, projects: [{ id: "local:inbox", name: "Local" }], nativeProject: "local:inbox" },
+    async () => assert.fail("Local lists are never checkbox upload targets")), /目标清单/);
 });
 
 const source = buildSync({
