@@ -33,10 +33,20 @@ final class Credentials {
     void forget(String id) { prefs.edit().remove(id).apply(); }
 
     void remember(String id, String url, String user, String password) throws Exception {
+        store(id,new JSONArray().put(url).put(user).put(password));
+    }
+
+    // Two elements distinguish this payload from the original three DAV
+    // fields. Only use a token with the encrypted record's own project.
+    void rememberDida(String id, String project, String token) throws Exception {
+        store(id,new JSONArray().put(project).put(token));
+    }
+
+    private void store(String id, JSONArray login) throws Exception {
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.ENCRYPT_MODE, key());
         cipher.updateAAD(id.getBytes(StandardCharsets.UTF_8));
-        byte[] plain = new JSONArray().put(url).put(user).put(password).toString().getBytes(StandardCharsets.UTF_8);
+        byte[] plain = login.toString().getBytes(StandardCharsets.UTF_8);
         String encoded = Base64.encodeToString(cipher.getIV(),Base64.NO_WRAP)+"."+
                 Base64.encodeToString(cipher.doFinal(plain),Base64.NO_WRAP);
         if (!prefs.edit().putString(id, encoded).commit()) throw new java.io.IOException();

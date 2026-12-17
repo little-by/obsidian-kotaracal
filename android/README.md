@@ -1,10 +1,16 @@
-# KotaraCal · Android 0.2.1 开发版 · Development build
+# KotaraCal · Android 0.3.0 测试版 · Test build
 
-[English](#english) · [与电脑交换任务](#与电脑交换任务) · [隐私与权限](#隐私与权限) · [构建与测试](#构建与测试) · [MIT](LICENSE)
+[English](#english) · [连接滴答清单](#连接滴答清单) · [连接 DAV](#连接-caldav-或-webdav) · [隐私与权限](#隐私与权限) · [构建与测试](#构建与测试) · [MIT](LICENSE)
 
 **KotaraCal 的 Android 应用和 Obsidian 插件都能独立离线使用。** 在手机上打开应用就能创建清单和任务，无需安装 Obsidian、注册 KotaraCal 账号或配置服务器。
 
-需要多设备同步时，按清单选择自己的 CalDAV 任务日历或 WebDAV 专用目录。两种方式都由你手动发起双向同步。**本页介绍当前源码的 0.2.1 开发版。已发布的 Android 0.1.1 测试包仅支持 WebDAV。**
+需要同步时，每个手机清单可连接一个已有的滴答清单、CalDAV 任务日历或 WebDAV 专用目录。每次由你选择清单并确认双向同步。
+
+**下载 [Android 0.3.0 测试包](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-0.3.0-debug.apk)** · [浏览器离线演示](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-android-preview-0.3.0.html) · [SHA-256 校验值](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/Android-0.3.0-SHA256SUMS.txt)
+
+APK 使用调试签名，随插件 0.10.0 发布在 [GitHub](https://github.com/little-by/obsidian-kotaracal/releases/tag/0.10.0) 和 [Gitee](https://gitee.com/kotar/obsidian-kotaracal/releases/tag/0.10.0)。尚未完成真机及真实滴答账号验证。请先备份数据，使用专用清单试用。
+
+KotaraCal 独立开发，与 Obsidian 和滴答清单官方均无隶属或合作关系。
 
 欢迎在 [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) 或 [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) 提问、报告问题或分享建议。贴图前请遮住账号、口令和私人任务。
 
@@ -26,7 +32,33 @@
 
 ## 与电脑交换任务
 
-先备份重要数据，用空清单和示例任务试一次。每个清单连接一个独立的服务器位置。两种协议都需要 HTTPS 直链、HTTP Basic 认证、强 ETag 和条件写入。请勿使用登录页、网盘根目录或整个笔记库。
+先备份重要数据。**首次同步会上传所选手机清单中的现有任务。** 建议在手机「清单」中新建一个空清单，再点「连接」。两端的清单显示名称可以不同，关键是连接同一个远端清单或目录。更换服务、目标或账号时请另建手机清单，应用不会把任务从一种服务转发到另一种服务。
+
+### 连接滴答清单
+
+1. 在[中国版滴答清单网页版](https://dida365.com/webapp/)选择「头像 → 设置 → 账户与安全 → API 口令」，创建个人口令。只在自己的设备上使用，切勿分享。先在已有的个人清单里新建一条示例任务「周五读书会」。
+2. 在手机的原生连接窗口选择「滴答清单」，填写「个人 API 口令」，点「读取清单」。在「选择滴答清单」中选中示例任务所在的清单或收集箱。目标不能已绑定到另一份手机清单。读取时不会上传任务。
+3. 核对目标清单、本机任务和待删除项，按需勾选「在本机加密记住连接信息」，点「确认同步」。修改手机上「周五读书会」的标题，在这份清单旁点「同步」并确认。回到滴答核对标题，在滴答改日期，再次同步手机以检查两个方向。
+4. 若也使用 Obsidian 插件 0.10.0，在插件设置中连接同一个滴答账号，点「立即同步」。**手机每次只同步所选清单，插件会同步收集箱和账号可访问的所有未关闭任务清单。** 请先核对插件中的正文和复选框同步范围。
+
+**同步范围。** 手机导入所选清单的未完成任务和最近 90 天的完成记录。为核对已关联任务或补齐父子关系，应用还可能单独查询该清单中更早的任务。历史接口可能临时返回同一账号其他清单的完成记录，应用在内存中过滤，不把这些记录保存为手机任务。
+
+**账号核对。** 绑定后，可通过「只读测试」核对连接。应用使用收集箱标识和清单标识核对绑定，必要时会读取收集箱数据。若接口未提供明确的收集箱标识，应用会用口令摘要识别连接，此时换口令需另建空清单。
+
+**任务操作。** 普通任务支持新建、编辑、完成、重新打开和删除，可保留多级子任务与检查项。重复任务请在滴答中修改完成状态，再同步到手机。手机端的设备提醒不随任务同步。
+
+**删除前先核对层级。** 删除父任务可能连带删除子任务。若服务端未返回子任务标识，手机可能看不到 90 天前完成、从未同步过的子任务。请先在滴答中展开父任务核对，尤其是共享清单。
+
+| 遇到的情况 | 建议操作 |
+| --- | --- |
+| 两端都有修改 | 在「清单」中比较本机和服务器的版本，选定保留的版本后再次同步。 |
+| 手机离线时删除任务 | 下次确认同步会向滴答提交删除。若误删，请在同步前从「设置 → 回收站」还原。 |
+| 滴答端找不到任务 | 先核对任务是否已删除或移走。若任务已移走，「仅移除本机记录」保留已移动的任务，「保留本机」会在下次同步时于原清单新建副本。 |
+| 创建结果未知 | 先到滴答核对，再勾选「我已在滴答清单核对过」。已创建时选「放弃本机草稿」再同步，确认尚未创建才选「允许重试」，以免重复。 |
+
+### 连接 CalDAV 或 WebDAV
+
+两种 DAV 协议都需要 HTTPS 直链、HTTP Basic 认证、强 ETag 和条件写入。请勿使用登录页、网盘根目录或整个笔记库。
 
 | 同步方式 | 服务器上准备什么 | 任务与子任务 |
 | --- | --- | --- |
@@ -36,24 +68,22 @@
 1. 在 Obsidian 的「设置 → KotaraCal → 双向同步方式」选择协议，连接上表中的任务日历或目录。在已连接的清单中新建一条示例任务并同步。电脑上的本地清单保持独立。
 2. 在手机的「清单」中新建空清单，点「连接」。在原生窗口选择与电脑相同的协议，输入同一 HTTPS 直链、用户名和应用专用密码。
 3. 点「只读测试」核对服务器任务数。CalDAV 会读取并校验任务内容和层级，WebDAV 只读取资源列表。测试不会上传任务、绑定清单或验证写入权限。
-4. 核对本机任务数和待删除数，点「确认同步」。**首次同步也会上传手机所选清单中的现有任务。** 在手机上修改示例任务的标题，点「同步」并确认，再同步电脑，核对标题。反向修改一个检查项，确认手机也能读回。
+4. 核对本机任务数和待删除数，点「确认同步」。在手机上修改示例任务的标题，点「同步」并确认，再同步电脑，核对标题。反向修改一个检查项，确认手机也能读回。
 5. 如有冲突，在「清单」中比较两份内容，选择保留的版本并再次同步。确认同步会提交待删除项。服务器删除后，手机可能移除未改动的本地副本，电脑插件会保留缺失的任务并提示核对。
 
-已绑定的 WebDAV 清单沿用原连接。若需更换协议、地址或账号，请新建清单。清单显示名称、设备提醒和登录信息不会随任务同步。
-
-单个任务资源上限为 4 MiB。手机会保留已有重复规则，不会自动生成后续任务。若 CalDAV 资源包含多条任务、单独修改过的重复实例或无法识别的时区，应用会停止该清单本次同步。遇到缺失或循环的父子关系时，请先核对服务器上的任务。其他客户端可能不识别 KotaraCal 的自定义检查项。
+已绑定的 DAV 清单沿用原连接。单个 DAV 任务资源上限为 4 MiB。手机会保留已有重复规则，不会自动生成后续任务。若 CalDAV 资源包含多条任务、单独修改过的重复实例或无法识别的时区，应用会停止该清单本次同步。遇到缺失或循环的父子关系时，请先核对服务器上的任务。其他客户端可能不识别 KotaraCal 的自定义检查项。
 
 ## 隐私与权限
 
 - **本地数据。** 应用把任务保存在私有目录。卸载应用、清除存储或丢失设备可能导致数据丢失。请保留独立备份。没有开发者运营的中转服务器、广告或使用分析。
-- **网络。** 只读测试和同步都会将登录信息直接发送给你选择的 DAV 服务器。同步内容包括任务标识、标题、正文、日期、时间、时区、状态、优先级、层级、标签、检查项及重复规则。应用不读取 Obsidian 笔记库，但能读到插件同步的笔记正文。HTTPS 保护传输，服务器上的任务内容对有读取权限的人可见。
-- **凭据。** 地址、用户名和密码由系统原生窗口处理。选择记住时，应用使用 Android Keystore 中的密钥与 AES-GCM 加密后存储。连接窗口的「忘记凭据」会移除保存的登录信息，保留任务及清单绑定关系。
+- **网络。** 只读查询和同步都使用 HTTPS。应用把个人 API 口令直接发送给中国版滴答清单 Open API（`api.dida365.com`），或将 DAV 登录信息直接发送给你指定的服务器。选择清单不会缩小滴答口令本身的服务端权限。同步内容包括任务标识、标题、描述、日期、时间、时区、状态、优先级、层级、标签、检查项及重复规则。应用不读取 Obsidian 笔记库，但能读到插件同步的笔记正文。共享成员可能看到任务描述。
+- **凭据。** 滴答 API 口令和 DAV 登录信息由 Android 原生窗口处理。选择记住时，应用使用 Android Keystore 中的密钥与 AES-GCM 加密后存储。「忘记凭据」只移除该清单保存的登录信息，保留任务和绑定关系。若凭据泄露，请在服务端撤销。
 - **通知。** 设置设备提醒后，应用会在需要时请求通知权限。提醒按设备本地时间计算，未指定时间的全天任务在当天 09:00 提醒。应用使用非精确闹钟，系统省电策略可能延迟通知。开机广播用于重建设备提醒，不会启动网络同步。
 - **浏览器演示。** `build/preview.html` 使用虚构任务，修改保存在当前浏览器中，可从「设置」重置。演示页无法读取手机应用数据、连接服务器或发送提醒。
 
 ## 许可与权利反馈
 
-界面由系统 WebView 加载打包在应用内的页面，图标和插图随本项目提供。存储、提醒、凭据处理和 DAV 通信由 Java 实现。项目自有代码按 [MIT 许可证](LICENSE) 提供。SDK、JDK 和测试依赖按各自条款使用。
+界面由系统 WebView 加载打包在应用内的页面，图标和插图随本项目提供。存储、提醒、凭据处理和同步通信由 Java 实现。项目自有代码按 [MIT 许可证](LICENSE) 提供。SDK、JDK 和测试依赖按各自条款使用。使用外部服务时，请遵守服务商条款及开放平台协议。
 
 如发现疑似侵权，请通过 [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues)、[Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) 或发布平台反馈版本和具体位置，附上可公开的原作链接。请勿公开证件、凭据或笔记。维护者会核实并及时更正、替换、删除或下架侵权内容。
 
@@ -67,7 +97,7 @@ node preview.mjs
 ./tests/dav.ps1 -DownloadTestJar -Loopback
 ```
 
-- 构建脚本使用本地工具，无需 Gradle 或父工程。它生成使用本机调试签名的 `build/KotaraCal-0.2.1-debug.apk`。保管好 `build/` 下的签名文件，不要提交或对外分发私钥。正式发行时请使用单独管理的发行签名。
+- 构建脚本使用本地工具，无需 Gradle 或父工程。它生成使用本机调试签名的 `build/KotaraCal-0.3.0-debug.apk`。保管好 `build/` 下的签名文件，不要提交或对外分发私钥。正式发行时请使用单独管理的发行签名。
 - 第二条命令生成独立演示页。第三条命令从 Maven Central 下载并校验 Android JSON 测试库，也可以用 `-JsonJar` 指定已有副本。该库仅用于 JVM 测试。回环测试使用临时证书和测试 JVM 的独立信任库。
 
 如需跨端联调和打包源码，请在包含插件及 Android 目录的完整工程根目录中运行以下命令。先完成上方的 Java 测试编译，确保可用的 Android JSON 测试库位于默认位置。
@@ -85,7 +115,13 @@ node android/package.mjs
 
 **The Android app and the Obsidian plugin each work offline on their own.** You can plan tasks on your phone without installing Obsidian, creating a KotaraCal account or setting up a server.
 
-To sync across devices, choose your own CalDAV task calendar or dedicated WebDAV folder for each list. Both protocols support manual two-way sync. **This guide covers the 0.2.1 development build from the current source. The published Android 0.1.1 test APK supports WebDAV only.**
+For two-way sync, connect each phone list to an existing Dida365 list, a CalDAV task calendar or a dedicated WebDAV folder. You start and confirm each sync.
+
+**[Download the Android 0.3.0 test APK](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-0.3.0-debug.apk)** · [Offline browser demo](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-android-preview-0.3.0.html) · [SHA-256 checksums](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/Android-0.3.0-SHA256SUMS.txt)
+
+The debug-signed APK accompanies plugin release 0.10.0 on [GitHub](https://github.com/little-by/obsidian-kotaracal/releases/tag/0.10.0) and [Gitee](https://gitee.com/kotar/obsidian-kotaracal/releases/tag/0.10.0). Physical device and live Dida365 account tests are still pending. Back up your data and try a dedicated test list first.
+
+KotaraCal is independent and unaffiliated with Obsidian or Dida365.
 
 Questions, bugs or suggestions? Let us know on [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) or [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues). Please hide account details, passwords and private tasks in screenshots.
 
@@ -103,7 +139,33 @@ In **Scroll**, swipe up or down across months. Each day shows colored task bars.
 
 ### Connect to Obsidian
 
-Back up important data and try an empty list with sample tasks first. Each list needs a dedicated location with a direct HTTPS URL, HTTP Basic authentication, strong ETags and conditional writes. Avoid login pages, the root of a cloud drive and your vault.
+Back up important data first. **The first sync uploads tasks already in your selected phone list.** In **Lists**, create an empty list and tap **Connect**. Use the same remote list or folder on both devices. The display names can differ. Create a new phone list to change services, destinations or accounts. The app keeps tasks on their original service.
+
+#### Connect Dida365
+
+1. In the [Dida365 web app for China](https://dida365.com/webapp/), create a personal API token under **Profile → Settings → Account & security**. Keep it private. Create a sample task called “Friday book club” in an existing personal list.
+2. Choose **Dida365** in the native Android dialog, enter your **Personal API token** and tap **Load lists**. Under **Choose a Dida365 list**, select the list or Inbox that contains your sample. Each destination can be linked to only one phone list. Loading the options uploads no tasks.
+3. Review the destination, local tasks and pending deletions. Optionally select **Remember encrypted login on this device**, then tap **Sync now**. Rename “Friday book club” on your phone, tap **Sync** for that list and confirm. Check the title in Dida365, edit the date there and sync the phone again.
+4. If you also use the Obsidian 0.10.0 plugin, connect the same account in plugin settings and choose **Sync now**. **The phone syncs just the selected list. The plugin checks your Inbox and all accessible active task lists.** Review the plugin’s note body and checkbox settings first.
+
+**Sync scope.** Android imports open tasks and the past 90 days of completions for the selected list. It may look up older tasks in that list to verify existing links or find a missing parent. The history response may temporarily include completed tasks from other lists on the account. Android filters those records out in memory before storing tasks.
+
+**Account checks.** After connecting, use **Test read** to check the binding. The app uses your Dida365 Inbox ID and selected list ID for verification and may read Inbox data to identify the account. If the service supplies no distinct Inbox ID, the app uses a token hash to recognize the connection. Changing the token then requires a new empty phone list.
+
+**Task support.** Create, edit, complete, reopen and delete ordinary tasks. Nested subtasks and checklists are preserved. Change the completion status of recurring tasks in Dida365, then sync the phone. Device reminders stay on the phone.
+
+**Check the family before deleting a parent.** Deletion may include its subtasks. If the server omits child IDs, the phone can miss subtasks completed more than 90 days ago that it has never synced. Check the parent in Dida365 first, especially on shared lists.
+
+| Situation | What to do |
+| --- | --- |
+| Both copies changed | Compare them in **Lists**, choose the version to keep and sync again. |
+| You deleted a task offline | The next confirmed sync sends that deletion to Dida365. To undo it, restore the task in **Settings → Trash** before syncing. |
+| Remote task missing | Check whether the task was deleted or moved. For a moved task, **Remove local copy** leaves the moved task in place. **Keep device** creates a copy in the original list on the next sync. |
+| Creation unconfirmed | Look in Dida365 first, then select **I checked Dida365**. If the task exists, choose **Discard draft** and sync again. Only select **Allow retry** if the task was never created. |
+
+#### Connect CalDAV or WebDAV
+
+Both DAV protocols need a direct HTTPS URL, HTTP Basic authentication, strong ETags and conditional writes. Avoid login pages, the root of a cloud drive and your vault.
 
 | Method | Server location | Tasks and subtasks |
 | --- | --- | --- |
@@ -113,23 +175,23 @@ Back up important data and try an empty list with sample tasks first. Each list 
 1. In Obsidian, choose the protocol under **Settings → KotaraCal → Two-way sync method** and connect the calendar or folder. Create a sample task in the connected list and sync. Local lists in the plugin stay separate.
 2. On Android, open **Lists**, create an empty list and tap **Connect**. In the native dialog, choose the same protocol and enter the same HTTPS URL, your username and an app password.
 3. Tap **Test read** to check the server task count. CalDAV downloads and validates task data and parent links. WebDAV reads the resource list only. Neither test uploads tasks, binds the list or verifies write access.
-4. Review local task and pending deletion counts, then tap **Sync now**. **The first sync uploads tasks already in that phone list.** Change the title on your phone, tap **Sync** and confirm. Sync Obsidian and check the title. Edit a checklist item on the computer and sync both devices to check the other direction.
+4. Review local task and pending deletion counts, then tap **Sync now**. Change the title on your phone, tap **Sync** and confirm. Sync Obsidian and check the title. Edit a checklist item on the computer and sync both devices to check the other direction.
 5. For conflicts, compare both copies in **Lists**, pick the version to keep and sync again. Sync sends pending deletions to the server. A remote deletion can remove an unchanged phone copy, while the plugin flags a missing task for review.
 
-Existing WebDAV lists keep their connections. Create a new list to change protocols, URLs or accounts. List names, device reminders and login details stay local.
-
-Each task resource is limited to 4 MiB. Android preserves repeat rules without generating future occurrences. A CalDAV resource with multiple tasks, a recurrence override or an unsupported time zone stops that sync for the list. Check the server for missing parent tasks or cycles if the hierarchy fails to load. Other clients may ignore KotaraCal’s custom checklist field.
+Existing DAV lists keep their connections. Each DAV task resource is limited to 4 MiB. Android preserves repeat rules without generating future occurrences. A CalDAV resource with multiple tasks, a recurrence override or an unsupported time zone stops that sync for the list. Check the server for missing parent tasks or cycles if the hierarchy fails to load. Other clients may ignore KotaraCal’s custom checklist field.
 
 ### Privacy and permissions
 
 Tasks stay in private app storage unless you choose to sync. Uninstalling the app or clearing storage can erase local data. Keep an independent backup. The developer operates no relay or analytics service.
 
-Read tests and sync both send your login details directly to the selected DAV server. Sync exchanges task identifiers, titles, descriptions, dates, times, time zones, status, priorities, parent links, tags, checklist items and repeat rules. The app has no access to your Obsidian vault but can read synced note bodies on the server. HTTPS protects transmission. Anyone with read access to the calendar or folder can read the task data.
+Read tests and sync send your personal token directly to `api.dida365.com` or your DAV credentials directly to your server, over HTTPS. Selecting a Dida365 list does not narrow the token’s permissions on the service. Sync exchanges task identifiers, titles, descriptions, dates, times, time zones, status, priorities, parent links, tags, checklist items and repeat rules. The app has no access to your Obsidian vault but can read synced note bodies on the server. People sharing a list may see task descriptions.
 
-Optional saved credentials are encrypted with AES-GCM using an Android Keystore key. **Forget login** clears saved credentials and keeps the list binding and tasks. Device reminders use local time and inexact alarms. All-day reminders default to 09:00. Power management can delay notifications. The boot receiver restores reminders without syncing. The browser demo stores edits in the current browser, with sync and notifications unavailable.
+The native Android dialog handles both Dida365 tokens and DAV credentials. Optional saved credentials are encrypted with AES-GCM using an Android Keystore key. **Forget login** clears the saved credentials for that list and keeps the binding and tasks. If you expose a token or password, revoke it with the provider.
+
+Device reminders use local time and inexact alarms. All-day reminders default to 09:00. Power management can delay notifications. The boot receiver restores reminders without syncing. The browser demo stores edits in the current browser, with sync and notifications unavailable.
 
 ### Building and reporting issues
 
-Use the [build commands](#构建与测试) in PowerShell 7 on Windows with JDK 17 or 21, Android SDK Platform 36, Build Tools 36.0.0 and Node.js 22. Set `JAVA_HOME` and `ANDROID_HOME`. The script generates `build/KotaraCal-0.2.1-debug.apk` with a local debug signature. Keep the signing key private and manage release signing separately. The APK builds independently. Cross-client tests and source packaging use the full repository.
+Use the [build commands](#构建与测试) in PowerShell 7 on Windows with JDK 17 or 21, Android SDK Platform 36, Build Tools 36.0.0 and Node.js 22. Set `JAVA_HOME` and `ANDROID_HOME`. The script generates `build/KotaraCal-0.3.0-debug.apk` with a local debug signature. Keep the signing key private and manage release signing separately. The APK builds independently. Cross-client tests and source packaging use the full repository.
 
 The project’s own code uses the [MIT license](LICENSE). Report rights concerns to [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues), [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) or the publishing platform. Include the version and location of the affected content. Keep private documents and credentials out of public discussions. The maintainer will review reports and promptly correct or remove confirmed infringements.

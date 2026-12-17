@@ -104,8 +104,8 @@ function example(parent: HTMLElement) {
   };
   const bodyButton = control(choices, t("正文模式", "Note body"), () => show(true));
   const propertyButton = control(choices, t("属性模式", "Property"), () => show(false));
-  const property = box.createEl("div", { text: "kotaracal-content · " + summary });
-  box.createEl("div", { text: t("笔记正文", "Note body") + " · " + body });
+  const property = box.createDiv({ text: "kotaracal-content · " + summary });
+  box.createDiv({ text: t("笔记正文", "Note body") + " · " + body });
   const output = box.createEl("p", { cls: "kc-guide-output" });
   output.setAttribute("aria-live", "polite");
   show(true);
@@ -133,7 +133,7 @@ class UsageGuide extends Modal {
       "如发现疑似侵权内容，请在发布本版本的 GitHub 或 Gitee 仓库 Issues 中说明版本和具体位置，或使用发布平台的投诉渠道。请勿公开证件、授权书、口令或笔记。维护者会核查并及时更正、替换、删除或下架确认侵权的内容。",
       "Report concerns in the Issues section of the GitHub or Gitee repository for this release, or use the platform’s reporting process. Give the version and location. Keep personal documents, credentials and notes private. The maintainer will review reports and promptly correct, replace, remove or withdraw infringing material.") });
     const footer = root.createDiv("dida-controls");
-    const current = footer.createEl("span", { cls: "dida-help" });
+    const current = footer.createSpan({ cls: "dida-help" });
     const close = control(footer, t("关闭教程", "Close guide"), () => this.close());
     const next = control(footer, t("下一步", "Next"), () => draw(all.findIndex(p => p.topic === this.topic) + 1));
     const tabs = all.map((page, i) => control(nav, page.label, () => draw(i)));

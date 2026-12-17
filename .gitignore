@@ -18,6 +18,8 @@ Thumbs.db
 data.json
 .env*
 .test-output/
+/listing/out/
+/release-ready/
 test-vault/
 *.zip
 *.eml

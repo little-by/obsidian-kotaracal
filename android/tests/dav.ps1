@@ -33,7 +33,9 @@ if ((Get-FileHash -LiteralPath $jar -Algorithm SHA256).Hash -ne $digest) { throw
 $src = Join-Path $android 'app/src/main/java/app/kotaracal/mobile'
 $tests = Join-Path $android 'app/src/test/java/app/kotaracal/mobile'
 $sources = @(Get-ChildItem -File -LiteralPath $src -Filter '*Dav*.java' | ForEach-Object { $_.FullName })
-$suites = @('WebDavTest','CalDavClientTest','CalDavDocumentTest','CalDavSyncTest')
+$sources += @(Get-ChildItem -File -LiteralPath $src -Filter 'Dida*.java' | ForEach-Object { $_.FullName })
+$suites = @('WebDavTest','CalDavClientTest','CalDavDocumentTest','CalDavSyncTest',
+            'DidaClientTest','DidaDocumentTest','DidaSyncTest')
 foreach ($suite in $suites) { $sources += Join-Path $tests "$suite.java" }
 $sources += Join-Path $tests 'Interop.java'
 if ($Loopback) { $sources += Join-Path $tests 'WebDavLoopbackTest.java' }

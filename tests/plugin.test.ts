@@ -28,7 +28,8 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
       this.append(element);
       return element;
     },
-    createDiv(this: HTMLElement, cls: string) { return this.createEl("div", typeof cls === "string" ? { cls } : cls); },
+    createDiv(this: HTMLElement, opts?: DomElementInfo | string) { return this.createEl("div", typeof opts === "string" ? { cls: opts } : opts); },
+    createSpan(this: HTMLElement, opts?: DomElementInfo | string) { return this.createEl("span", typeof opts === "string" ? { cls: opts } : opts); },
     empty(this: HTMLElement) { this.replaceChildren(); },
     addClass(this: HTMLElement, name: string) { this.classList.add(name); },
     appendText(this: HTMLElement, text: string) { this.append(text); },
@@ -1011,10 +1012,11 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     const count = payloads.length;
     plugin.actions.createProject!();
     assert.equal(read("[name=project-location]").value,"local");
-    read('[name=project-name]').value = "本机";
+    const sharedName = projects[0].name;
+    read('[name=project-name]').value = sharedName;
     click(".dida-project-form [type=submit]");
     await idle();
-    const local = plugin.snapshot().projects.find(p => p.name === "本机")!;
+    const local = plugin.snapshot().projects.find(p => p.name === sharedName && p.id.startsWith("local:"))!;
     assert.ok(local.id.startsWith("local:"));
     plugin.actions.editProject!(local.id);
     read('[name=project-name]').value = "本机工作";
@@ -1034,6 +1036,16 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     await assert.rejects(plugin.preferences().configure(settings, secret), /账号不符/);
     assert.equal(plugin.preferences().state.didaInbox, "inbox725");
     assert.equal(secrets.get(id), secret);
+    const shared = { ...draft("p1", ""), title: "共享清单中的任务", id: "shared" };
+    const entries = plugin.preferences().state.entries;
+    entries.push({ task: shared, base: shared });
+    plugin.actions.remove!(shared.id);
+    clickButton("从滴答删除");
+    await idle();
+    assert.match(read("section:last-child .dida-error").textContent!, /账号不符/);
+    assert.equal(entries.at(-1)?.task.id, shared.id);
+    clickButton("取消");
+    entries.pop();
     assert.ok(payloads.slice(calls).every(text => !text));
     assert.equal(plugin.preferences().connected, true);
     await plugin.preferences().configure(settings);
@@ -1045,6 +1057,36 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     assert.equal(plugin.preferences().state.defaultProject,"local:inbox");
     assert.equal(secrets.get(id), "");
     assert.equal(plugin.snapshot().tasks.length, 2);
+    await pane.onClose();
+    plugin.onunload();
+  });
+  await t.test("新口令替换停用的密钥引用，保存失败保留旧口令，成功后再清除", async () => {
+    const oldKey = "dida-calendar-" + crypto.randomUUID();
+    secrets.set(oldKey, "inactive-mock");
+    const old = localWorkspace({ ...emptyState(), secretId: oldKey, interval: 0 });
+    saved = old.cache();
+    plugin = new Constructor();
+    await plugin.onload();
+    await pane.onOpen();
+    await idle();
+    const settings = { interval: 0, folder: "KotaraCal", defaultProject: "local:inbox", newNoteMode: "property" as const };
+    storageFails = true;
+    try {
+      await assert.rejects(plugin.preferences().configure(settings, secret), /Storage unavailable/);
+    } finally {
+      storageFails = false;
+    }
+    assert.equal(saved.secretId, oldKey);
+    assert.equal(secrets.get(oldKey), "inactive-mock");
+    assert.equal(plugin.preferences().canResume, true);
+    await plugin.preferences().configure(settings, secret);
+    const activeKey = plugin.preferences().state.secretId!;
+    assert.notEqual(activeKey, oldKey);
+    assert.equal(saved.secretId, activeKey);
+    assert.equal(secrets.get(activeKey), secret);
+    assert.equal(secrets.get(oldKey), "");
+    assert.equal(reads.includes(oldKey), false);
+    assert.equal(plugin.preferences().canResume, false);
     await pane.onClose();
     plugin.onunload();
   });

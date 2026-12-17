@@ -115,7 +115,7 @@ export function updateLinks(source: string, id: string, links: NoteLinks): strin
   const oldParent = doc.get(parent);
   const oldChildren = doc.get(children);
   const wiki = (value: unknown) =>
-    typeof value === "string" && /^\[\[[^\[\]\r\n]+\]\]$/.test(value);
+    typeof value === "string" && /^\[\[[^[\]\r\n]+\]\]$/.test(value);
   const previous = isSeq(oldChildren) ? oldChildren.items.map(item => isScalar(item) ? item.value : null) : [];
   if ((oldParent != null && !wiki(oldParent)) ||
       (oldChildren != null && (!isSeq(oldChildren) || !previous.every(wiki)))) {

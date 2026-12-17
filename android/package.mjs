@@ -24,9 +24,10 @@ const sources=[
   main+"AndroidManifest.xml",...icons.map(name=>main+name),
   ...assets.map(name=>main+"assets/"+name),
   ...["MainActivity","Reminder","LocalStore","Credentials","WebDavClient","WebDavSync","WebDavDocument","WebDavHttps",
-      "CalDavDocument","CalDavIds"]
+      "CalDavDocument","CalDavIds","DidaClient","DidaDocument","DidaSync"]
     .map(name=>main+pack+name+".java"),
-  ...["Interop","WebDavLoopbackTest","WebDavTest","CalDavClientTest","CalDavDocumentTest","CalDavSyncTest"]
+  ...["Interop","WebDavLoopbackTest","WebDavTest","CalDavClientTest","CalDavDocumentTest","CalDavSyncTest",
+      "DidaClientTest","DidaDocumentTest","DidaSyncTest"]
     .map(name=>"app/src/test/"+pack+name+".java"),
 ].sort();
 const entries={};
@@ -49,7 +50,13 @@ if ("META-INF/MANIFEST.MF" in unpacked) expected.push("META-INF/MANIFEST.MF","ME
 assert.deepEqual(Object.keys(unpacked).sort(),expected.sort());
 for(const path of assets) assert(entries["android/"+main+"assets/"+path].equals(unpacked["assets/"+path]));
 assert(entries["android/LICENSE"].equals(unpacked["assets/LICENSE"]));
-for(const bytes of Object.values(unpacked))assert(!/dida365|ticktick|滴答清单/i.test(Buffer.from(bytes).toString()));
+assert(Buffer.from(unpacked["classes.dex"]).includes("https://api.dida365.com"),"Missing native Dida365 connector");
+for(const [path,bytes] of Object.entries(unpacked)){
+  const text=Buffer.from(bytes).toString();
+  assert(!/api\.ticktick\.com/i.test(text),"Unexpected API in "+path);
+  if(path.startsWith("assets/"))assert(!/api\.dida365\.com|\/open\/v1\b|Bearer\s/i.test(text),"Credentials must stay in native code");
+}
+assert(Buffer.from(unpacked["assets/mobile.js"]).includes("KotaraCal · "+version),"Mobile UI version mismatch");
 const archive=zipSync(entries,{level:9,mtime:new Date(2000,0,1)});
 const restored=unzipSync(archive);
 for(const [path,data] of Object.entries(entries))assert(data.equals(restored[path]));

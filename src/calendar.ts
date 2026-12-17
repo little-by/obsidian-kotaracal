@@ -924,7 +924,7 @@ export class CalendarView {
       }
     };
     quickPanel(panel, field, task, this.data.tasks, this.data.projects.filter(p => canMove(task.projectId, p.id)), localDay(new Date()),
-      save, () => { if (this.editor === editor) this.closeEditor(); }, layout,
+      (next, family) => { void save(next, family); }, () => { if (this.editor === editor) this.closeEditor(); }, layout,
       this.actions.createProject && !dav(task.projectId) ? () => { this.dismiss(); this.actions.createProject?.(); } : undefined);
     panel.append(fail);
     layout();

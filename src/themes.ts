@@ -1,5 +1,6 @@
 import type { Vault } from "obsidian";
 import { t } from "./i18n";
+import { hasControlChars } from "./text-safety";
 
 export const themeNames: Record<string, string> = {
   get default() { return t("跟随 Obsidian", "Match Obsidian"); },
@@ -22,13 +23,13 @@ const normalize = (path: string) => path.trim().replace(/\\/g, "/").normalize("N
 export function isBackgroundFile(path: string): boolean {
   const value = normalize(path);
   return /\.(?:png|jpe?g|webp|gif|avif|svg)$/i.test(value) &&
-    !/[:?\x00-\x1f]/.test(value) && value.split("/").every(part => !!part && !part.startsWith("."));
+    !hasControlChars(value) && !/[:?]/.test(value) && value.split("/").every(part => !!part && !part.startsWith("."));
 }
 
 // CSS image loading keeps vector files in the browser's static image context.
 // Never insert file contents into the DOM or treat the user's path as CSS.
 function imageUri(value: string): string {
-  if (!value || /["\\\x00-\x1f]/.test(value)) return "";
+  if (!value || hasControlChars(value) || /["\\]/.test(value)) return "";
   try {
     const url = new URL(value);
     if (url.username || url.password) return "";

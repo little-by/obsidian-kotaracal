@@ -1,5 +1,6 @@
 import type { App, TFile } from "obsidian";
 import { t } from "./i18n";
+import { hasControlChars } from "./text-safety";
 import type { Task } from "./model";
 import { normalizeNativePath, taskMarker } from "./native-tasks";
 import { TaskNotes } from "./notes";
@@ -93,7 +94,7 @@ export async function backupBatch(
     const snapshot = await capture(app, entries, extraPaths);
     if (!snapshot.entries.length && !snapshot.files.length) return;
     const { adapter, configDir } = app.vault;
-    if (!configDir || configDir.split("/").some(s => !s || s === "." || s === ".." || /[:\\\x00-\x1f]/.test(s))) {
+    if (!configDir || hasControlChars(configDir) || configDir.split("/").some(s => !s || s === "." || s === ".." || /[:\\]/.test(s))) {
       throw new Error();
     }
     const folder = configDir + "/plugins/kotaracal/backups";

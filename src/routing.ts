@@ -1,6 +1,7 @@
 import type { State, Entry } from "./sync";
 import { localList } from "./features";
 import { t } from "./i18n";
+import { hasControlChars } from "./text-safety";
 import type { Project, Task } from "./model";
 import type { DavKind } from "./dav-client";
 
@@ -33,7 +34,7 @@ export function withDav(projects: Project[], lists: DavList[] = []): Project[] {
 // Dida IDs never contain a colon. A DAV UID is unique only within its
 // collection, may contain punctuation, and cannot be trusted as a file name.
 export function davId(projectId: string, uid: string) {
-  if (!uid.trim() || uid.length > 2048 || /[\x00-\x1f\x7f]/.test(uid)) {
+  if (!uid.trim() || uid.length > 2048 || hasControlChars(uid)) {
     throw new Error(t("DAV 任务标识无效。", "Invalid DAV task identifier."));
   }
   return projectId + ":" + encodeURIComponent(uid);

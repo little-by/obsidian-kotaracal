@@ -1,4 +1,5 @@
 import { t } from "./i18n";
+import { assertEditorSaved } from "./editor-snapshot";
 import type { App } from "obsidian";
 import { TaskNotes } from "./notes";
 import { linkedId } from "./notes-format";
@@ -30,16 +31,19 @@ export async function prepareRemoval(app: App, entry: { task: { id: string }; pa
   }
   const path = file.path;
   const before = await vault.read(file);
+  assertEditorSaved(app, file, before);
   if (linkedId(before) !== id) throw new Error(t("关联 ID 不匹配，已保留文件。", "The linked IDs do not match. The file was kept."));
   const assertUnchanged = async () => {
     if (await vault.read(file) !== before || vault.getFileByPath(path) !== file || file.path !== path) {
       throw new Error(t("删除期间笔记被修改或移动，已保留原文件。", "The note changed or moved during deletion. The original file was kept."));
     }
+    assertEditorSaved(app, file, before);
   };
   return async () => {
     await assertUnchanged();
     if (action === "trash") {
-      // Never use the user's possibly permanent system-delete preference.
+      // This action promises recoverable vault trash. FileManager.trashFile
+      // follows the global preference, which can permanently delete files.
       await vault.trash(file, false);
       return;
     }

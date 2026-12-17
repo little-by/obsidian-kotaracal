@@ -78,6 +78,36 @@ test("创建任务清单指定 list 类型、名称和颜色，使用滴答分�
   assert.deepEqual(JSON.parse(calls[1].body!), { kind: "TASK", viewMode: "list", name: "旅行", color: "#ff8800" });
 });
 
+test("立即创建或编辑清单时核验收集箱，账号不同或无法确认时不发送清单名称", async () => {
+  const before = { id: "p1", name: "项目" };
+  for (const update of [true, false]) {
+    for (const inboxId of ["inbox808", "inbox"]) {
+      const calls: string[] = [];
+      const api = new DidaApi("demo", async request => {
+        const path = request.url.split("/open/v1")[1];
+        calls.push(request.method + " " + path);
+        const result = path === "/project" ? [before] : { project: { id: inboxId }, tasks: [] };
+        return { status: 200, text: JSON.stringify(result) };
+      }, "inbox725");
+      await assert.rejects(update ? api.updateProject(before, "新名") : api.createProject("新名"), /账号不符/);
+      assert.deepEqual(calls, ["GET /project", "GET /project/inbox/data"]);
+    }
+  }
+});
+
+test("清单列表已能核验账号或尚无专属收集箱标识时，不另行读取任务", async () => {
+  for (const inboxId of ["inbox725", "inbox"]) {
+    const calls: string[] = [];
+    const api = new DidaApi("demo", async request => {
+      calls.push(request.method + " " + request.url.split("/open/v1")[1]);
+      const rows = inboxId === "inbox" ? [] : [{ id: inboxId, name: "Inbox" }];
+      return { status: 200, text: JSON.stringify(request.method === "GET" ? rows : { id: "p1", name: "新名" }) };
+    }, inboxId);
+    assert.equal((await api.createProject("新名")).id, "p1");
+    assert.deepEqual(calls, ["GET /project", "POST /project"]);
+  }
+});
+
 test("清单创建收到 201 空响应，复查时按新 ID 区分被改名的旧清单和新清单", async () => {
   const saved = { id: "p2", name: "旅行", color: "#456789" };
   const { api, calls } = mock(

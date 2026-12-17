@@ -4,15 +4,15 @@
 
 English · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [Disclaimer](DISCLAIMER.md) · [Rights reports](DISCLAIMER.md#rights-reports-and-takedowns) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-**The Obsidian plugin and the Android app each work offline on their own.** Use either one to create lists and plan tasks without a KotaraCal account or a server.
+**Plan tasks on a calendar and open the notes behind them in Obsidian.** The plugin and the separate Android app each work offline. You can use either one without an account or a server.
 
-In Obsidian, click a task to change its date or double-click to open its Markdown note. KotaraCal creates the note the first time you open it.
+Add “Friday book club” to your [local inbox](#create-your-first-task). Click the task to add a subtask, then double-click the task to write discussion questions in a Markdown note. By default, KotaraCal creates any missing notes and links the parent and subtask notes to each other.
 
-**The Obsidian plugin now supports [Dida365 sync](#connect-dida365) in the 0.10.0 development build.** You can connect your own account on the Chinese service (滴答清单) in settings. KotaraCal is an independent project with no affiliation or partnership with Dida365.
+**Two-way sync is optional.** The KotaraCal 0.10.0 plugin connects directly to your [Dida365 account](#connect-dida365) (滴答清单, China) or [CalDAV or WebDAV server](#connect-caldav-or-webdav). Local lists stay in your vault. On connected lists, new task notes use the full note body as the task description by default. [Choose what to share](#choose-a-description-source) before syncing.
 
-**Want to sync across devices?** Connect each shared list to the same WebDAV folder or CalDAV task calendar on both devices. CalDAV on Android is available in the 0.2.1 development build from the current source. The published Android 0.1.1 test APK supports WebDAV only.
+To [sync with Android](#sync-with-android), connect both devices to the same Dida365 list, CalDAV task calendar or dedicated WebDAV folder. The Android 0.3.0 test app syncs one list at a time, on request. KotaraCal is independent and unaffiliated with Obsidian and Dida365.
 
-Questions, bugs or ideas? We’d love to hear from you on [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) or [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues). Please hide account details, passwords and private notes in screenshots.
+Questions, bugs or ideas? Let us know on [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) or [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues). Please use fictional examples and leave out credentials and private notes.
 
 ![KotaraCal month view with sample tasks and subtasks](preview/english.png)
 
@@ -22,21 +22,23 @@ Questions, bugs or ideas? We’d love to hear from you on [GitHub Issues](https:
 
 ### Obsidian plugin
 
-The published 0.9.0 plugin supports local lists, CalDAV and WebDAV. To try Dida365 sync, [build the unreleased `kotaracal-0.10.0.zip` from source](#build-from-source).
+Download [`kotaracal-0.10.0.zip`](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/kotaracal-0.10.0.zip). The release pages on [GitHub](https://github.com/little-by/obsidian-kotaracal/releases/tag/0.10.0) and [Gitee](https://gitee.com/kotar/obsidian-kotaracal/releases/tag/0.10.0) include the source archives and SHA-256 checksums. You can also [build from source](#build-from-source).
 
 1. Use Obsidian 1.11.4 or later. Extract your chosen plugin archive into your vault’s `.obsidian/plugins/` folder.
 2. Check that `main.js`, `manifest.json`, and `styles.css` sit directly inside `.obsidian/plugins/kotaracal/`. If your vault uses a custom configuration folder, substitute its name for `.obsidian`.
 3. Restart Obsidian and enable KotaraCal in **Settings → Community plugins**. Click the KotaraCal icon in the ribbon, or search for KotaraCal in the command palette and choose **Open calendar**.
 
-**Want to try it first?** Open the generated `preview.html` in a browser. Edit the fictional tasks, then refresh or switch languages to reset the demo. The preview has no access to your vault or accounts.
+**Want to try it first?** Download the [0.10.0 offline demo](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/preview.html) or build `preview.html` from source. Open the file in your browser. Edit the fictional tasks, then refresh or switch languages to reset the demo. The preview has no access to your vault or accounts.
 
 ### Android app
 
-Use Android 8.0 or later with an up-to-date System WebView. The scrolling calendar and CalDAV are available in the **unreleased Android 0.2.1 development build**. Follow `android/README.md` in the development source to build `KotaraCal-0.2.1-debug.apk`. After installation, open **Agenda** and tap the plus button at the bottom right to add a task.
+Download [`KotaraCal-0.3.0-debug.apk`](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-0.3.0-debug.apk) for Android 8.0 or later. Keep Android System WebView up to date. Open **Agenda** and tap the plus button at the bottom right to add a task.
+
+**This APK is a debug-signed test build.** Physical device and live Dida365 account tests are still pending. Back up your data and try a dedicated test list first.
 
 In **Calendar**, choose **Month**, **Week** or **Scroll**. In **Scroll**, swipe up or down across months. Tap a colored bar to edit the task, or tap the date or `+N` to see all tasks for that day and add a new one.
 
-For the published Android 0.1.1 test APK, see its guide on [GitHub](https://github.com/little-by/obsidian-kotaracal/blob/0.9.0/android/README.md#english) or [Gitee](https://gitee.com/kotar/obsidian-kotaracal/blob/0.9.0/android/README.md#english).
+[Try the Android layout offline](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-android-preview-0.3.0.html) · [Android guide on GitHub](https://github.com/little-by/obsidian-kotaracal/blob/0.10.0/android/README.md#english) · [Gitee mirror](https://gitee.com/kotar/obsidian-kotaracal/blob/0.10.0/android/README.md#english)
 
 ## Create your first task
 
@@ -153,14 +155,19 @@ The server must support HTTP Basic authentication, strong ETags and conditional 
 
 ### Sync with Android
 
-The KotaraCal Android app exchanges tasks through CalDAV or WebDAV. The Dida365 integration is available only in the Obsidian plugin.
+Back up important data. In Obsidian, create a sample task such as “Test book club” in a connected list and sync it. In the Android app, open **Lists**, create an **empty list** and tap **Connect**. The first sync uploads tasks already in that phone list.
 
-1. Back up important data. Follow the steps above to connect the plugin to a CalDAV task calendar with `VTODO` support or a dedicated WebDAV folder. Create “Test book club” in the connected list and click **Sync**.
-2. In the Android 0.2.1 development build, open **Lists**, create an empty list and tap **Connect**. In the native dialog, choose the same protocol as in Obsidian. Enter the same HTTPS URL, your username and an app password.
-3. Tap **Test read**. CalDAV downloads and validates tasks. WebDAV reads the resource list only. Neither test writes data or verifies write access.
-4. Check the task and pending deletion counts, then tap **Sync now**. **The first sync uploads any tasks already in the selected phone list.** Rename “Test book club” on your phone, tap **Sync** and confirm. Sync Obsidian and check the new title.
+| Method | Match the destination on Android |
+| --- | --- |
+| Dida365 | Enter a personal API token for the same Chinese Dida365 account in the native dialog. Tap **Load lists** and select the existing list or Inbox that contains the sample task. |
+| CalDAV | Enter the same HTTPS task calendar URL, username and app password. **Test read** checks task data and parent links. |
+| WebDAV | Enter the same dedicated HTTPS folder URL, username and app password. **Test read** reads the resource list. |
 
-Android syncs manually with either protocol. Existing WebDAV lists keep their connections. Create a new list to switch protocols, URLs or accounts. The list names can differ. Device reminders and login details stay on each device.
+Review the destination, task counts and pending deletions, then tap **Sync now**. Rename the sample task on your phone, tap **Sync** and confirm. Sync Obsidian again and check the title.
+
+**The two clients have different sync scopes.** A sync on Android covers only the selected list. For Dida365 the phone imports open tasks and the past 90 days of completions. The history response may include completed tasks from other lists, which the app filters out locally. The plugin checks the Inbox and all accessible active task lists on that account. [Review Android data handling](PRIVACY.md#android-app).
+
+On Android, create a new list to change services, destinations or accounts. Existing lists stay bound to their original source. List names, device reminders and login details stay on each device. Change the completion status of recurring Dida365 tasks in Dida365. If task creation is unconfirmed, check Dida365 before retrying to avoid duplicates.
 
 The clients exchange tasks without sharing the vault or the plugin’s `data.json`. Avoid concurrent writes to a single plugin cache from multiple devices.
 
@@ -216,7 +223,7 @@ npm run release
 
 ## Support KotaraCal
 
-If KotaraCal helps you plan your day, you can buy me a coffee. Support is optional. All features are free to use.
+If KotaraCal helps you plan your day, you can buy me a coffee. Donations are optional. All KotaraCal features are free. Any fees for external accounts or hosting depend on your provider.
 
 | WeChat Appreciation | [Buy Me a Coffee](https://buymeacoffee.com/little_by) |
 | :---: | :---: |

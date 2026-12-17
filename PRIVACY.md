@@ -10,9 +10,11 @@ The plugin has no developer-operated relay, analytics or advertising service. Th
 
 ### Dida365
 
-The 0.10.0 development build of the Obsidian plugin offers this connection. A previously inactive connection stays inactive until you reconnect. When you save a personal API token or choose **Reconnect with saved token**, the plugin sends the token directly to `api.dida365.com` in an HTTPS request header and reads your lists and Inbox to verify the connection. The response may include tasks in your Inbox. Verification uploads no tasks. Use the same personal account for this vault. See the [Dida365 privacy notice](https://dida365.com/privacy?language=zh_cn) for how the service handles data.
+The Obsidian plugin offers this connection in version 0.10.0. A previously inactive connection stays inactive until you reconnect. When you save a personal API token or choose **Reconnect with saved token**, the plugin sends the token directly to `api.dida365.com` in an HTTPS request header and reads your lists and Inbox to verify the connection. The response may include tasks in your Inbox. Verification uploads no tasks. Use the same personal account for this vault. See the [Dida365 privacy notice](https://dida365.com/privacy?language=zh_cn) for how the service handles data.
 
-**Sync covers your Inbox and all active task lists accessible to your account.** Calendar filters only change what you see. The first sync downloads eligible tasks and submits pending Dida365 changes. The plugin asks you to review the scope for note bodies and Markdown checkboxes separately. People sharing a list may see task descriptions.
+**The plugin syncs your Inbox and all active task lists accessible to your account.** Calendar filters only change what you see. The first sync downloads eligible tasks and submits pending Dida365 changes. The plugin asks you to review the scope for note bodies and Markdown checkboxes separately. People sharing a list may see task descriptions.
+
+**API responses may contain more tasks than the app saves.** Both clients may access `/project/inbox/data` to identify the account, which can return Inbox tasks. The history endpoint `/task/completed` can return completions from multiple lists on the account. The plugin imports completions within the scope above. [Android](#android-app) has a narrower scope.
 
 ### CalDAV and WebDAV
 
@@ -63,11 +65,14 @@ To clear local records, back up pending work, disconnect lists and disable the p
 
 ## Android app
 
-The Android 0.2.1 development build supports manual sync of CalDAV tasks and WebDAV files per list. The published Android 0.1.1 test APK supports WebDAV only. The app does not read your Obsidian vault.
+The Android 0.3.0 test build supports manual two-way sync with Dida365, CalDAV or WebDAV. The app does not read your vault. It can receive any note text the plugin sends as a task description.
 
-- **Test read** sends your credentials directly to the chosen server over HTTPS. WebDAV reads the resource list. CalDAV also downloads task content and validates its format and parent links. Neither test uploads tasks or verifies write access.
-- **Sync now** exchanges tasks in both directions for the selected list and applies pending deletions. The first sync also uploads existing tasks from that phone list. Back up first. To receive tasks only on the first sync, start with an empty list.
-- **Local storage** includes tasks, conflicting copies, list bindings, sync metadata and your calendar view preference. If you choose to remember your login, the app encrypts your URL, username and password using an Android Keystore key. **Forget login** keeps list bindings and tasks. Uninstalling the app or clearing its storage can erase unsynced changes.
+- **Dida365 connection.** The native dialog sends your personal token directly to `api.dida365.com` over HTTPS. To verify the account, the app reads the available lists and may also receive Inbox tasks. Loading the options uploads no tasks. Choosing one list or Inbox does not narrow the token’s permissions on the service.
+- **Dida365 data.** The phone syncs only the selected list and imports its open tasks and the past 90 days of completions. It may look up older tasks in that list to check existing links or parent tasks. The app filters account verification and history results in memory and saves only the bound list’s tasks and related sync records. It does not import or write back tasks from other lists even if the responses include them.
+- **CalDAV and WebDAV.** **Test read** sends your credentials directly to the chosen server over HTTPS. WebDAV reads the resource list. CalDAV also downloads task content and validates its format and parent links. Neither test uploads tasks or verifies write access.
+- **Sync now** exchanges tasks for that list and applies pending deletions. The first sync uploads existing tasks from the phone list. Back up first and connect an empty list to start by downloading tasks. Opening the app or receiving a reminder does not start a sync.
+- **Credentials.** Enter the token or DAV login in the native Android dialog. If you choose to remember it, the app encrypts it using AES-GCM and an Android Keystore key on this device. **Forget login** clears the saved credentials for the list and keeps the binding and tasks. Revoke a lost token or password with the provider.
+- **Local storage.** The app stores tasks, conflicting copies, list bindings, sync records and calendar preferences in its private directory. For Dida365 it saves the remote list name, list ID and a binding hash based on the list ID and the account’s Inbox ID. If the service returns no distinct Inbox ID, the hash uses a token digest instead. Changing tokens then requires a new list. Credential encryption does not extend to the entire task store. Uninstalling the app or clearing storage can erase unsynced changes.
 
 ## Public feedback
 

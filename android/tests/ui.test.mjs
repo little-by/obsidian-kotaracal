@@ -45,8 +45,14 @@ function boot(t, { setup, demo = false, language = "en-US", raw = "" } = {}) {
       if (!host.accept) return false;
       const s = JSON.parse(host.raw), l = s.lists.find(x => x.id === id);
       const index = l.tasks.findIndex(x => x.uid === uid), row = l.tasks[index];
-      if (local) delete row._davRemote;
-      else if (row._davRemote === null) l.tasks.splice(index, 1);
+      if (local) {
+        delete row._davRemote;
+        if(l._davKind==="dida"){delete row._didaMoved;delete row._didaUncertain;}
+      }
+      else if (row._davRemote === null) {
+        if(l._davKind==="dida")for(const child of l.tasks)if(child.parentUid===uid)delete child.parentUid;
+        l.tasks.splice(index, 1);
+      }
       else l.tasks[index] = row._davRemote;
       host.raw = JSON.stringify(s);
       return true;
@@ -768,6 +774,175 @@ test("CalDAV conflicts show the source, block sync and require an explicit next 
   click("sync",list().id);
   w.onSync("OK");
   assert.deepEqual(calls.sync,[list().id]);
+});
+
+test("Dida365 login stays native, binds one list and displays an escaped project name", t=>{
+  const {click,el,doc,host,calls,state,w,T}=boot(t,{setup(T){
+    const s=T.fresh("Personal");
+    s.lists.push(T.list("Work"));
+    return s;
+  }});
+  const original=state(),id=original.lists[1].id;
+  click("tab","lists");
+  click("sync",id);
+  assert.match(el("#sheet").textContent,/Dida365.*WebDAV.*CalDAV/);
+  assert.equal(doc.querySelector("input[type=password], input[type=url]"),null);
+  assert.deepEqual(calls.sync,[id]);
+  w.onSync("CANCEL");
+  assert.deepEqual(state(),original);
+  click("sync",id);
+  w.syncStarted();
+  const after=state(), l=after.lists[1];
+  const name='Review <i id="unsafe">list</i>';
+  Object.assign(l,{_davKind:"dida",_didaProject:"projectid",_didaName:name,_davAccount:"device-binding"});
+  l.tasks.push({...T.doc("Fetched",today),_didaId:"opaqueTaskId"});
+  host.raw=JSON.stringify(after);
+  w.onSync("OK");
+  assert.equal(doc.querySelector("#unsafe"),null);
+  assert.ok(el("#page").textContent.includes(name));
+  assert.doesNotMatch(el("#page").textContent,/device-binding|projectid|opaqueTaskId/);
+  click("pick",id);
+  assert.equal(el(".source").textContent,"Dida365 · "+name);
+  assert.equal(doc.querySelector("#unsafe"),null);
+  click("sync",id);
+  assert.equal(doc.querySelector("#unsafe"),null);
+  w.onSync("DAV_SAVE");
+  assert.match(el("#toast").textContent,/save changes/);
+  assert.deepEqual(state().lists[0],original.lists[0]);
+  assert.equal(calls.writes,0);
+  click("settings");
+  assert.match(el("#sheet").textContent,/unaffiliated with Dida365/);
+});
+
+test("A partially applied sync rereads checkpoints and an uncertain create requires explicit review", t=>{
+  const {click,el,list,host,calls,state,w,T}=boot(t,{language:"zh-CN"});
+  const id=list().id;
+  click("tab","lists");
+  click("sync",id);
+  w.syncStarted();
+  const saved=state(), l=saved.lists[0], known=T.doc("已确认"), unknown=T.doc("待核对");
+  Object.assign(l,{_davKind:"dida",_davAccount:"binding",_didaProject:"inbox",_didaName:"Inbox"});
+  known._didaId="persistent";
+  Object.assign(unknown,{_didaUncertain:true,_davRemote:null});
+  l.tasks.push(known,unknown);
+  host.raw=JSON.stringify(saved);
+  w.onSync("DIDA_UNCERTAIN");
+  assert.match(el(".listCard").textContent,/滴答清单 · 收集箱/);
+  assert.match(el("#toast").textContent,/暂停重试/);
+  click("sync",id);
+  assert.match(el("#sheet").textContent,/创建结果未知/);
+  assert.doesNotMatch(el("#sheet").textContent,/已删除/);
+  click("local");
+  click("remote");
+  assert.deepEqual(calls.resolve,[]);
+  el("#checkedDida").click();
+  click("remote");
+  assert.deepEqual(calls.resolve,[[id,unknown.uid,false]]);
+  assert.deepEqual(list().tasks,[copy(known)]);
+  assert.deepEqual(calls.sync,[id]);
+  click("settings");
+  assert.match(el("#sheet").textContent,/无隶属或合作关系/);
+});
+
+test("Dida365 resolves missing children first and needs permission to promote independent subtasks", t=>{
+  const {click,el,list,calls}=boot(t,{setup(T){
+    const s=T.fresh("Phone"),l=s.lists[0],p=T.doc("Parent"),c=T.doc("Child","",p.uid);
+    Object.assign(l,{_davKind:"dida",_davAccount:"binding",_didaProject:"inbox"});
+    p._davRemote=null;
+    c._davRemote=null;
+    c._didaMoved=true;
+    l.tasks.push(p,c,T.doc("Local child","",p.uid));
+    return s;
+  }});
+  const {id,tasks:[p,c]}=list();
+  click("tab","lists");
+  click("sync",id);
+  assert.match(el("#sheet").textContent,/Dida365 · Inbox.*Child.*moved.*copy/s);
+  click("remote");
+  assert.match(el("#sheet").textContent,/Parent.*top-level/s);
+  click("remote");
+  assert.deepEqual(calls.resolve,[[id,c.uid,false]]);
+  el("#promoteDida").click();
+  click("remote");
+  assert.deepEqual(calls.resolve,[[id,c.uid,false],[id,p.uid,false]]);
+  assert.equal(list().tasks[0].task.title,"Local child");
+  assert.equal(list().tasks[0].parentUid,undefined);
+  assert.deepEqual(calls.sync,[]);
+});
+
+test("Dida365 recurring status remains read-only while other task metadata survives edits", t=>{
+  const {click,set,key,list,el,calls}=boot(t,{setup(T){
+    const s=T.fresh("Work"),l=s.lists[0],r=T.doc("Review",today);
+    Object.assign(l,{_davKind:"dida",_davAccount:"binding",_didaProject:"work"});
+    Object.assign(r,{_didaId:"server-id",_davBase:"v1",remind:false});
+    r.task.repeatFlag="RRULE:FREQ=DAILY";
+    l.tasks.push(r,T.doc("Send",today));
+    return s;
+  }});
+  const expected=list();
+  click("toggle",key(0));
+  assert.match(el("#toast").textContent,/repeating tasks in Dida365/);
+  assert.deepEqual(list(),expected);
+  click("toggle",key(1));
+  expected.tasks[1].task.status=2;
+  click("edit",key(0));
+  assert.match(el("#sheet").textContent,/repeating tasks in Dida365/);
+  set("#taskTitle","Review notes");
+  expected.tasks[0].task.title="Review notes";
+  click("saveTask");
+  assert.deepEqual(list(),expected);
+  assert.deepEqual(calls.sync,[]);
+});
+
+test("Retrying an uncertain Dida365 creation is explicit, resets on cancel and never prompts for another list", t=>{
+  const {click,el,key,list,host,calls,w}=boot(t,{setup(T){
+    const s=T.fresh("My list"),other=T.list("DAV"),l=s.lists[0],r=T.doc("First",today);
+    Object.assign(l,{_davKind:"dida",_davAccount:"binding",_didaProject:"inbox"});
+    Object.assign(r,{_didaUncertain:true,_davRemote:null});
+    l.tasks.push(r,T.doc("Subtask",today,r.uid));
+    other.tasks.push({...T.doc("Different"),_davRemote:null});
+    s.lists.push(other);
+    return s;
+  }});
+  const id=list().id;
+  click("edit",key(0));
+  el("#checkedDida").click();
+  assert.ok(el("[data-act=remote]").disabled,"promoting a subtask requires a separate choice");
+  assert.equal(w.goBack(),true);
+  click("tab","lists");
+  click("sync",id);
+  assert.equal(el("#checkedDida").checked,false);
+  el("#checkedDida").click();
+  host.accept=false;
+  click("local");
+  assert.ok(el("#checkedDida").checked);
+  assert.equal(list().tasks[0]._didaUncertain,true);
+  host.accept=true;
+  click("local");
+  assert.equal(list().tasks[0]._didaUncertain,undefined);
+  assert.equal(list().tasks[1].parentUid,list().tasks[0].uid);
+  assert.deepEqual(calls.sync,[]);
+  click("pick",id);
+  click("sync",id);
+  w.onSync("OK");
+  assert.equal(el("#toast").textContent,"Sync complete");
+  assert.equal(el(".source").textContent,"Dida365 · Inbox");
+  assert.deepEqual(calls.sync,[id]);
+});
+
+test("Dida365 errors stay localized and never echo native exception strings", t=>{
+  const {click,el,list,w}=boot(t);
+  click("tab","lists");
+  for(const [code,message] of Object.entries({
+    DIDA_TOKEN:/token/, DIDA_ACCOUNT:/original Dida365 account/, DIDA_DUPLICATE:/already linked/,
+    DIDA_PROJECT:/list unavailable/, DIDA_REPEAT:/repeating tasks/, DIDA_HISTORY:/history/,
+    DIDA_MOVED:/moved out/, DIDA_UNCERTAIN:/not confirmed/, DIDA_TOKEN_private:/Sync failed/,
+  })){
+    click("sync",list().id);
+    w.onSync(code);
+    assert.match(el("#toast").textContent,message);
+    assert.doesNotMatch(el("#toast").textContent,/private|DIDA_/);
+  }
 });
 
 test("Review both sides, reject an unsafe choice, resolve and sync explicitly", t => {

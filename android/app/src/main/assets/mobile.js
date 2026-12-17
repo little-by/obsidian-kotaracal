@@ -64,9 +64,12 @@ function displayDate(key,opts={month:"short",day:"numeric"}){
 }
 const listBy=(id,s=state)=>s.lists.find(l=>l.id===id);
 // Before protocol selection, every bound list used WebDAV.
-const protocol=l=>l._davKind==="caldav"?"CalDAV":"WebDAV";
+const isDida=l=>l._davKind==="dida";
+const protocol=l=>isDida(l)?lang("滴答清单","Dida365"):l._davKind==="caldav"?"CalDAV":"WebDAV";
+const source=l=>isDida(l)?[protocol(l),l._didaProject==="inbox"?lang("收集箱","Inbox"):l._didaName].filter(Boolean).join(" · "):protocol(l);
+const repeatHelp=()=>lang("请在滴答清单处理重复任务的完成状态，再返回同步。","Change completion of repeating tasks in Dida365, then sync again.");
 const syncButton=l=>btn("sync",icon("sync")+(l._davAccount?lang("同步","Sync"):lang("连接","Connect")),
-  (l._davAccount?lang("同步 ","Sync ")+protocol(l):lang("连接 WebDAV 或 CalDAV","Connect WebDAV or CalDAV"))+" · "+l.name,"right soft",l.id);
+  (l._davAccount?lang("同步 ","Sync ")+source(l):lang("连接滴答清单、WebDAV 或 CalDAV","Connect Dida365, WebDAV or CalDAV"))+" · "+l.name,"right soft",l.id);
 const pair=(key,s=state)=>{
   const [id,uid]=key.split("/");
   const list=listBy(id,s);
@@ -282,10 +285,10 @@ function listCards(){
   return '<div class="line"><h1>'+lang("我的清单","My lists")+'</h1>'+btn("newList",icon("plus")+lang("新建清单","New list"),"","soft right")+'</div>'+
     state.lists.map((l,i)=>{
       const n=l.tasks.filter(T.open).length, conflicts=l.tasks.filter(r=>"_davRemote" in r).length;
-      return '<div class="listCard"><div class="line">'+btn("pick",'<i class="badge c'+i%4+'">'+icon("lists")+'</i><span><b>'+esc(l.name)+'</b><small>'+n+lang(" 项未完成"," open")+' · '+(l._davAccount?protocol(l):lang("仅本机","On device"))+'</small></span>',"","pick",l.id)+ib("rename","menu",lang("重命名清单","Rename list"),l.id)+'</div>'+
+      return '<div class="listCard"><div class="line">'+btn("pick",'<i class="badge c'+i%4+'">'+icon("lists")+'</i><span><b>'+esc(l.name)+'</b><small>'+n+lang(" 项未完成"," open")+' · '+(l._davAccount?esc(source(l)):lang("仅本机","On device"))+'</small></span>',"","pick",l.id)+ib("rename","menu",lang("重命名清单","Rename list"),l.id)+'</div>'+
         '<div class="line">'+(conflicts?btn("conflicts",conflicts+lang(" 个冲突"," conflicts"),"","danger",l.id):'<small>'+esc(l.synced?new Date(l.synced).toLocaleString(zh?"zh-CN":"en-US"):lang("未同步","Not synced"))+'</small>')+
         syncButton(l)+'</div></div>';
-    }).join("")+alertNote(lang("点「连接」选择 WebDAV 专用目录或 CalDAV 任务日历。每个清单单独绑定，手动同步。","Tap Connect to choose a WebDAV folder or a CalDAV task calendar. Each list syncs separately when you request it."));
+    }).join("")+alertNote(lang("点「连接」选择滴答清单、WebDAV 专用目录或 CalDAV 任务日历。每份清单单独绑定，手动同步。","Tap Connect to choose a Dida365 list, WebDAV folder or CalDAV task calendar. Sync each list manually."));
 }
 function render(reset=false){
   const scrolling=tab==="calendar"&&search===null&&calendarMode()==="scroll";
@@ -311,7 +314,7 @@ function render(reset=false){
   }else if(tab==="lists"&&!filter) content=listCards();
   else if(tab==="lists") {
     const l=listBy(filter);
-    content='<div class="line">'+ib("allLists","back",lang("返回清单","Back to lists"))+'<h2>'+esc(l.name)+(l._davAccount?'<small class="source">'+protocol(l)+'</small>':"")+'</h2>'+syncButton(l)+'</div>';
+    content='<div class="line">'+ib("allLists","back",lang("返回清单","Back to lists"))+'<h2>'+esc(l.name)+(l._davAccount?'<small class="source">'+esc(source(l))+'</small>':"")+'</h2>'+syncButton(l)+'</div>';
     content+=group(lang("全部任务","All tasks"),T.tree(l.tasks.filter(r=>!r.deleted)).map(([r,d])=>[l,r,d]),true)||empty(lang("清单里还没有任务","No tasks in this list"));
   }else if(tab==="calendar"){
     content=calendar(rows);
@@ -380,7 +383,7 @@ function editor(key,parent){
     '<details id="startBox" '+(t.startDate?"open":"")+'><summary>'+icon("calendar")+lang("设置开始日期","Start date")+icon("editChevron")+'</summary>'+date("start",lang("开始日期","Start date"),t.startDate)+'</details>'+
     (native?'<label class="reminder">'+icon("bell")+'<span>'+lang("本机提醒","Device reminder")+'<small>'+lang("未指定时间时于 09:00 提醒","09:00 for all-day tasks")+'</small></span><input id="remind" type="checkbox" role="switch" '+(current?.remind?"checked":"")+'></label>':"")+'</div>'+
     field(lang("标签","Tags"),'<span class="edit-tags">'+icon("editTag")+'<input id="tags" type="text" placeholder="'+lang("多个标签用逗号分隔","Separate tags with commas")+'" value="'+esc(t.tags.join(", "))+'"></span>')+
-    (t.repeatFlag?alertNote(lang("保留已有重复规则，手机端不生成下一次任务。","Repeat rule retained. This device does not generate occurrences.")):"")+
+    (t.repeatFlag?alertNote(isDida(l)?repeatHelp():lang("保留已有重复规则，手机端不生成下一次任务。","Repeat rule retained. This device does not generate occurrences.")):"")+
     '<div class="edit-items"><div id="items">'+(t.items||[]).map(checkItem).join("")+'</div>'+btn("addItem",icon("plus")+lang("添加检查项","Add checklist item"))+'</div>';
   modal(current?lang("编辑任务","Edit task"):parent?lang("新建子任务","New subtask"):lang("新建任务","New task"),inner,
     (current?ib("delete","trash",lang("删除任务","Delete task"),key)+btn("child",icon("sub")+lang("子任务","Subtask"),"","soft",key):"")+
@@ -459,6 +462,7 @@ function del(key){
   pendingEditor={form:sheet.querySelector(".task-editor"),dirty,offset:sheet.querySelector(".fields").scrollTop};
   modal(lang("移到回收站？","Move to trash?"),'<b>'+esc(r.task.title)+'</b>'+
     alertNote((n?lang("包含 "+n+" 个子任务。","Includes "+n+" subtasks. "):"")+
+      (isDida(l)?lang("滴答可能同时删除手机上未显示的旧子任务，请先在滴答核对。","Check Dida365 first. Deleting a parent can also remove older subtasks not shown here. "):"")+
       (l._davAccount?lang("下次同步将删除服务器对应任务。同步前可以还原。","Next sync will delete these from the server. Restore before syncing."):lang("可以在设置的回收站恢复。","Restore in Settings → Trash."))),
     btn("close",lang("取消","Cancel"))+btn("remove",lang("移到回收站","Move to trash"),"","danger",key));
 }
@@ -471,10 +475,10 @@ function settings(){
   modal(lang("设置","Settings"),field(lang("语言","Language"),'<select id="locale">'+option("",lang("跟随系统","System"),state.locale)+option("zh","简体中文",state.locale)+option("en","English",state.locale)+'</select>')+
     field(lang("外观","Appearance"),'<select id="theme">'+["auto","light","dark"].map((v,i)=>option(v,(zh?["跟随系统","浅色","深色"]:["System","Light","Dark"])[i],state.theme)).join("")+'</select>')+
     btn("trash",icon("trash")+lang("回收站","Trash"),"","soft")+
-    '<h3>KotaraCal · 0.2.1</h3>'+alertNote(native?
-      lang("任务保存在应用私有目录。需要多端同步时，在「清单」中连接同一个 WebDAV 专用目录或支持 VTODO 的 CalDAV 任务日历。同步由你手动发起，任务内容和检查项在服务器上可读。请先备份。提醒使用设备本地时间，省电策略可能使通知延迟。","Tasks stay in app storage. To sync across devices, connect each list to the same WebDAV folder or CalDAV calendar with VTODO support. Sync is manual. Tasks and checklist items are readable on the server, so back up first. Reminders use device time and can be delayed by battery settings."):
+    '<h3>KotaraCal · 0.3.0</h3>'+alertNote(native?
+      lang("任务保存在应用私有目录，可离线使用。点「清单 → 连接」绑定一份滴答清单、WebDAV 专用目录或支持 VTODO 的 CalDAV 任务日历。同步由你手动发起，任务描述和检查项在服务器上可读。请先备份。提醒使用设备本地时间，省电策略可能使通知延迟。","Tasks stay on this device and work offline. Under Lists → Connect, choose a Dida365 list, WebDAV folder or CalDAV task calendar with VTODO support. Sync is manual. Task notes and checklists are readable on the server, so back up first. Reminders use local time and can be delayed by battery settings."):
       lang("本页使用虚构数据，在当前浏览器中保留更改。同步和通知仅在 Android 客户端可用。","Fictional data. Changes stay in this browser. Sync and notifications require the Android app."))+
-    alertNote(lang("独立开发的开源应用。权利问题可在发布仓库 Issues 或发布平台反馈，请勿公开证件或账号资料。核实后将及时更正、替换或移除相关内容。","Independent open-source app. Report rights concerns to the publishing platform or repository. Keep private details out of issues. Confirmed issues will be corrected or removed."))+
+    alertNote(lang("KotaraCal 独立开发，与滴答清单官方无隶属或合作关系。权利问题可在发布仓库 Issues 或发布平台反馈，请勿公开口令或账号资料。核实后将及时更正、替换或移除相关内容。","KotaraCal is independent and unaffiliated with Dida365. Report rights concerns to the publishing platform or repository. Keep tokens and account details private. Confirmed issues will be corrected or removed."))+
     (native?btn("license",lang("开源许可","License"),"","soft"):btn("reset",lang("重置演示","Reset demo"),"","soft")),
     primary("saveSettings",lang("应用","Apply")));
 }
@@ -487,25 +491,52 @@ function trash(){
 }
 function conflicts(id){
   const l=listBy(id),pending=l.tasks.filter(x=>"_davRemote" in x);
-  const r=pending.find(x=>x._davRemote||!l.tasks.some(c=>c.parentUid===x.uid))||pending[0];
+  // Resolve a missing child before its parent. The native side repeats this
+  // check before removing any local row.
+  const pendingParents=new Set(pending.map(x=>x.parentUid).filter(Boolean));
+  const r=pending.find(x=>x._davRemote||!pendingParents.has(x.uid))||pending[0];
   if(!r){ close();render();return toast(lang("选择已保存，请再次同步","Choices saved. Sync again.")); }
+  const uncertain=isDida(l)&&r._didaUncertain, moved=isDida(l)&&r._didaMoved;
+  const children=isDida(l)&&!r._davRemote&&l.tasks.some(c=>c.parentUid===r.uid);
+  const blocked=children&&pendingParents.has(r.uid);
+  const remote=uncertain?lang("放弃本机草稿","Discard draft"):moved?lang("仅移除本机记录","Remove local copy"):lang("保留服务器","Keep server");
+  const local=uncertain?lang("允许重试","Allow retry"):lang("保留本机","Keep device");
   const details=row=>!row||row.deleted?lang("已删除","Deleted"):
     '<b>'+esc(row.task.title)+'</b><pre>'+esc(row.task.content)+'</pre><small>'+esc(row.task.isAllDay?T.lastDay(row):T.dateOf(row))+'</small><details><summary>'+lang("全部字段","All fields")+'</summary><pre>'+esc(JSON.stringify({parentUid:row.parentUid,task:row.task},null,2))+'</pre></details>';
-  modal(lang("选择保留的版本","Resolve changes"),alertNote((l._davAccount?protocol(l)+" · ":"")+l.name)+'<h3>'+lang("本机","Device")+'</h3>'+details(r)+'<h3>'+lang("服务器","Server")+'</h3>'+details(r._davRemote)+
-    alertNote(lang("未选版本将被舍弃。选择后需再次同步。","The other version is discarded. Sync again to apply.")),
-    btn("remote",lang("保留服务器","Keep server"),"","soft",title(l,r))+primary("local",lang("保留本机","Keep device"),title(l,r)));
+  const server=uncertain?alertNote(lang("创建结果未知。请先到滴答清单核对。已创建时放弃本机草稿，再同步取回任务。只有确认未创建后才可允许重试，否则可能重复。",
+    "Creation was not confirmed. Check Dida365 first. If the task exists, discard the draft and sync to download it. Only allow a retry if it is missing to avoid duplicates."))+
+    '<label class="verify-dida"><input type="checkbox" id="checkedDida">'+lang("我已在滴答清单核对过","I checked Dida365")+'</label>':
+    moved?alertNote(lang("任务已移出此清单。保留本机会在下次同步时于原清单新建副本，移除本机记录不会删除已移动的任务。",
+      "The task moved out of this list. Keeping it on this device creates a copy in the original list on the next sync. Removing the local copy leaves the moved task intact.")):
+    details(r._davRemote)+alertNote(lang("未选版本将被舍弃。选择后需再次同步。","The other version is discarded. Sync again to apply."));
+  modal(lang("选择保留的版本","Resolve changes"),alertNote((l._davAccount?source(l)+" · ":"")+l.name)+'<h3>'+lang("本机","Device")+'</h3>'+details(r)+'<h3>'+lang("服务器","Server")+'</h3>'+server+
+    (blocked?alertNote(lang("请先解决子任务冲突。","Resolve subtask conflicts first.")):children?
+      '<label class="verify-dida"><input type="checkbox" id="promoteDida">'+lang("移除本机父任务时，保留直属子任务并将其提升到顶层。","When removing this parent, keep its direct subtasks as top-level tasks.")+'</label>':""),
+    btn("remote",remote,"","soft",title(l,r))+primary("local",local,title(l,r)),"conflict-review");
+  const enable=()=>{
+    const waiting=uncertain&&!$("#checkedDida").checked;
+    sheet.querySelector("[data-act=remote]").disabled=!!(waiting||blocked||(children&&!$("#promoteDida").checked));
+    sheet.querySelector("[data-act=local]").disabled=!!waiting;
+  };
+  if(uncertain)$("#checkedDida").onchange=enable;
+  if(children&&!blocked)$("#promoteDida").onchange=enable;
+  enable();
 }
+let syncingId="";
 function sync(id){
-  if(!native)return toast(lang("请在安卓客户端使用 WebDAV 或 CalDAV","Use WebDAV or CalDAV in the Android app"));
+  if(!native)return toast(lang("请在安卓客户端使用滴答清单、WebDAV 或 CalDAV","Use Dida365, WebDAV or CalDAV in the Android app"));
   const l=listBy(id);
   if(l.tasks.some(r=>"_davRemote" in r))return conflicts(id);
   busy=true;
-  modal(l.name,alertNote(l._davAccount?lang("正在准备 "+protocol(l)+" 同步…","Preparing "+protocol(l)+" sync…"):
-    lang("请在连接窗口选择 WebDAV 或 CalDAV。","Choose WebDAV or CalDAV in the connection dialog.")));
+  syncingId=id;
+  modal(l.name,alertNote(l._davAccount?lang("正在准备 "+source(l)+" 同步…","Preparing "+source(l)+" sync…"):
+    lang("请选择滴答清单、WebDAV 或 CalDAV。","Choose Dida365, WebDAV or CalDAV in the connection dialog.")));
   native.sync(id);
 }
 window.syncStarted=()=>modal(lang("同步清单","Sync list"),alertNote(lang("正在核对并同步任务，请保持应用开启…","Checking and syncing tasks. Keep the app open…")));
 window.onSync=code=>{
+  const id=syncingId;
+  syncingId="";
   busy=false;close(true);
   if(!read())return;
   render();
@@ -514,6 +545,14 @@ window.onSync=code=>{
     DAV_ADDRESS:lang("请使用任务日历或专用目录的 HTTPS 直链","Use a direct HTTPS task calendar or folder URL"),
     DAV_BUSY:lang("仍在同步，请稍后重试。","Sync is still running. Try again later."),
     DAV_LOGIN_UNSAVED:lang("同步完成，凭据未能保存。","Synced. Could not remember login."),
+    DIDA_TOKEN:lang("个人 API 口令无效或已过期，请在滴答清单网页版核对。","Invalid or expired personal API token. Check the Dida365 web app."),
+    DIDA_ACCOUNT:lang("请使用原滴答账号和口令。更换账号请新建清单。","Use the original Dida365 account and token. Create another list to switch accounts."),
+    DIDA_DUPLICATE:lang("该滴答清单已绑定，请在对应的本机清单上同步。","This Dida365 list is already linked. Sync its existing local list."),
+    DIDA_UNCERTAIN:lang("创建结果未知，已暂停重试。请在滴答核对后处理清单冲突。","Creation was not confirmed. Retries paused. Check Dida365 before resolving the conflict."),
+    DIDA_PROJECT:lang("找不到已绑定的滴答清单，请核对清单和访问权限。","Dida365 list unavailable. Check the list and its access settings."),
+    DIDA_REPEAT:repeatHelp(),
+    DIDA_MOVED:lang("任务已移出这份滴答清单，请核对后处理冲突。","A task moved out of this Dida365 list. Review the conflict."),
+    DIDA_HISTORY:lang("未能完整读取滴答清单的完成记录，请稍后重试。","Could not read the full Dida365 completion history. Try again later."),
     DAV_ETAG:lang("服务器缺少强 ETag，已暂停","Strong ETag required"),
     DAV_HIERARCHY:lang("父子任务关系有冲突，请核对数据","Check for missing parents or cycles"),
     DAV_TASK:lang("任务格式异常，请检查任务内容。","Check the task format."),
@@ -529,7 +568,7 @@ window.onSync=code=>{
     DAV_SAVE:lang("设备未能保存结果，请重新打开应用核对。","Could not save changes. Reopen the app to review them.")
   };
   if(code==="CANCEL")return;
-  if((code==="OK"||code==="DAV_LOGIN_UNSAVED")&&state.lists.some(l=>l.tasks.some(r=>"_davRemote" in r))){
+  if((code==="OK"||code==="DAV_LOGIN_UNSAVED")&&listBy(id)?.tasks.some(r=>"_davRemote" in r)){
     tab="lists";filter="";render();toast(lang("请在清单中处理冲突","Review conflicts under Lists"));return;
   }
   toast(messages[code]||lang("同步失败，未确认的修改可重试。","Sync failed. Retry pending changes.")+(/^DAV_HTTP_\d{3}$/.test(code)?" HTTP "+code.slice(-3):""));
@@ -588,7 +627,9 @@ document.addEventListener("click",e=>{
     case "delete":return del(key);
     case "remove":if(update(s=>{const [l,r]=pair(key,s);T.remove(l,r.uid);})){close(true);render();}return;
     case "toggle":{
-      if("_davRemote" in pair(key)[1])return conflicts(pair(key)[0].id);
+      const [list,record]=pair(key);
+      if("_davRemote" in record)return conflicts(list.id);
+      if(isDida(list)&&record.task.repeatFlag)return toast(repeatHelp());
       const openDay=$("#sheet .calendar-day .fields");
       const offset=openDay?.scrollTop;
       if(!update(s=>{const t=pair(key,s)[1].task;t.status=t.status===0?2:0;}))return;

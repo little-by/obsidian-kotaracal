@@ -16,10 +16,16 @@ async function regularFile(path) {
   return bytes;
 }
 const json = async path => JSON.parse((await regularFile(path)).toString());
-const { id, version, minAppVersion } = await json("manifest.json");
+const { id, version, name, author, description, minAppVersion, isDesktopOnly, fundingUrl } = await json("manifest.json");
 const pkg = await json("package.json");
 const lock = await json("package-lock.json");
 assert.equal(id, "kotaracal");
+assert.equal(name, "KotaraCal");
+assert(author?.trim(), "Missing public author");
+assert(description?.trim() && description.length <= 250 && description.endsWith("."), "Check community description");
+assert.match(minAppVersion, /^\d+\.\d+\.\d+$/);
+assert.equal(typeof isDesktopOnly, "boolean");
+assert.equal(fundingUrl, "https://buymeacoffee.com/little_by");
 assert.match(version, /^\d+\.\d+\.\d+$/);
 for (const record of [pkg, lock, lock.packages[""]]) {
   assert.equal(record.name, id);
@@ -41,7 +47,7 @@ const sources = [
   "LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md", "RELEASING.md",
   "package.json", "package-lock.json", "manifest.json", "versions.json", "tsconfig.json",
   "build.mjs", "scripts/release.mjs", "preview.png", "preview/english.png",
-  "preview/build.mjs", "preview/preview.ts", "preview/preview.css", "preview/preview.html",
+  "preview/build.mjs", "preview/icons.ts", "preview/preview.ts", "preview/preview.css", "preview/preview.html",
   ...await filesIn("src", /^[a-z][a-z0-9-]*\.(?:ts|css)$/),
   ...await filesIn("tests", /^[a-z][a-z0-9-]*\.test\.ts$/),
 ].sort();
@@ -77,6 +83,16 @@ for (const path of new Set([...sources, ...plugin, "preview.html"])) {
   }
   files.set(path, bytes);
 }
+
+for (const path of ["README.md", "README.zh-CN.md"]) {
+  const readme = files.get(path).toString();
+  for (const service of ["CalDAV", "WebDAV", "滴答清单", fundingUrl, "PRIVACY", "LICENSE"]) {
+    assert(readme.includes(service), "Missing public disclosure in " + path + " (" + service + ")");
+  }
+}
+const imports = [...files.get("main.js").toString().matchAll(/\brequire\(["']([^"']+)["']\)/g)];
+if (!isDesktopOnly) assert.deepEqual([...new Set(imports.map(match => match[1]))], ["obsidian"],
+  "Review external dependencies for mobile support");
 
 function archive(folder, names) {
   const entries = Object.fromEntries(names.map(name => [folder + "/" + name, files.get(name)]));

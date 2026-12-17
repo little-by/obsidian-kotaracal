@@ -1,4 +1,6 @@
 import { t } from "./i18n";
+import { assertEditorSaved } from "./editor-snapshot";
+import { hasControlChars } from "./text-safety";
 import type { App, MarkdownView, TFile } from "obsidian";
 import type { Task } from "./model";
 import { same } from "./merge";
@@ -18,7 +20,10 @@ export interface DescriptionSnapshot {
 function cachedIds(app: App, file: TFile): string[] {
   const data = app.metadataCache.getFileCache(file)?.frontmatter;
   if (!data) return [];
-  return noteIdKeys.map(key => data[key]).filter((id): id is string => typeof id === "string" && !!id);
+  return noteIdKeys.flatMap(key => {
+    const id: unknown = data[key];
+    return typeof id === "string" && id ? [id] : [];
+  });
 }
 
 export function noteId(app: App, file: TFile): string | undefined {
@@ -29,7 +34,8 @@ export function noteId(app: App, file: TFile): string | undefined {
 const reserved = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 
 function noteName(title: string) {
-  const clean = title.replace(/[\\/:*?"<>|#^\[\]\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim();
+  const text = hasControlChars(title) ? Array.from(title, c => hasControlChars(c) ? " " : c).join("") : title;
+  const clean = text.replace(/[\\/:*?"<>|#^[\]]/g, " ").replace(/\s+/g, " ").trim();
   const name = Array.from(clean).slice(0, 60).join("").replace(/^\.+|[. ]+$/g, "").trim() || t("未命名任务", "Untitled task");
   return reserved.test(name) ? "_" + name : name;
 }
@@ -72,7 +78,7 @@ export class TaskNotes {
   private async ensureFolder(folder: string): Promise<string> {
     const { vault } = this.app;
     const parts = folder.replace(/\\/g, "/").split("/").filter(Boolean);
-    if (parts.some(part => /^\.|\.$|[:*?"<>|\x00-\x1f]/.test(part) ||
+    if (parts.some(part => hasControlChars(part) || /^\.|\.$|[:*?"<>|]/.test(part) ||
         part.trim() !== part || reserved.test(part))) {
       throw new Error(t("请在设置中选择库内有效的任务笔记文件夹。", "Choose a valid task note folder in your vault in settings."));
     }
@@ -134,6 +140,7 @@ export class TaskNotes {
       if (file.path !== path || vault.getFileByPath(path) !== file) {
         throw new Error(t("笔记已移动或替换，已停止更新双链。", "The note was moved or replaced. Updates to parent and subtask links stopped."));
       }
+      assertEditorSaved(this.app, file, current);
       return current === source ? updated : updateLinks(current, id, links);
     });
   }
@@ -154,6 +161,7 @@ export class TaskNotes {
     const unchanged = () => file.path === path && vault.getFileByPath(path) === file;
     if (!unchanged()) throw new Error(t("笔记已移动或替换，请重新打开。", "The note was moved or replaced. Open it again."));
     const original = await vault.read(file);
+    assertEditorSaved(this.app, file, original);
     const actual = descriptionSnapshot(original, task);
     if (snapshot.mode !== actual.mode || snapshot.contentKey !== actual.contentKey ||
       snapshot.body !== actual.body || snapshot.content !== actual.content ||
@@ -180,6 +188,7 @@ export class TaskNotes {
           "The note changed while switching sources. The latest content was kept. Try again.",
         ));
       }
+      assertEditorSaved(this.app, file, value);
       return converted.source;
     });
     return result;
@@ -189,12 +198,18 @@ export class TaskNotes {
     if (file.extension !== "md") throw new Error(t("只能关联 Markdown 笔记。", "Only Markdown notes can be linked."));
     const existing = await this.locate(task.id);
     if (existing) throw new Error(t(`此任务已关联到 ${existing.path}。`, `This task is already linked to ${existing.path}.`));
-    await this.app.vault.process(file, source => bindNote(source, task));
+    await this.app.vault.process(file, source => {
+      assertEditorSaved(this.app, file, source);
+      return bindNote(source, task);
+    });
     this.index?.set(task.id, [file]);
   }
 
   async write(file: TFile, previous: Task, next: Task): Promise<void> {
-    await this.app.vault.process(file, source => updateNote(source, previous, next));
+    await this.app.vault.process(file, source => {
+      assertEditorSaved(this.app, file, source);
+      return updateNote(source, previous, next);
+    });
     if (previous.id !== next.id) {
       this.index?.delete(previous.id);
       this.index?.set(next.id, [file]);

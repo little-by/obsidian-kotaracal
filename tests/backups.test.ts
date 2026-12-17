@@ -215,8 +215,10 @@ test("Reject paths outside the vault and never read plugin settings as a note", 
   const f = fixture();
   await assert.rejects(backupBatch(f.app, "native", [], ["../private.md"]), /备份/);
   await assert.rejects(backupBatch(f.app, "native", [], [".obsidian/plugins/kotaracal/data.json"]), /备份/);
-  f.vault.configDir = "../other";
-  await assert.rejects(backupBatch(f.app, "sync", [{ task }]), /备份/);
+  for (const path of ["../other", ".obsi\u007fdian", "abc\u001fxyz"]) {
+    f.vault.configDir = path;
+    await assert.rejects(backupBatch(f.app, "sync", [{ task }]), /备份/);
+  }
   assert.equal(f.data.size, 0);
   assert.deepEqual(f.reads, []);
 });

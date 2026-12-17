@@ -76,6 +76,10 @@ em{font-style:normal;padding:0 5px}
 .listCard{padding:6px 13px 13px;margin:13px 0}
 .listCard .line+.line{padding-top:9px;border-top:1px solid var(--line)}
 .source{display:block;margin-top:1px;color:var(--accent)}
+.verify-dida{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--accent);font-size:15px}
+.conflict-review footer{flex:none}
+.conflict-review footer button{flex:1;min-width:0;padding-inline:8px}
+.conflict-review footer button:disabled{opacity:.55;cursor:default}
 .pick{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
 .pick span{min-width:0}
 .c1{color:#157d63;background:#d7f2e9}.c2{color:#ac5330;background:#ffeadb}.c3{color:#3a71ac;background:#d9edff}

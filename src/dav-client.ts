@@ -1,4 +1,9 @@
 import { t } from "./i18n";
+import { hasControlChars } from "./text-safety";
+
+export function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
 
 export type DavKind = "caldav" | "webdav";
 export type DavRequest = (request: {
@@ -28,7 +33,7 @@ function invalidUrl(): never {
 // Validate the raw segments *before* URL removes dot segments or normalizes
 // backslashes. A server-supplied href never chooses a new credential target.
 function address(input: string, base?: URL) {
-  if (!input || input.length > 8192 || /[?#\\\x00-\x1f\x7f]/.test(input) ||
+  if (!input || input.length > 8192 || hasControlChars(input) || /[?#\\]/.test(input) ||
     /^\/\//.test(input) || /^[a-z][\w+.-]*:/i.test(input) && !/^https?:\/\/[^/]/i.test(input)) invalidUrl();
   const authority = /^https?:\/\/([^/]+)/i.exec(input)?.[1];
   if (authority?.includes("@") || (!base && !authority)) invalidUrl();
@@ -37,7 +42,7 @@ function address(input: string, base?: URL) {
     if (path.includes("//")) invalidUrl();
     for (const part of path.split("/")) {
       const name = decodeURIComponent(part);
-      if (name === "." || name === ".." || /[\/\\\x00-\x1f\x7f]|%[\da-f]{2}/i.test(name)) invalidUrl();
+      if (name === "." || name === ".." || hasControlChars(name) || /[/\\]|%[\da-f]{2}/i.test(name)) invalidUrl();
     }
     const url = new URL(input, base);
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
@@ -165,7 +170,7 @@ export class DavClient {
     private readonly request: DavRequest) {
     if (kind !== "caldav" && kind !== "webdav") throw new Error(t("DAV 类型无效。", "Invalid DAV type."));
     this.base = new URL(collectionUrl(url));
-    if (!username.trim() || !password || username.includes(":") || /[\x00-\x1f\x7f]/.test(username + password)
+    if (!username.trim() || !password || username.includes(":") || hasControlChars(username + password)
       || username.length + password.length > 4096) {
       throw new Error(t("请检查 DAV 用户名和应用密码。", "Check your DAV username and app password."));
     }
@@ -174,19 +179,22 @@ export class DavClient {
 
   private async send(url: string, method: string, allowed: number[], headers: Record<string, string>, body?: string) {
     let response;
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Obsidian's main window owns both timer operations, even if a popout
+    // closes while waiting. The standalone transport tests run without a DOM.
+    const timers = typeof window === "undefined" ? { setTimeout, clearTimeout } : window;
+    let timer: ReturnType<typeof timers.setTimeout> | undefined;
     try {
       // The host transport has no AbortSignal. Bound the time it can block
       // other lists, and never retry a write until the next checked inventory.
       response = await Promise.race([
         this.request({ url, method, throw: false, body,
           headers: { Authorization: this.authorization, "Cache-Control": "no-cache", ...headers } }),
-        new Promise<never>((_, reject) => { timer = setTimeout(reject, 45_000); }),
+        new Promise<never>((_, reject) => { timer = timers.setTimeout(reject, 45_000); }),
       ]);
     } catch {
       throw new Error(t("无法连接 DAV 服务器，请检查网络和地址。", "Could not reach the DAV server. Check the network and URL."));
     } finally {
-      clearTimeout(timer);
+      timers.clearTimeout(timer);
     }
     if (!allowed.includes(response.status)) throw httpError(response.status);
     return response;

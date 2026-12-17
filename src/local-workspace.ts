@@ -11,6 +11,16 @@ type Profile = Pick<State, "entries" | "projects" | "folder" | "defaultProject" 
   "syncMethod" | "nativeEnabled" | "nativePath" | "nativeProject" | "uploads" | "interval" | "didaInbox">;
 type Cache = State & { local?: Profile };
 
+// Only accept the expected root shape. Source IDs and list membership are
+// checked separately by localWorkspace before any data is written.
+export function isWorkspaceCache(value: unknown): value is Cache {
+  if (!value || typeof value !== "object") return false;
+  const record = value as Record<string, unknown>;
+  return Array.isArray(record.entries) && Array.isArray(record.projects) &&
+    (record.language == null || ["auto", "en", "zh"].some(lang => record.language === lang)) &&
+    (record.secretId == null || typeof record.secretId === "string");
+}
+
 function invalid(): never {
   throw new Error(t("任务缓存中的清单来源异常，未覆盖原有数据。", "Inconsistent list sources in the cache. Your data was left unchanged."));
 }

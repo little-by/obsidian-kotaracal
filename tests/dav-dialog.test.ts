@@ -25,7 +25,8 @@ function fixture(context: TestContext, kind: DavInput["kind"], lang: "zh" | "en"
       this.append(el);
       return el;
     },
-    createDiv(this: HTMLElement, cls: string) { return this.createEl("div", { cls }); },
+    createDiv(this: HTMLElement, opts?: DomElementInfo | string) { return this.createEl("div", typeof opts === "string" ? { cls: opts } : opts); },
+    createSpan(this: HTMLElement, opts?: DomElementInfo | string) { return this.createEl("span", typeof opts === "string" ? { cls: opts } : opts); },
     empty(this: HTMLElement) { this.replaceChildren(); },
     setText(this: HTMLElement, value: string) { this.textContent = value; },
   });
@@ -70,8 +71,30 @@ function fixture(context: TestContext, kind: DavInput["kind"], lang: "zh" | "en"
     password.value = "example";
     return { url, password, consent };
   }
-  return { window, doc, lists, button, fill, tests, saves, close: () => modal.close(), closed: () => closed };
+  return { window, doc, lists, actions, button, fill, tests, saves, close: () => modal.close(), closed: () => closed };
 }
+
+test("A failed async DAV read reports the error, releases the controls and keeps consent disabled", async context => {
+  const f = fixture(context, "webdav", "en");
+  const { consent } = f.fill();
+  const read = f.button("Test read access");
+  const retry = f.actions.test;
+  f.actions.test = async () => { await tick(); throw new Error("Read failed"); };
+  read.click();
+  assert.ok(read.disabled);
+  await tick();
+  assert.equal(f.doc.querySelector('[role="alert"]')!.textContent, "Read failed");
+  assert.equal(read.disabled, false);
+  assert.equal(consent.checked, false);
+  assert.ok(f.button("Save and enable").hidden);
+  f.actions.test = retry;
+  read.click();
+  await tick();
+  assert.equal(f.doc.querySelector('[role="alert"]')!.textContent, "");
+  assert.ok(f.button("Save and enable").disabled);
+  assert.equal(f.saves.length, 0);
+  f.close();
+});
 
 test("WebDAV ignores other protocols and invalidates approval when the tested details change", async context => {
   const f = fixture(context, "webdav", "en");

@@ -50,7 +50,7 @@ export async function refreshLinks(entries: readonly Entry[], notes: TaskNotes):
     try {
       const file = await notes.locate(id, entry.path);
       if (!file) continue;
-      if ((parentId || parents.has(id)) && /[#^|\[\]\r\n]/.test(file.path)) {
+      if ((parentId || parents.has(id)) && /[#^|[\]\r\n]/.test(file.path)) {
         throw new Error(t(
           "路径含有无法用于双链的字符，请改名后重试。",
           "The path contains characters that cannot be used in links. Rename the file or folder and try again.",

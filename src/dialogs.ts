@@ -1,4 +1,4 @@
-import { App, Modal, Setting, type DropdownComponent } from "obsidian";
+import { App, Modal, Notice, Setting, type DropdownComponent } from "obsidian";
 import type { DavKind } from "./dav-client";
 import { canMove, dav, didaList, listLabel } from "./routing";
 import { DIDA_ENABLED, localList } from "./features";
@@ -16,16 +16,18 @@ import type { Leftover } from "./leftovers";
 import { labels, differences, type Field } from "./merge";
 import { hasProblem, historyDays, message, pending, type Entry, type State, type FileAction } from "./sync";
 
-function button(parent: HTMLElement, label: string, action: () => void, primary = false) {
+function button(parent: HTMLElement, label: string, action: () => void | Promise<void>, primary = false) {
   const el = parent.createEl("button", { text: label, type: "button" });
   if (primary) el.addClass("mod-cta");
-  el.onclick = action;
+  el.onclick = () => {
+    action()?.catch(() => new Notice(t("操作失败，请重试。", "The operation failed. Try again.")));
+  };
   return el;
 }
 
 function field(parent: HTMLElement, caption: string) {
   const label = parent.createEl("label", { cls: "dida-field" });
-  label.createEl("span", { text: caption });
+  label.createSpan({ text: caption });
   return label;
 }
 
@@ -68,7 +70,7 @@ class UploadReviewDialog extends Modal {
       const label = section.createEl("label", { cls: "dida-check" });
       const input = label.createEl("input", { type: "checkbox" });
       input.dataset.upload = scope;
-      label.createEl("span", { text: caption });
+      label.createSpan({ text: caption });
       choices.push(input);
     };
     if (DIDA_ENABLED && this.review.resumeCount) {
@@ -211,7 +213,7 @@ export class ConfirmRemoval extends Modal {
     confirm.addClass("mod-warning");
     if (include) {
       confirm.disabled = true;
-      include.onchange = () => { confirm.disabled = !include!.checked; };
+      include.onchange = () => { confirm.disabled = !include.checked; };
     }
   }
   onClose() { this.contentEl.empty(); }
@@ -411,8 +413,10 @@ export class DescriptionDialog extends Modal {
     const { body, content, mode, contentKey } = this.snap;
     const enabled = mode === "body";
     this.contentEl.createEl("p", { text: this.path });
+    // Count Unicode code points without copying a long note into an array.
+    const points = body[Symbol.iterator]();
     let characters = 0;
-    for (const _ of body) characters++;
+    while (!points.next().done) characters++;
     const count = characters.toLocaleString(locale());
     this.contentEl.createEl("p", { cls: "dida-help", text: t(
       `当前正文约 ${count} 个字符。长篇笔记可切到属性同步，在 ${contentKey} 中填写摘要，完整正文留在本地。`,
@@ -592,7 +596,7 @@ export function settings(el: HTMLElement, prefs: Preferences, done: () => void) 
     "background", background, path => { background = path; preview(); });
   new Setting(el).setName(t("背景可见度", "Background opacity"))
     .setDesc(t("数值越大越清晰，调至 0 隐藏图片。", "Increase the value to make the image clearer. Set it to 0 to hide it."))
-    .addSlider(input => input.setLimits(0, 100, 5).setValue(backgroundOpacity).setDynamicTooltip().onChange(value => { backgroundOpacity = value; preview(); }));
+    .addSlider(input => input.setLimits(0, 100, 5).setValue(backgroundOpacity).onChange(value => { backgroundOpacity = value; preview(); }));
   const sample = el.createDiv("dida-cal dc-sample");
   sample.setAttribute("aria-hidden", "true");
   const board = sample.createDiv("dc-board");
@@ -702,10 +706,10 @@ export function settings(el: HTMLElement, prefs: Preferences, done: () => void) 
     didaPanel.createEl("p", { cls: "dida-help", text: t(
       "检测到之前的连接记录。点下方按钮将从本机密钥库读取口令并验证账号，确认后恢复同步。也可在上方填写原账号的新口令并保存设置。",
       "A previous connection was found. Use the button below to read the saved token from this device and verify the account, or enter a new token for the same account and save settings.") });
-    button(didaPanel.createDiv("dida-controls"), t("使用已保存的口令重新连接", "Reconnect with saved token"), () => void apply("resume"));
+    button(didaPanel.createDiv("dida-controls"), t("使用已保存的口令重新连接", "Reconnect with saved token"), () => apply("resume"));
   }
-  if (DIDA_ENABLED && connected && didaPanel) button(didaPanel.createDiv("dida-controls"), t("断开滴答清单", "Disconnect Dida365"), () => void apply("disconnect"));
-  button(controls, t("保存设置", "Save settings"), () => void apply("save"), true);
+  if (DIDA_ENABLED && connected && didaPanel) button(didaPanel.createDiv("dida-controls"), t("断开滴答清单", "Disconnect Dida365"), () => apply("disconnect"));
+  button(controls, t("保存设置", "Save settings"), () => apply("save"), true);
 }
 
 export class SettingsDialog extends Modal {
@@ -732,7 +736,7 @@ export class LeftoversDialog extends Modal {
       const picker = removalPicker(group, "ask", item.path);
       const error = group.createDiv("dida-error");
       const actions = group.createDiv("dida-controls");
-      button(actions, t("查看文件", "View file"), () => { this.close(); void this.app.workspace.getLeaf("tab").openFile(item.file); });
+      button(actions, t("查看文件", "View file"), () => { this.close(); return this.app.workspace.getLeaf("tab").openFile(item.file); });
       const run = button(actions, t("确认处理", "Confirm action"), async () => {
         if (!picker.value) return error.setText(t("请选择处理方式。", "Choose an action."));
         run.disabled = true;

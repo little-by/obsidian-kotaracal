@@ -272,6 +272,9 @@ export class DidaApi {
         "A list with this name already exists. Sync to check or choose another name.",
       ), 409);
     }
+    // List edits can run outside a sync. Some servers omit the Inbox from
+    // /project, so the list read alone may not have checked the saved account.
+    if (this.expectedInbox && this.expectedInbox !== "inbox") await this.identifyInbox();
     const body: Row = current ? {} : { kind: "TASK", viewMode: "list" };
     if (rename) body.name = name;
     if (recolor) body.color = color;

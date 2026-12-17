@@ -120,6 +120,48 @@ function props(source: string) {
   return parse(source.split(/^---\r?$/m)[1]) as Record<string, unknown>;
 }
 
+test("任一分屏有未保存修改时不绑定、不回写任务或双链，保存后可重试", async () => {
+  const { app, add, tabs, notes } = fakeApp();
+  const store = new TaskNotes(app);
+  const file = add("编辑中.md", "初稿");
+  let buffer = "修改中的草稿";
+  const source = (getValue: () => string) => ({ view: { file, getMode: () => "source", editor: { getValue } } });
+  tabs.push(source(() => file.source), source(() => buffer));
+  await assert.rejects(store.bind(file, task), /保存笔记再重试/);
+  assert.equal(file.source, "初稿");
+  file.source = buffer;
+  await store.bind(file, task);
+  const original = file.source;
+  buffer = original + "\n尚未保存";
+  const next = { ...task, title: "其他设备改名" };
+  await assert.rejects(store.write(file, task, next), /保存笔记再重试/);
+  await assert.rejects(store.writeLinks(file, task.id, { children: ["[[子任务]]"] }), /保存笔记再重试/);
+  await assert.rejects(store.switchMode(file, task, "body", "task", await store.description(file, task)), /保存笔记再重试/);
+  assert.equal(notes.size, 1, "切换中止前也不应生成备份文件");
+  assert.equal(file.source, original);
+  file.source = "\uFEFF" + buffer.replace(/\n/g, "\r\n");
+  await store.write(file, task, next);
+  assert.equal((await store.read(file, next)).title, next.title);
+  assert.ok(file.source.endsWith("尚未保存"));
+});
+
+test("切换描述来源时，备份完成后再次检查编辑器的内容", async () => {
+  const { app, add, tabs } = fakeApp();
+  const store = new TaskNotes(app);
+  const original = newNote(task) + "本地正文";
+  const file = add("切换.md", original);
+  let text = original;
+  const view = { file, getMode: () => "source", editor: { getValue: () => text } };
+  tabs.push({ view });
+  const create = app.vault.create;
+  app.vault.create = async (...args) => {
+    text += "新编辑";
+    return create(...args);
+  };
+  await assert.rejects(store.switchMode(file, task, "body", "task", await store.description(file, task)), /保存笔记再重试/);
+  assert.equal(file.source, original);
+});
+
 test("New task properties are independent of a task's remote identity", () => {
   for (const projectId of ["local:inbox", "dav:work", "inbox"]) {
     const record = { ...task, projectId };
@@ -446,12 +488,14 @@ test("支持移动重命名，重复 ID 有明确错误，旧路径的其他笔�
 test("屏蔽不合法文件夹、路径跳转与 Windows 保留文件名", async () => {
   const { app, notes } = fakeApp();
   const lookup = new TaskNotes(app);
-  for (const folder of ["../上级", ".obsidian/plugins", "盘符:/目录", "a/../b"]) {
+  for (const folder of ["../上级", ".obsidian/plugins", "盘符:/目录", "a/../b", "a\u001fb", "a\u007fb"]) {
     await assert.rejects(lookup.open(task, folder), /文件夹/);
   }
   const file = await lookup.open({ ...task, title: "../CON:*?" }, "任务");
   assert.equal(file.path, "任务/_CON.md");
-  assert.equal(notes.size, 1);
+  const safe = await lookup.open({ ...task, id: "second", title: "甲[\u0000乙]\u007f丙" }, "任务");
+  assert.equal(safe.path, "任务/甲 乙 丙.md");
+  assert.equal(notes.size, 2);
 });
 
 test("显式绑定无属性、空属性、带 BOM 或 CRLF 的原笔记，完整保留正文", async () => {

@@ -4,6 +4,7 @@ import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { syncDav } from "../../src/dav-sync.ts";
+import { DidaApi } from "../../src/api.ts";
 import "../app/src/main/assets/tasks.js";
 
 const root=fileURLToPath(new URL("../build",import.meta.url));
@@ -103,4 +104,59 @@ for (const kind of ["webdav","caldav"]) {
   assert.equal(row(a).task.content,"手机版本");
   assert.deepEqual(Object.keys(files).sort(),[storage(a),storage(b)].sort());
   console.log(kind+" Android → Obsidian → Android: hierarchy, dates, Markdown, status, checklists, metadata and conflict passed.");
+}
+
+// Both clients operate on the same simulated Dida365 wire records. No HTTP.
+{
+  let version=0, files={}, mobile=Tasks.list("Dida fixture");
+  const parent=Tasks.doc("读书会","2027-04-15");
+  const child=Tasks.doc("整理摘录","2027-04-15T14:00",parent.uid);
+  child.task.items.push({id:Tasks.uid(),title:"第二章",status:0});
+  child.task.content="**讨论题**\n第一题";
+  mobile.tasks.push(child,parent);
+  function phone(){
+    const p=spawnSync(java,["-cp",cls,"app.kotaracal.mobile.Interop"],
+      {encoding:"utf8",input:JSON.stringify({kind:"dida",version,files,mobile})+"\n"});
+    assert.equal(p.status,0,p.stderr||String(p.error));
+    ({version,files,mobile}=JSON.parse(p.stdout));
+    assert.doesNotMatch(JSON.stringify(files),/remind|_dav|_dida|Dida fixture/);
+  }
+  const api=new DidaApi("fixture",async ({url,method,body})=>{
+    const path=new URL(url).pathname.replace(/^\/open\/v1/,"");
+    const id=path.split("/").at(-1);
+    let response;
+    if(method==="GET"&&path.startsWith("/project/p1/task/"))response=files[id];
+    else if(method==="POST"&&path.startsWith("/task/"))response=Object.assign(files[id],JSON.parse(body));
+    else if(method==="POST"&&path.endsWith("/complete"))files[path.split("/").at(-2)].status=2;
+    else throw Error("Unexpected route");
+    return {status:response?200:204,text:response?JSON.stringify(response):""};
+  });
+  phone();
+  const p=await api.get("p1","new1"), c=await api.get("p1","new2");
+  assert.equal(p.dueDate,parent.task.dueDate);
+  assert.equal(c.dueDate,child.task.dueDate);
+  assert.equal(c.content,child.task.content);
+  assert.equal(c.parentId,p.id);
+  assert.equal(c.items[0].title,"第二章");
+  await api.update({...c,content:"来自笔记",items:[{...c.items[0],status:1}]});
+  await api.complete("p1",c.id);
+  phone();
+  const row=uid=>mobile.tasks.find(r=>r.uid===uid);
+  assert.equal(row(child.uid).task.content,"来自笔记");
+  assert.equal(row(child.uid).task.status,2);
+  assert.equal(row(child.uid).task.items[0].status,1);
+  assert.equal(row(child.uid).parentUid,parent.uid);
+  row(child.uid).task.status=0;
+  row(child.uid).task.dueDate="2027-04-16T08:25";
+  phone();
+  const reopened=await api.get("p1",c.id);
+  assert.equal(reopened.status,0);
+  assert.equal(reopened.dueDate,"2027-04-16T08:25");
+  await api.update({...p,title:"Desktop"});
+  row(parent.uid).task.title="Mobile";
+  phone();
+  assert.equal(mobile._davConflicts,1);
+  assert.equal(row(parent.uid)._davRemote.task.title,"Desktop");
+  assert.equal(row(parent.uid).task.title,"Mobile");
+  console.log("Dida365 Android → Obsidian → Android: dates, checklist, content, hierarchy, completion, reopening and conflict passed.");
 }

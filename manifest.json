@@ -3,7 +3,8 @@
   "name": "KotaraCal",
   "version": "0.10.0",
   "minAppVersion": "1.11.4",
-  "description": "本地任务日历，关联笔记和复选框，支持滴答清单、CalDAV 和 WebDAV 同步。 Local calendar for tasks, notes and checkboxes with optional Dida365, CalDAV and WebDAV sync.",
+  "description": "Plan tasks on a calendar, link them to Markdown notes, and optionally sync with Dida365, CalDAV, or WebDAV.",
   "author": "KotaraCal contributors",
+  "fundingUrl": "https://buymeacoffee.com/little_by",
   "isDesktopOnly": false
 }

@@ -1,4 +1,5 @@
 import { localZone } from "./api-dates";
+import { isJsonObject } from "./dav-client";
 import { t } from "./i18n";
 import type { ChecklistItem, Task } from "./model";
 
@@ -16,7 +17,7 @@ function check(ok: unknown): asserts ok {
 }
 
 const escapeText = (s: string) => s.replace(/[\\;,]/g, "\\$&").replace(/\r\n?|\n/g, "\\n");
-const unescapeText = (s: string) => s.replace(/\\([\\;,nN])/g, (_, c) => /[nN]/.test(c) ? "\n" : c);
+const unescapeText = (s: string) => s.replace(/\\([\\;,nN])/g, (_, c: string) => /[nN]/.test(c) ? "\n" : c);
 
 // Fold by UTF-8 bytes, including the space that introduces a continuation.
 function fold(line: string) {
@@ -124,18 +125,20 @@ function items(value: string): ChecklistItem[] {
   try { rows = JSON.parse(value); } catch { check(false); }
   check(Array.isArray(rows));
   const ids = new Set<string>();
-  for (const row of rows) {
-    check(row && typeof row.id === "string" && /^[\w-]+$/.test(row.id) && !ids.has(row.id));
-    ids.add(row.id);
-    check(typeof row.title === "string" && row.title.trim() && [0, 1].includes(row.status));
+  return rows.map((row: unknown) => {
+    check(isJsonObject(row));
+    const { id, title, status } = row;
+    check(typeof id === "string" && /^[\w-]+$/.test(id) && !ids.has(id));
+    ids.add(id);
+    check(typeof title === "string" && title.trim() && (status === 0 || status === 1));
     for (const [key, item] of Object.entries(row)) {
       if (key === "id" || key === "title" || key === "status") continue;
       if (key === "sortOrder") check(Number.isFinite(item));
       else if (key === "isAllDay") check(typeof item === "boolean");
       else check(["timeZone", "startDate", "completedTime"].includes(key) && typeof item === "string");
     }
-  }
-  return rows;
+    return { ...row, id, title, status };
+  });
 }
 
 const formats = new Map<string, Intl.DateTimeFormat>();

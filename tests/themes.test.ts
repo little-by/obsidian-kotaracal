@@ -61,7 +61,7 @@ test("本库图片和矢量图按实际文件解析，不能把任意地址作�
   assert.equal(resolveBackground(vault, ""), "");
   assert.equal(resolveBackground(vault, path.replace("/", "\\")), resource);
   assert.throws(() => resolveBackground(vault, "附件/不存在.svg"), /找不到/);
-  for (const bad of ["../wall.svg", "附件/../wall.svg", "/wall.png", "wall.svg.md", "wall.md",
+  for (const bad of ["../wall.svg", "附件/../wall.svg", "/wall.png", "wall.svg.md", "wall.md", "x\u007f.svg",
     "http://site/wall.jpg", "//site/wall.png", "data:text/html,foo.svg", ".obsidian/test.png", "C:\\foo.jpg"]) {
     assert.equal(isBackgroundFile(bad), false);
     assert.throws(() => resolveBackground(vault, bad), /库内/);
@@ -100,7 +100,7 @@ test("拒绝非本地 URI 和夹带 CSS 的背景参数，保留所选主题", t
   t.after(() => window.close());
   const main = window.document.querySelector("main")!;
   for (const backgroundUrl of ["https://example.org/a.svg", "javascript:alert(1)", "data:image/svg+xml,<svg/>",
-    "file:///tmp/image.jpg", "app://local/a.jpg\"); color: red; /*", "app://local/a.jpg\ninvalid"]) {
+    "file:///tmp/image.jpg", "app://local/a.jpg\"); color: red; /*", "app://local/a.jpg\ninvalid", "app://local/a\u007f.jpg"]) {
     applyTheme(main, { theme: "midnight", backgroundUrl });
     assert.equal(main.dataset.dcTheme, "midnight");
     assert.equal(main.dataset.dcWallpaper, undefined);

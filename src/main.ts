@@ -3,7 +3,7 @@ import {
 } from "obsidian";
 import { setLanguage, t } from "./i18n";
 import { DIDA_ENABLED, LOCAL_INBOX, localList } from "./features";
-import { localWorkspace } from "./local-workspace";
+import { isWorkspaceCache, localWorkspace } from "./local-workspace";
 import { DidaApi } from "./api";
 import { DavAccounts } from "./dav-account";
 import { manageDav } from "./dav-dialog";
@@ -120,11 +120,12 @@ export default class DidaPlugin extends Plugin {
   private nativeRescan = false;
 
   async onload() {
-    const data = await this.loadData();
-    setLanguage(data?.language, getLanguage());
-    if (data != null && (!Array.isArray(data.entries) || !Array.isArray(data.projects))) {
+    const data: unknown = await this.loadData();
+    setLanguage("auto", getLanguage());
+    if (data != null && !isWorkspaceCache(data)) {
       throw new Error(t("KotaraCal 缓存格式错误，未覆盖原有数据。", "KotaraCal could not read the cache. Your data was left unchanged."));
     }
+    setLanguage(data?.language, getLanguage());
     this.local = localWorkspace(data, DIDA_ENABLED);
     this.dormant = this.local.dormant;
     this.state = this.local.state;
@@ -161,7 +162,7 @@ export default class DidaPlugin extends Plugin {
     this.addCommand({ id: "new", name: t("新建任务", "New task"), callback: () => this.actions.create(localDay(new Date())) });
     this.addCommand({ id: "new-project", name: t("新建清单", "New list"), callback: () => this.projectDialog() });
     this.addCommand({ id: "sync", name: t("立即双向同步", "Sync now"), callback: () => this.sync(true) });
-    this.addCommand({ id: "issues", name: t("处理同步冲突", "Resolve sync conflicts"), callback: this.actions.issues });
+    this.addCommand({ id: "issues", name: t("处理同步冲突", "Resolve sync conflicts"), callback: () => this.actions.issues() });
     this.addCommand({ id: "leftovers", name: t("检查遗留的任务笔记", "Review orphaned task notes"), callback: this.leftovers });
     this.addCommand({ id: "note-description", name: t("设置当前笔记与任务描述的同步方式", "Choose how this note syncs with its task description"), checkCallback: checking => {
       const file = this.app.workspace.getActiveFile();
@@ -276,7 +277,12 @@ export default class DidaPlugin extends Plugin {
     return next;
   }
 
-  private persist = () => this.saveData(this.local.cache());
+  // A queued sync can finish after the vault reloads. Never let an old
+  // instance replace the next instance's cache with a stale checkpoint.
+  private persist = async (candidate = this.state) => {
+    if (this.closed) throw new SaveFailure(t("插件已停用，已停止写入。", "Plugin unloaded. Writes stopped."));
+    await this.saveData(this.local.cache(candidate));
+  };
 
   private async backupSync() {
     const ordinary = this.state.entries.filter(item => !item.checkbox);
@@ -341,6 +347,7 @@ export default class DidaPlugin extends Plugin {
   private schedule() {
     window.clearInterval(this.timer);
     window.clearTimeout(this.pushTimer);
+    if (this.closed) return;
     if (this.state.interval && this.connected()) {
       this.timer = window.setInterval(() => this.sync(), this.state.interval * 60000);
     }
@@ -449,9 +456,11 @@ export default class DidaPlugin extends Plugin {
 
   private api(token: string) {
     if (!DIDA_ENABLED) throw new Error(t("此版本未启用该连接。", "This connection is disabled in this build."));
-    return new DidaApi(token, options => {
+    return new DidaApi(token, async options => {
       if (this.closed) throw new Error(t("插件已停用。", "The plugin is disabled."));
-      return requestUrl(options);
+      const result = await requestUrl(options);
+      if (this.closed) throw new Error(t("插件已停用。", "The plugin is disabled."));
+      return result;
     }, this.state.didaInbox);
   }
 
@@ -557,12 +566,12 @@ export default class DidaPlugin extends Plugin {
   // Publish the new credential ID only after both its secret and the new
   // workspace have been saved. A failed save must leave the old pair usable.
   private async saveConnection(candidate: State, token: string, reuse?: string) {
-    const old = this.state.secretId;
+    const old = this.state.secretId ?? this.previousKey;
     const id = token && !reuse ? "kotaracal-token-" + crypto.randomUUID() : undefined;
     candidate.secretId = reuse || id;
     try {
       if (id) this.app.secretStorage.setSecret(id, token);
-      await this.saveData(this.local.cache(candidate));
+      await this.persist(candidate);
     } catch (error) {
       if (id) this.app.secretStorage.setSecret(id, "");
       throw error;
@@ -573,7 +582,7 @@ export default class DidaPlugin extends Plugin {
     this.lastError = "";
     this.waitingForApproval = false;
     this.pauseReason = "";
-    if (old && tokenKey.test(old)) {
+    if (old && old !== candidate.secretId && tokenKey.test(old)) {
       try { this.app.secretStorage.setSecret(old, ""); }
       catch { new Notice(t("请在 Obsidian 密钥库中清除旧滴答口令。", "Remove the old Dida365 token from Obsidian secret storage.")); }
     }
@@ -693,7 +702,7 @@ export default class DidaPlugin extends Plugin {
         candidate.uploads = reviewed?.permissions;
         if (DIDA_ENABLED && token) await this.saveConnection(candidate, token, reuse);
         else {
-          await this.saveData(this.local.cache(candidate));
+          await this.persist(candidate);
           Object.assign(this.state, candidate);
         }
         this.waitingForApproval = false;
@@ -904,6 +913,11 @@ export default class DidaPlugin extends Plugin {
         const api = DIDA_ENABLED && cloud && !isDav && this.token() ? this.api(this.token()) : undefined;
         if (cloud && !api && !deleteDav) throw new Error(t("请先连接任务所属清单。", "Connect the task’s list first."));
         if (DIDA_ENABLED && api) {
+          // Reading the Inbox checks the account itself. A shared task list
+          // could be accessible through a different account, even with the same IDs.
+          if (root.task.projectId !== "inbox" && this.state.didaInbox && this.state.didaInbox !== "inbox") {
+            await api.identifyInbox();
+          }
           const list = await api.tasks(root.task.projectId);
           if (list.some(t => t.parentId && ids.has(t.parentId) && !ids.has(t.id))) {
             throw new Error(t("滴答中还有未列出的子任务，请同步后重新确认。", "Dida365 has more subtasks. Sync and review the list again."));

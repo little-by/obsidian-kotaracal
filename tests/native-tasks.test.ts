@@ -83,7 +83,7 @@ test("原生任务只读取启用的库内位置，排除同名前缀、任务�
   await native.scan(false, "", "");
   assert.deepEqual(native.tasks, []);
   await assert.rejects(scan("日记/滴答任务/已建.md"), /重复/);
-  for (const path of ["", "/", "/root", "F:\\日记", "日记/../其他", "https://example.test", ".obsidian"]) {
+  for (const path of ["", "/", "/root", "F:\\日记", "日记/../其他", "https://example.test", ".obsidian", "日\u007f记"]) {
     assert.throws(() => normalizeNativePath(path));
   }
 });

@@ -91,7 +91,8 @@ function host(language: "zh" | "en") {
       this.append(child);
       return child;
     },
-    createDiv(this: HTMLElement, cls: string) { return this.createEl("div", { cls }); },
+    createDiv(this: HTMLElement, opts?: DomElementInfo | string) { return this.createEl("div", typeof opts === "string" ? { cls: opts } : opts); },
+    createSpan(this: HTMLElement, opts?: DomElementInfo | string) { return this.createEl("span", typeof opts === "string" ? { cls: opts } : opts); },
     empty(this: HTMLElement) { this.replaceChildren(); },
     addClass(this: HTMLElement, cls: string) { this.classList.add(cls); },
   });

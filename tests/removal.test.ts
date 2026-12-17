@@ -137,6 +137,27 @@ test("根目录、同名后缀文件夹和已有归档目录能正确区分", as
 });
 
 for (const action of ["archive", "trash"] as const) {
+  test(action + " 保护未保存的笔记，覆盖待删除、清理遗留和远端请求等待期间的编辑", async () => {
+    const f = fixture();
+    let text = original + "尚未保存";
+    const view = { file: f.file, getMode: () => "source", editor: { getValue: () => text } };
+    Object.assign(f.app, { workspace: { getLeavesOfType: () => [{ view }] } });
+    await assert.rejects(prepareRemoval(f.app, f.entry, action), /保存笔记再重试/);
+    const [leftover] = await findLeftovers(f.app, []);
+    await assert.rejects(handleLeftover(f.app, [], leftover, action), /保存笔记再重试/);
+    text = original;
+    const apply = await prepareRemoval(f.app, f.entry, action);
+    text += "刚刚修改";
+    await assert.rejects(apply(), /保存笔记再重试/);
+    if (action === "archive") {
+      text = original;
+      f.hooks.onFolder = () => { text += "归档期间继续写入"; };
+      await assert.rejects(apply(), /保存笔记再重试/);
+    }
+    assert.equal(f.trash.length + f.moves.length, 0);
+    assert.equal(f.files.get(f.entry.path), f.file);
+  });
+
   test(action + " 以实际关联 ID 定位已重命名笔记，不影响旧路径的新文件", async () => {
     const f = fixture();
     f.move(f.file, "其他/改名.md");

@@ -1,4 +1,6 @@
 import { t } from "./i18n";
+import { assertEditorSaved } from "./editor-snapshot";
+import { hasControlChars } from "./text-safety";
 import type { App, MarkdownView, TFile } from "obsidian";
 import { parseDocument } from "yaml";
 import { hasTaskProperties } from "./note-keys";
@@ -21,7 +23,7 @@ type Row = NativeSource & {
 export function normalizeNativePath(value: string) {
   const path = value.trim().replace(/\\/g, "/").replace(/\/+$/, "");
   if (!path || path.split("/").some(part => !part || part.startsWith(".") ||
-      part.trim() !== part || /[:*?"<>|\x00-\x1f]/.test(part))) {
+      part.trim() !== part || hasControlChars(part) || /[:*?"<>|]/.test(part))) {
     throw new Error(t(
       "请选择库内的 Markdown 文件或文件夹，不能留空、使用库根目录或绝对路径。",
       "Choose a Markdown file or folder inside the vault. Use a relative path below the vault root.",
@@ -46,10 +48,10 @@ const trailing = /[ \t]+(?:#[^\s#]+|\^\S+|<!--[^<>]*-->|%%[^%]*%%|\[[\w-]+::[^\]
 // of the suffix (tags, completion dates, comments and block IDs) verbatim.
 function fields(raw: string, start: number) {
   const dates = [...raw.matchAll(/`[^`]*`|<!--[\s\S]*?-->|(?:^|[ \t])📅\uFE0F?[ \t]*(\d{4}-\d{2}-\d{2})(?=$|[ \t])/gu)]
-    .filter(match => match[1] && match.index! >= start - 1);
+    .filter(match => match[1] && match.index >= start - 1);
   const marker = keyPattern.exec(raw);
   const found = dates.length === 1 ? dates[0] : undefined;
-  const date = found ? { from: found.index!, to: found.index! + found[0].length } : undefined;
+  const date = found ? { from: found.index, to: found.index + found[0].length } : undefined;
   let titleFrom = start;
   let end = date?.from ?? raw.length;
   if (date && date.from < start) {
@@ -87,7 +89,7 @@ function parse(file: TFile, source: string, idFor: (line: number, raw: string) =
   const stack: { indent: number; id?: string }[] = [];
   let line = -1, fence = "", comment = "", quoteDepth = 0;
   for (const match of source.matchAll(/([^\r\n]*)(?:\r\n?|\n|$)/g)) {
-    const offset = match.index!;
+    const offset = match.index;
     line++;
     if (offset < from) continue;
     const raw = match[1];
@@ -301,13 +303,7 @@ export class NativeTasks {
   private verify(snapshot: Row[], source: string) {
     const { file, path } = snapshot[0];
     if (path !== file.path || !this.accepts(file) || this.files.get(path) !== snapshot) throw stale();
-    // A visible editor can be ahead of vault.process during autosave.
-    for (const leaf of this.app.workspace?.getLeavesOfType("markdown") ?? []) {
-      const view = leaf.view as MarkdownView;
-      if (view?.file !== file || view.getMode?.() !== "source" || !view.editor) continue;
-      const normalize = (text: string) => text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
-      if (normalize(view.editor.getValue()) !== normalize(source)) throw stale();
-    }
+    assertEditorSaved(this.app, file, source);
     const ids = new Map(snapshot.map(row => [row.line, row.task.id]));
     const parsed = parse(file, source, line => ids.get(line) ?? "");
     if (parsed.length !== snapshot.length || parsed.some((row, i) => row.raw !== snapshot[i].raw ||

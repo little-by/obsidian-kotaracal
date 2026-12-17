@@ -4,15 +4,15 @@
 
 [English](README.md) · 简体中文 · [隐私说明](PRIVACY.zh-CN.md) · [免责声明](DISCLAIMER.md) · [权利反馈](DISCLAIMER.md#权利反馈与侵权处理) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
-**Obsidian 插件和 Android 应用都能独立离线使用。** 任选一端就能创建清单、安排任务，无需注册 KotaraCal 账号或配置服务器。
+**在 Obsidian 日历里安排任务，双击就能打开对应的笔记。** 插件和独立的 Android 应用都能离线使用，任选一端即可开始，无需注册账号或配置服务器。
 
-在 Obsidian 里，单击任务可以改日期，双击就能打开对应的 Markdown 笔记。首次打开时，KotaraCal 会自动创建笔记。
+在[本地收件箱](#创建第一条任务)里新建「周五读书会」。单击任务可以添加子任务，双击任务就能在 Markdown 笔记里写下讨论提纲。默认情况下，KotaraCal 会补建缺少的笔记，并在父子任务的笔记间添加双链。
 
-**Obsidian 插件 0.10.0 开发版支持[滴答清单同步](#连接滴答清单)。** 你可以在设置中连接自己的中国版滴答清单账号。KotaraCal 独立开发，与滴答清单官方无隶属或合作关系。
+**按需开启双向同步。** Obsidian 插件 0.10.0 可直连你的[中国版滴答清单账号](#连接滴答清单)或 [CalDAV、WebDAV 服务器](#连接-caldav-或-webdav)。本地清单留在笔记库中。在已连接的清单里，插件新建的任务笔记默认会将完整正文作为任务描述，请在同步前[选择要分享的内容](#选择同步到描述的内容)。
 
-**需要多设备同步时**，让两端的同一份清单连接自己的 WebDAV 专用目录或 CalDAV 任务日历。手机端的 CalDAV 功能在当前源码的 Android 0.2.1 开发版中提供，已发布的 Android 0.1.1 测试包仅支持 WebDAV。
+需要[与手机同步](#与手机同步)时，让两端连接同一份滴答清单、同一个 CalDAV 任务日历或 WebDAV 专用目录。Android 0.3.0 测试版每次手动同步一个清单。KotaraCal 独立开发，与 Obsidian 和滴答清单官方均无隶属或合作关系。
 
-欢迎在 [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) 或 [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) 提问、报告问题或分享建议。贴图前请遮住账号、口令和私人笔记。
+欢迎在 [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) 或 [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) 提问、报告问题或分享建议。请用虚构任务举例，避免公开账号、口令和私人笔记。
 
 ![KotaraCal 月视图中的任务和子任务](preview.png)
 
@@ -22,21 +22,23 @@
 
 ### Obsidian 插件
 
-已发布的 0.9.0 支持本地清单、CalDAV 和 WebDAV。试用滴答清单同步，请按[从源码构建](#从源码构建)生成尚未发布的 `kotaracal-0.10.0.zip`。
+下载 [`kotaracal-0.10.0.zip`](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/kotaracal-0.10.0.zip)。[GitHub](https://github.com/little-by/obsidian-kotaracal/releases/tag/0.10.0) 和 [Gitee](https://gitee.com/kotar/obsidian-kotaracal/releases/tag/0.10.0) 的发布页均提供源码包和 SHA-256 校验文件。也可[从源码构建](#从源码构建)。
 
 1. 准备好 Obsidian 1.11.4 或更高版本。将所选版本的插件安装包解压至笔记库的 `.obsidian/plugins/`。
 2. 检查 `.obsidian/plugins/kotaracal/` 下是否直接包含 `main.js`、`manifest.json` 和 `styles.css`。使用自定义配置目录时，将 `.obsidian` 换成相应目录。
 3. 重启 Obsidian，在「设置 → 第三方插件」启用 KotaraCal。点左侧的 KotaraCal 图标，或在命令面板搜索「KotaraCal」并选择「打开日历」。
 
-**想先试用？** 在浏览器中打开构建生成的 `preview.html`。示例数据可随意修改，刷新页面或切换语言即可重置。预览不读取你的笔记库，也不连接账号。
+**想先试用？** 下载 [0.10.0 离线演示](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/preview.html)，或从源码构建 `preview.html`，用浏览器打开。示例数据可随意修改，刷新页面或切换语言即可重置。预览不读取你的笔记库，也不连接账号。
 
 ### Android 应用
 
-使用 Android 8.0 或更高版本，保持系统 WebView 更新。连续月历和 CalDAV 功能在**尚未发布的 Android 0.2.1 开发版**中提供。试用时，请按开发版源码中的 `android/README.md` 构建 `KotaraCal-0.2.1-debug.apk`。安装后打开「日程」，点右下角的加号即可记一条任务。
+下载 [`KotaraCal-0.3.0-debug.apk`](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-0.3.0-debug.apk)，适用于 Android 8.0 或更高版本。请保持系统 WebView 更新。安装后打开「日程」，点右下角的加号即可记一条任务。
+
+**此 APK 为调试签名测试包。** 尚未完成真机及真实滴答账号验证。请先备份数据，使用专用测试清单试用。
 
 在「日历」顶部切换「月视图」「周视图」或「连续月历」。选择「连续月历」后，上下滑动即可跨月查看彩色任务条。点任务条编辑，点日期或 `+N` 查看当天全部任务或新建任务。
 
-已发布的 Android 0.1.1 测试包使用说明见 [GitHub](https://github.com/little-by/obsidian-kotaracal/blob/0.9.0/android/README.md) 或 [Gitee](https://gitee.com/kotar/obsidian-kotaracal/blob/0.9.0/android/README.md)。
+[下载安卓离线演示](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-android-preview-0.3.0.html) · [安卓使用说明（GitHub）](https://github.com/little-by/obsidian-kotaracal/blob/0.10.0/android/README.md) · [安卓使用说明（Gitee）](https://gitee.com/kotar/obsidian-kotaracal/blob/0.10.0/android/README.md)
 
 ## 创建第一条任务
 
@@ -153,14 +155,19 @@ KotaraCal 自动填写顶部的 YAML 属性。本地、滴答清单和 DAV 任�
 
 ### 与手机同步
 
-KotaraCal Android 应用通过 CalDAV 或 WebDAV 交换任务。滴答清单接入仅在 Obsidian 插件中提供。
+先备份重要数据。在 Obsidian 已连接的清单中新建「测试读书会」，点「同步」。在安卓应用里打开「清单」，新建**空清单**再点「连接」。首次同步会上传所选手机清单中的现有任务。
 
-1. 先备份重要数据。按上面的步骤为插件连接支持 `VTODO` 的 CalDAV 任务日历或 WebDAV 专用目录。在已连接的清单中新建「测试读书会」，点「同步」。
-2. 在 Android 0.2.1 开发版打开「清单」，新建空清单，点「连接」。在原生窗口选择与电脑相同的协议，输入同一个 HTTPS 直链、用户名和应用专用密码。
-3. 点「只读测试」。CalDAV 会下载并校验任务，WebDAV 只读取资源列表。两种测试均不写入数据，也不验证写入权限。
-4. 核对任务数和待删除数后点「确认同步」。**首次同步也会上传所选手机清单中的现有任务。** 在手机上给「测试读书会」改名，点「同步」并确认，再同步电脑，核对标题。
+| 方式 | 手机端如何选择相同的目标 |
+| --- | --- |
+| 滴答清单 | 在原生窗口填写同一个中国版滴答账号的个人 API 口令。点「读取清单」，选中示例任务所在的已有清单或收集箱。 |
+| CalDAV | 输入同一个任务日历的 HTTPS 直链、用户名和应用专用密码。「只读测试」会检查任务内容和父子关系。 |
+| WebDAV | 输入同一个专用目录的 HTTPS 直链、用户名和应用专用密码。「只读测试」会读取资源列表。 |
 
-手机端两种协议均需手动同步。已绑定的 WebDAV 清单继续使用原连接。更换协议、地址或账号时请新建清单。两端的清单名可以不同，设备提醒和登录信息不会随任务同步。
+核对目标清单、任务数和待删除数后，点「确认同步」。在手机上给「测试读书会」改名，点「同步」并确认，再同步电脑，核对标题。
+
+**两端的同步范围不同。** 手机每次只同步选中的清单。对于滴答清单，手机导入未完成任务和最近 90 天的完成记录。历史接口可能返回同账号其他清单的完成记录，手机会在本机过滤。插件会检查该账号的收集箱和所有可访问的未关闭任务清单。详见[安卓端隐私说明](PRIVACY.zh-CN.md#android-应用)。
+
+若要更换同步服务、目标或账号，请在手机上新建清单。已绑定的清单保持原连接。两端的清单名可以不同，设备提醒和登录信息不会随任务同步。滴答重复任务的完成状态请在滴答端调整。若创建结果不明，请先在滴答核对再决定是否重试，以免产生重复任务。
 
 两端交换任务时无需共享插件的 `data.json` 或笔记库。请避免多台设备同时改写同一份插件缓存。
 
@@ -216,7 +223,7 @@ npm run release
 
 ## 支持开发
 
-如果 KotaraCal 对你有帮助，欢迎请我喝杯咖啡。赞赏完全自愿，所有功能都可以免费使用。
+如果 KotaraCal 对你有帮助，欢迎请我喝杯咖啡。赞赏完全自愿，KotaraCal 的所有功能均免费。第三方账号或服务器的费用以服务商说明为准。
 
 | 微信赞赏 | [Buy Me a Coffee](https://buymeacoffee.com/little_by) |
 | :---: | :---: |

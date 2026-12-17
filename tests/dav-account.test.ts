@@ -68,6 +68,18 @@ test("DAV setup rolls back on save error and keeps Dida credentials unchanged", 
   assert.equal(state.davLists, undefined);
 });
 
+test("Malformed DAV credentials never reach the transport", async () => {
+  const { accounts, secrets, requests } = fixture();
+  const list = await accounts.add(input);
+  const [key] = secrets.keys();
+  const count = requests.length;
+  for (const value of [null, [], 5, { ...input, id: list.id, password: [] }, { ...input, id: list.id, url: null }]) {
+    secrets.set(key, JSON.stringify(value));
+    await assert.rejects(accounts.open(list), error => error instanceof Error && !error.message.includes(input.password));
+  }
+  assert.equal(requests.length, count);
+});
+
 test("Dida checkpoints cannot absorb a DAV list or reset a DAV default", async () => {
   const { state, accounts } = fixture();
   const list = await accounts.add(input);

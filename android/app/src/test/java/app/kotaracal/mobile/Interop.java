@@ -12,6 +12,11 @@ public final class Interop {
     public static void main(String[] args) throws Exception {
         String text=new BufferedReader(new InputStreamReader(System.in,StandardCharsets.UTF_8)).readLine();
         JSONObject input=new JSONObject(text);
+        if ("dida".equals(input.optString("kind"))) {
+            DidaSyncTest.exchange(input);
+            System.out.write(input.toString().getBytes(StandardCharsets.UTF_8));
+            return;
+        }
         boolean cal = "caldav".equals(input.optString("kind"));
         WebDavTest.Server web = new WebDavTest.Server();
         CalDavSyncTest.Calendar calendar = new CalDavSyncTest.Calendar();

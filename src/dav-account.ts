@@ -1,5 +1,5 @@
 import type { DavInput } from "./dav-dialog";
-import { DavClient, collectionUrl, type DavRequest } from "./dav-client";
+import { DavClient, collectionUrl, isJsonObject, type DavRequest } from "./dav-client";
 import { t } from "./i18n";
 import { withDav, type DavList } from "./routing";
 import type { State } from "./sync";
@@ -33,13 +33,13 @@ export class DavAccounts {
     if (!list.enabled) throw new Error(t("请先恢复此清单同步。", "Resume sync for this list first."));
     const value = this.secrets.getSecret(secretKey(list.id));
     if (!value) throw reconnect();
-    let account;
+    let account: unknown;
     try { account = JSON.parse(value); } catch { throw reconnect(); }
-    if (account?.id !== list.id || account.kind !== list.kind || typeof account.url !== "string" ||
+    if (!isJsonObject(account) || account.id !== list.id || account.kind !== list.kind || typeof account.url !== "string" ||
         typeof account.username !== "string" || typeof account.password !== "string" ||
         await identity(list.kind, account.url, account.username) !== list.identity ||
         new URL(account.url).host !== list.host) throw reconnect();
-    return { url: account.url as string,
+    return { url: account.url,
       client: new DavClient(list.kind, account.url, account.username, account.password, this.request) };
   }
 

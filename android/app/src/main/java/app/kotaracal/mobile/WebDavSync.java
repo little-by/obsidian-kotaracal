@@ -348,7 +348,7 @@ public final class WebDavSync {
         return out;
     }
 
-    private static JSONObject accept(JSONObject row, JSONObject doc) throws Exception {
+    static JSONObject accept(JSONObject row, JSONObject doc) throws Exception {
         if (row == null) row = new JSONObject();
         row.put("schema", doc.getString("schema")).put("uid", doc.getString("uid"));
         row.put("parentUid", doc.opt("parentUid"));

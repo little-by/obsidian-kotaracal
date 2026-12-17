@@ -117,6 +117,16 @@ test("Clearing managed fields leaves unrelated sibling links and third-party met
   assert.equal(readTodo(changed)?.task.dueDate, "");
 });
 
+test("CalDAV checks checklist metadata and rejects unknown fields and duplicate IDs", () => {
+  const item = { id: "a", title: "Review", status: 1, sortOrder: 9, isAllDay: true, timeZone: "UTC" };
+  const parse = (entries: unknown[]) => readTodo(todo("X-KOTARACAL-CHECKLIST:" + JSON.stringify(entries)));
+  assert.deepEqual(parse([item])?.task.items, [item]);
+  for (const rows of [[null], [item, item], [{ ...item, status: "1" }], [{ ...item, isAllDay: 1 }],
+    [{ ...item, sortOrder: [] }], [{ ...item, extra: "unknown" }]]) {
+    assert.throws(() => parse(rows));
+  }
+});
+
 test("CalDAV ignores events but refuses ambiguous, malformed, or mismatched resources", () => {
   const event = calendar("BEGIN:VEVENT", "UID:event", "SUMMARY:Show", "END:VEVENT");
   assert.equal(readTodo(event), null);

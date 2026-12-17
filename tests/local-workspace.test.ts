@@ -146,7 +146,8 @@ test("A connector-free build never reads the old secret, changes its notes or co
       this.append(el);
       return el;
     },
-    createDiv(this: HTMLElement, cls: string) { return this.createEl("div", typeof cls === "string" ? { cls } : cls); },
+    createDiv(this: HTMLElement, opts?: DomElementInfo | string) { return this.createEl("div", typeof opts === "string" ? { cls: opts } : opts); },
+    createSpan(this: HTMLElement, opts?: DomElementInfo | string) { return this.createEl("span", typeof opts === "string" ? { cls: opts } : opts); },
     empty(this: HTMLElement) { this.replaceChildren(); },
     addClass(this: HTMLElement, name: string) { this.classList.add(name); },
     appendText(this: HTMLElement, text: string) { this.append(text); },

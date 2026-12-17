@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { DavClient, collectionUrl, type DavKind, type DavRequest } from "../src/dav-client";
 import { prepareDavDeletion, syncDav } from "../src/dav-sync";
+import { readWeb } from "../src/dav-web";
 import { setLanguage } from "../src/i18n";
 import { draft } from "../src/merge";
 import { newTaskIn, type DavList } from "../src/routing";
@@ -13,7 +14,8 @@ Object.assign(globalThis, { DOMParser: window.DOMParser });
 test.after(() => window.close());
 
 const base = "https://dav.example.org/dav/tasks/";
-const file = "kotaracal-12345678-1234-4789-8abc-000000000001.json";
+const uid = "12345678-1234-4789-8abc-000000000001";
+const file = "kotaracal-" + uid + ".json";
 const xml = (items: string) => '<d:multistatus xmlns:d="DAV:">' + items + "</d:multistatus>";
 const row = (href: string, etag = "&quot;abc&quot;", type = "") =>
   "<d:response><d:href>" + href + "</d:href><d:propstat><d:prop><d:getetag>" + etag +
@@ -39,6 +41,27 @@ test("DAV accepts HTTPS collection paths and local development only, without URL
     base + "?token=password", base + "#", base + "sub/..", base + "%2E.", base + "path%2Fto", base + "%00",
     base + "sub\\dir", base + "sub//dir", base + "%ZZ", base + "%252E%252E", base + "x\ny"]) {
     assert.throws(() => collectionUrl(invalid));
+  }
+});
+
+test("DAV rejects C0 and DEL in credentials and raw or encoded URL segments", () => {
+  for (const code of [...Array.from({ length: 32 }, (_, i) => i), 127]) {
+    const char = String.fromCharCode(code);
+    assert.throws(() => collectionUrl(base + "a" + char + "b"));
+    assert.throws(() => collectionUrl(base + "a" + encodeURIComponent(char) + "b"));
+    assert.throws(() => new DavClient("webdav", base, "user", "test" + char, async () => response(200)));
+  }
+});
+
+test("WebDAV validates nested task fields and keeps local-only metadata out of the task", () => {
+  const task = { ...draft("source", ""), title: "Test", tags: ["one"], items: [{ id: "a", title: "Item", status: 1 }] };
+  const record = { schema: "kotaracal.task.v1", uid, task };
+  const read = (value: unknown) => readWeb(JSON.stringify(value), file);
+  assert.deepEqual(read(record).task.items, task.items);
+  assert.equal("projectId" in read(record).task, false);
+  for (const patch of [{ tags: [false] }, { status: "0" }, { priority: "1" }, { items: [null] },
+    { items: [{ ...task.items[0], status: true }] }]) {
+    assert.throws(() => read({ ...record, task: { ...task, ...patch } }));
   }
 });
 
