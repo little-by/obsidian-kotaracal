@@ -8,7 +8,7 @@ English · [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [Disclaim
 
 In Obsidian, click a task to change its date or double-click to open its Markdown note. KotaraCal creates the note the first time you open it.
 
-**Want to sync across devices?** Connect each shared list to the same WebDAV folder or CalDAV task calendar on both devices. CalDAV on Android is available in the 0.2.0 development build from the current source. The published Android 0.1.1 test APK supports WebDAV only.
+**Want to sync across devices?** Connect each shared list to the same WebDAV folder or CalDAV task calendar on both devices. CalDAV on Android is available in the 0.2.1 development build from the current source. The published Android 0.1.1 test APK supports WebDAV only.
 
 Questions, bugs or ideas? We’d love to hear from you on [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) or [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues). Please hide account details, passwords and private notes in screenshots.
 
@@ -28,7 +28,11 @@ Questions, bugs or ideas? We’d love to hear from you on [GitHub Issues](https:
 
 ### Android app
 
-Use Android 8.0 or later with an up-to-date System WebView. To try CalDAV, build `KotaraCal-0.2.0-debug.apk` from the current source. See the Android guide on [GitHub](https://github.com/little-by/obsidian-kotaracal/blob/main/android/README.md) or [Gitee](https://gitee.com/kotar/obsidian-kotaracal/blob/main/android/README.md) for build instructions and permissions. After installation, open **Agenda** and tap the plus button at the bottom right to add a task.
+Use Android 8.0 or later with an up-to-date System WebView. The scrolling calendar and CalDAV are available in the **unreleased Android 0.2.1 development build**. Follow `android/README.md` in the development source to build `KotaraCal-0.2.1-debug.apk`. After installation, open **Agenda** and tap the plus button at the bottom right to add a task.
+
+In **Calendar**, choose **Month**, **Week** or **Scroll**. In **Scroll**, swipe up or down across months. Tap a colored bar to edit the task, or tap the date or `+N` to see all tasks for that day and add a new one.
+
+For the published Android 0.1.1 test APK, see its guide on [GitHub](https://github.com/little-by/obsidian-kotaracal/blob/0.9.0/android/README.md#english) or [Gitee](https://gitee.com/kotar/obsidian-kotaracal/blob/0.9.0/android/README.md#english).
 
 ## Create your first task
 
@@ -130,7 +134,7 @@ The server must support HTTP Basic authentication, strong ETags and conditional 
 ### Sync with Android
 
 1. Back up important data. Follow the steps above to connect the plugin to a CalDAV task calendar with `VTODO` support or a dedicated WebDAV folder. Create “Test book club” in the connected list and click **Sync**.
-2. In the Android 0.2.0 development build, open **Lists**, create an empty list and tap **Connect**. In the native dialog, choose the same protocol as in Obsidian. Enter the same HTTPS URL, your username and an app password.
+2. In the Android 0.2.1 development build, open **Lists**, create an empty list and tap **Connect**. In the native dialog, choose the same protocol as in Obsidian. Enter the same HTTPS URL, your username and an app password.
 3. Tap **Test read**. CalDAV downloads and validates tasks. WebDAV reads the resource list only. Neither test writes data or verifies write access.
 4. Check the task and pending deletion counts, then tap **Sync now**. **The first sync uploads any tasks already in the selected phone list.** Rename “Test book club” on your phone, tap **Sync** and confirm. Sync Obsidian and check the new title.
 

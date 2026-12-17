@@ -95,6 +95,17 @@
     const p=addTask(s.lists[0],"周末露营","Weekend camping",2,"",1);
     addTask(s.lists[0],"借一顶帐篷","Borrow a tent",1,"",0,p.uid);
     addTask(l,"发布访谈预告","Post the trailer",5,"",3);
+    // Populate the adjacent weeks in the offline demo only.
+    addTask(l,"确认选题","Choose topic",-5,"10:00",0).task.status=2;
+    addTask(s.lists[0],"还书","Return books",-3,"",1).task.status=2;
+    addTask(l,"试音","Mic check",1,"11:00",1);
+    addTask(s.lists[0],"挑选照片","Pick photos",3,"",0);
+    addTask(l,"录制访谈","Interview",4,"14:30",5);
+    addTask(s.lists[0],"羽毛球","Badminton",6,"18:30",1);
+    addTask(s.lists[0],"读书会","Book club",8,"15:30",3);
+    addTask(l,"校对字幕","Check captions",8,"",0);
+    addTask(l,"月度回顾","Monthly review",12,"10:30",5);
+    addTask(s.lists[0],"散步","Go for a walk",14,"",1);
     return s;
   }
   root.Tasks={uid,day,add,cells,list,fresh,doc,open,dateOf,lastDay,scheduled,family,remove,tree,sample};

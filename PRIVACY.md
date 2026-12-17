@@ -53,11 +53,11 @@ To clear local records, back up pending work, disconnect lists and disable the p
 
 ## Android app
 
-The Android 0.2.0 development build supports manual sync of CalDAV tasks and WebDAV files per list. The published Android 0.1.1 test APK supports WebDAV only. The app does not read your Obsidian vault.
+The Android 0.2.1 development build supports manual sync of CalDAV tasks and WebDAV files per list. The published Android 0.1.1 test APK supports WebDAV only. The app does not read your Obsidian vault.
 
 - **Test read** sends your credentials directly to the chosen server over HTTPS. WebDAV reads the resource list. CalDAV also downloads task content and validates its format and parent links. Neither test uploads tasks or verifies write access.
 - **Sync now** exchanges tasks in both directions for the selected list and applies pending deletions. The first sync also uploads existing tasks from that phone list. Back up first. To receive tasks only on the first sync, start with an empty list.
-- **Local storage** includes tasks, conflicting copies, list bindings and sync metadata. If you choose to remember your login, the app encrypts your URL, username and password using an Android Keystore key. **Forget login** keeps list bindings and tasks. Uninstalling the app or clearing its storage can erase unsynced changes.
+- **Local storage** includes tasks, conflicting copies, list bindings, sync metadata and your calendar view preference. If you choose to remember your login, the app encrypts your URL, username and password using an Android Keystore key. **Forget login** keeps list bindings and tasks. Uninstalling the app or clearing its storage can erase unsynced changes.
 
 ## Public feedback
 

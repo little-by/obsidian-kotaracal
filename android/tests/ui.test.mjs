@@ -137,6 +137,64 @@ test("Bad input and failed persistence keep the original storage intact", t => {
   assert.equal(boot(t, { raw: host.raw }).el("article b").textContent, "Unsaved");
 });
 
+test("Task editor leaves room for the caret and keeps the save bar outside the scrolling form", t => {
+  const { w, click, doc, el } = boot(t, { language:"zh-CN" });
+  const css=doc.createElement("style");
+  css.textContent=asset("mobile.css");
+  doc.head.append(css);
+  click("new");
+  const title=el("#taskTitle"), notes=el("#content");
+  assert.equal(doc.activeElement,title);
+  for (const input of [title,notes]) {
+    input.focus();
+    const style=w.getComputedStyle(input);
+    assert.ok(parseFloat(style.paddingLeft)>=12 && parseFloat(style.paddingRight)>=12);
+    assert.ok(parseFloat(style.paddingTop)>=8 && parseFloat(style.paddingBottom)>=8);
+    assert.ok(input.getAttribute("aria-label"));
+  }
+  assert.equal(el("#dueTime").getAttribute("aria-label"),"截止时间");
+  assert.equal(el("#startTime").getAttribute("aria-label"),"开始时间");
+  assert.ok(el(".task-editor .fields + footer [data-act=saveTask]"));
+  assert.equal(el("#remind").getAttribute("role"),"switch");
+});
+
+test("Task editor shortcuts, priority and keyboard navigation leave IME composition alone", t => {
+  const { w, click, doc, el, list, set }=boot(t);
+  const enter=(input,isComposing=false)=>input.dispatchEvent(new w.KeyboardEvent("keydown",{
+    key:"Enter",bubbles:true,cancelable:true,isComposing
+  }));
+  click("new");
+  const title=el("#taskTitle");
+  set("#taskTitle","Test");
+  enter(title,true);
+  assert.equal(doc.activeElement,title);
+  enter(title);
+  assert.equal(doc.activeElement,el("#content"));
+  const selected=".shortcuts [aria-pressed=true]";
+  assert.equal(el(selected).dataset.key,today);
+  click("setDate",tomorrow);
+  assert.equal(el(selected).dataset.key,tomorrow);
+  set("#due",today);
+  assert.equal(el(selected).dataset.key,today);
+  click("setDate","");
+  assert.equal(doc.querySelector(selected),null);
+  set("#priority","5");
+  assert.equal(el("#priority").parentElement.dataset.priority,"5");
+  click("addItem");
+  const first=el(".item input[type=text]");
+  set(".item input[type=text]","One");
+  enter(first,true);
+  assert.equal(doc.querySelectorAll(".item").length,1);
+  enter(first);
+  assert.equal(doc.querySelectorAll(".item").length,2);
+  const last=el(".item:last-child input[type=text]");
+  assert.equal(doc.activeElement,last);
+  enter(last);
+  assert.equal(doc.querySelectorAll(".item").length,2);
+  click("saveTask");
+  assert.deepEqual(list().tasks[0].task.items.map(i=>i.title),["One"]);
+});
+
 test("Create, edit and reopen a v1 task without losing checklist IDs or tags", t => {
   const { set, el, doc, list, key, click } = boot(t);
   click("new");
@@ -199,7 +257,7 @@ test("Nested tasks share a list, delete together and can be restored before sync
   assert.match(el("#sheet").textContent, /2 subtasks/);
   click("close");
   assert.ok(list().tasks.every(r => !r.deleted));
-  click("edit", key(0));
+  assert.equal(el("#taskTitle").value,"Root");
   click("delete");
   click("remove");
   assert.deepEqual(list().tasks.map(r => !!r.deleted), [true, true, true, false]);
@@ -211,6 +269,29 @@ test("Nested tasks share a list, delete together and can be restored before sync
   click("close");
   assert.equal(list().tasks[1].parentUid, rows[0].uid);
   assert.ok(!list().tasks[0].deleted && list().tasks[2].deleted);
+});
+
+test("Cancelling deletion keeps the task draft, dirty state, checklist and scroll position", t=>{
+  const {click,el,set,add,key,list,w}=boot(t);
+  add("Original");
+  click("edit",key(0));
+  set("#taskTitle","Draft");
+  click("addItem");
+  set(".item input[type=text]","Pending");
+  el(".fields").scrollTop=135;
+  click("delete");
+  el('footer [data-act=close]').click();
+  assert.equal(el("#taskTitle").value,"Draft");
+  assert.equal(el(".fields").scrollTop,135);
+  click("delete");
+  assert.equal(w.goBack(),true);
+  assert.equal(el(".item input[type=text]").value,"Pending");
+  assert.equal(list().tasks[0].task.title,"Original");
+  click("close");
+  click("stay");
+  click("saveTask");
+  assert.equal(list().tasks[0].task.title,"Draft");
+  assert.equal(list().tasks[0].task.items[0].title,"Pending");
 });
 
 test("Cancel and hardware back preserve an edited draft until explicit discard", t => {
@@ -271,7 +352,7 @@ test("Calendar cells follow Monday, leap days and year boundaries", t => {
   assert.ok(doc.querySelector('[data-key="2027-01-05"]'));
   click("prev");
   click("today");
-  click("view");
+  click("view","week");
   assert.equal(doc.querySelectorAll(".grid button").length, 7);
   click("day", tomorrow);
   click("new");
@@ -282,6 +363,175 @@ test("Calendar cells follow Monday, leap days and year boundaries", t => {
   click("close");
   click("discard");
   assert.deepEqual(list().tasks, []);
+});
+
+test("Scroll mode persists locally, date strips respect ranges and editing does not lose the week", t => {
+  const {click,el,doc,set,list,state,host,calls}=boot(t,{setup(T){
+    const s=T.fresh("Home"), work=T.list("Studio");
+    const r=T.doc('Two days <i id="injected">', "2026-12-18");
+    r.task.startDate=today;
+    const late=T.doc("Late train","2026-12-18T00:00");
+    late.task.startDate=tomorrow+"T21:30";
+    late.task.priority=5;
+    const hidden=T.doc("Discarded",tomorrow);
+    hidden.deleted=true;
+    s.lists[0].tasks.push(r,T.doc("No date"),hidden);
+    work.tasks.push(late);
+    s.lists.push(work);
+    return s;
+  }});
+  click("tab","calendar");
+  click("view","scroll");
+  assert.equal(state().calendarMode,"scroll");
+  assert.ok(el('[data-act="view"][aria-pressed=true][data-key="scroll"]'));
+  const day=d=>'[data-date="'+d+'"]';
+  assert.equal(doc.querySelectorAll(day(today)+' .task-strip').length,1);
+  assert.equal(doc.querySelectorAll(day(tomorrow)+' .task-strip').length,2);
+  assert.equal(doc.querySelectorAll(day("2026-12-18")+' .task-strip').length,0);
+  assert.equal(doc.querySelectorAll('.task-strip').length,3);
+  assert.equal(doc.querySelector("#injected"),null);
+  const chip=el(day(tomorrow)+' .task-strip.p5');
+  assert.equal(chip.querySelector("time").textContent,"21:30");
+  assert.match(chip.getAttribute("aria-label"),/Late train.*Studio/);
+  const s=el(".week-scroll");
+  s.scrollTop+=71;
+  const originalOffset=s.scrollTop;
+  chip.click();
+  assert.equal(el("#taskTitle").value,"Late train");
+  set("#taskTitle","Express train");
+  click("saveTask");
+  assert.equal(el(".week-scroll").scrollTop,originalOffset);
+  assert.match(el(day(tomorrow)+' .p5').textContent,/Express train/);
+  assert.equal(state().lists[1].tasks[0].task.title,"Express train");
+  assert.equal(list().tasks[0].task.dueDate,"2026-12-18");
+  assert.deepEqual(calls.sync,[]);
+  const reload=boot(t,{raw:host.raw});
+  reload.click("tab","calendar");
+  assert.ok(reload.el(".week-scroll"));
+  reload.click("view","week");
+  assert.equal(reload.doc.querySelectorAll(".grid button").length,7);
+  reload.click("view","month");
+  assert.equal(reload.doc.querySelector(".week-scroll"),null);
+  assert.ok(reload.doc.querySelectorAll(".grid button").length>=28);
+});
+
+test("Midnight endings, multi-day times and rescheduling agree across the calendar and day sheet", t=>{
+  const {click,set,el,doc}=boot(t);
+  click("tab","calendar");
+  click("view","scroll");
+  click("new");
+  set("#taskTitle","Night train");
+  set("#start","2026-12-31");
+  set("#startTime","21:30");
+  set("#due","2027-01-01");
+  set("#dueTime","00:00");
+  click("saveTask");
+  assert.equal(el(".is-selected").dataset.date,"2026-12-31");
+  assert.equal(el(".is-selected time").textContent,"21:30");
+  click("openDay","2026-12-31");
+  assert.match(el(".calendar-day .task").textContent,/21:30/);
+  el(".calendar-day .task").click();
+  set("#start","2027-01-18");
+  set("#due","2027-01-20");
+  set("#dueTime","05:45");
+  click("saveTask");
+  assert.equal(el(".is-selected").dataset.date,"2027-01-20");
+  assert.equal(el(".is-selected time").textContent,"05:45");
+  assert.equal(doc.querySelector('[data-date="2027-01-19"] time'),null);
+  click("openDay","2027-01-19");
+  assert.doesNotMatch(el(".calendar-day .task").textContent,/21:30|05:45/);
+  click("close");
+  click("view","week");
+  click("day","2027-01-18");
+  assert.match(el(".task").textContent,/21:30/);
+});
+
+test("Busy day shows +N and opens a complete task list with a date-aware add button", t=>{
+  const {click,el,doc,set,key,list,w}=boot(t,{language:"zh-CN",setup(T){
+    const s=T.fresh("日程");
+    const tasks=Array.from({length:6},(_,i)=>T.doc("任务 "+i,tomorrow));
+    tasks[0].task.status=2;
+    s.lists[0].tasks=tasks;
+    return s;
+  }});
+  click("tab","calendar");
+  click("view","scroll");
+  const cell='[data-date="'+tomorrow+'"]';
+  assert.equal(doc.querySelectorAll(cell+" .task-strip").length,3);
+  assert.doesNotMatch(el(cell).textContent,/任务 0/);
+  assert.equal(el(cell+" .more-tasks").textContent,"+3");
+  el(cell+" .more-tasks").click();
+  assert.equal(doc.querySelectorAll(".calendar-day .row").length,6);
+  assert.equal(doc.querySelectorAll(".calendar-day .done").length,1);
+  assert.match(el("#title").textContent,/17/);
+  click("toggle",key(1));
+  assert.equal(list().tasks[1].task.status,2);
+  assert.equal(doc.querySelectorAll(".calendar-day .done").length,2);
+  click("new");
+  assert.equal(el("#due").value,tomorrow);
+  set("#taskTitle","新任务");
+  click("saveTask");
+  assert.equal(el(cell+" .more-tasks").textContent,"+4");
+  click("openDay","2026-12-19");
+  assert.match(el("#sheet").textContent,/还没有安排/);
+  assert.equal(w.goBack(),true);
+  click("new");
+  assert.equal(el("#due").value,"2026-12-19");
+  assert.equal(list().tasks.length,7);
+});
+
+test("Continuous weeks rebase in both directions, keeping Monday alignment, user offset and a bounded DOM", t=>{
+  const {w,doc,T,click,el,calls}=boot(t);
+  click("tab","calendar");
+  click("view","scroll");
+  const root=el(".week-scroll");
+  const writes=calls.writes, count=root.children.length;
+  assert.ok(count<50);
+  // JSDOM has no layout. Supply deterministic geometry for the same scroll handler.
+  const h=156;
+  Object.defineProperty(root,"clientHeight",{value:3*h});
+  Object.defineProperty(w.HTMLElement.prototype,"offsetTop",{configurable:true,get(){
+    return this.parentElement===root?Array.prototype.indexOf.call(root.children,this)*h:0;
+  }});
+  const start=root.firstElementChild.dataset.monday;
+  function move(row){
+    const anchor=root.children[row];
+    root.scrollTop=row*h+57;
+    root.dispatchEvent(new w.Event("scroll"));
+    assert.equal(root.children.length,count);
+    assert.equal(root.children[Math.floor(root.scrollTop/h)],anchor);
+    assert.equal(root.scrollTop%h,57);
+    const days=[...root.querySelectorAll("[data-date]")].map(c=>c.dataset.date);
+    assert.equal(days.length,count*7);
+    assert.ok(days.every((d,i)=>i===0||d===T.add(days[i-1],1)));
+    assert.equal(new w.Date(days[0]+"T12:00:00").getDay(),1);
+    assert.equal(doc.querySelectorAll(".date-cell.is-selected").length,1);
+  }
+  move(11);
+  assert.notEqual(el(".is-selected").dataset.date,today);
+  move(count-5);
+  assert.notEqual(root.firstElementChild.dataset.monday,start);
+  assert.match(el("#calMonth").textContent,/2027/);
+  move(1);
+  assert.equal(root.firstElementChild.dataset.monday,start);
+  assert.match(el("#calMonth").textContent,/2026/);
+  assert.equal(calls.writes,writes);
+  click("today");
+  assert.equal(el(".is-today.is-selected").dataset.date,today);
+  click("next");
+  assert.equal(el(".is-selected").dataset.date,"2027-01-01");
+  click("prev");
+  assert.equal(el(".is-selected").dataset.date,"2026-12-01");
+});
+
+test("Calendar preference changes roll back if the device rejects a write", t=>{
+  const {host,click,el,doc}=boot(t);
+  click("tab","calendar");
+  host.writable=false;
+  click("view","scroll");
+  assert.equal(doc.querySelector(".week-scroll"),null);
+  assert.equal(el(".cal-tabs [aria-pressed=true]").dataset.key,"month");
+  assert.match(el("#toast").textContent,/Save failed/);
 });
 
 test("All-day ranges round-trip between an inclusive editor and exclusive WebDAV end dates", t => {

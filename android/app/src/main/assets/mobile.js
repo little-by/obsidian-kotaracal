@@ -4,7 +4,7 @@ const T=window.Tasks, native=window.Kotara, $=s=>document.querySelector(s);
 const systemZh=navigator.language.startsWith("zh");
 const esc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;", "<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const page=$("#page"), sheet=$("#sheet"), shell=$("#shell");
-let state,zh=systemZh,tab="agenda",focus=T.day(),week=false,filter="",mode="open",search=null,editing=false,dirty=false,timer,busy=false;
+let state,zh=systemZh,tab="agenda",focus=T.day(),filter="",mode="open",search=null,editing=false,dirty=false,timer,busy=false;
 const lang=(a,b)=>zh?a:b;
 function read(){
   try {
@@ -35,6 +35,7 @@ function update(fn) {
   return true;
 }
 const paths={
+  scroll:"M8 3v18m-4-14 4-4 4 4M4 17l4 4 4-4M15 7h5m-5 5h5m-5 5h5",
   plus:"M12 5v14M5 12h14", back:"M15 5l-7 7 7 7", next:"M9 5l7 7-7 7",close:"M6 6l12 12M18 6L6 18",
   agenda:"M3 12h5l3-8 3 16 3-8h4",search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
   menu:"M4 7h8m4 0h4M4 17h3m4 0h9M16 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
@@ -44,6 +45,9 @@ const paths={
   sync:"M4 10a8 8 0 0 1 14-4l2 3m0-5v5h-5M20 14a8 8 0 0 1-14 4l-2-3m0 5v-5h5",
   trash:"M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
   bell:"M5 11q0-7 7-7t7 7v3l2 3H3l2-3zM10 20h4M12 2v2",
+  editFlag:"M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0",
+  editTag:"M3 4h9l9 9-8 8-10-10zM8 8h.01",
+  editChevron:"M6 9l6 6 6-6",
   note:"M5 3h14v13l-5 5H5zM9 8h6m-6 4h5m0 9v-5h5"
 };
 const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]+'"/></svg>';
@@ -75,8 +79,21 @@ function modal(header,body,actions="",cls=""){
   sheet.hidden=false; shell.setAttribute("inert","");shell.setAttribute("aria-hidden","true");
   sheet.querySelector("button").focus();
 }
+let pendingEditor=null;
 function close(force=false){
   if(busy)return;
+  if(pendingEditor){
+    const draft=pendingEditor;
+    pendingEditor=null;
+    if(!force){
+      sheet.replaceChildren(draft.form);
+      editing=true;
+      dirty=draft.dirty;
+      sheet.querySelector(".fields").scrollTop=draft.offset;
+      sheet.querySelector("[data-act=delete]").focus();
+      return;
+    }
+  }
   if(!force&&editing&&dirty){
     if(!$("#discard")){
       const warning=document.createElement("div");warning.id="discard";
@@ -89,11 +106,18 @@ function close(force=false){
 }
 const primary=(act,name,key)=>btn(act,name,"","primary",key);
 const alertNote=text=>'<p class="hint">'+esc(text)+'</p>';
-function taskRow(l,r,depth=0,showDate=false){
+// A task ending at midnight does not extend into the next day's schedule.
+function clockOnDay(r,day){
+  const {startDate,dueDate}=r.task;
+  if(startDate?.slice(0,10)===day)return startDate.slice(11,16);
+  return dueDate?.slice(0,10)===day?dueDate.slice(11,16):"";
+}
+function taskRow(l,r,depth=0,showDate=false,day=""){
   const t=r.task, key=title(l,r), date=T.dateOf(r), done=!T.open(r);
   const side=[];
   if(date&&showDate) side.push(esc(displayDate(T.lastDay(r))));
-  if(date.length>10) side.push(esc(date.slice(11)));
+  const clock=clockOnDay(r,day||T.lastDay(r));
+  if(clock) side.push(esc(clock));
   if(r.remind)side.push(icon("bell"));
   if(t.content) side.push(icon("note"));
   if(t.items&&t.items.length) side.push(t.items.filter(i=>i.status===1).length+"/"+t.items.length);
@@ -108,21 +132,145 @@ function taskRow(l,r,depth=0,showDate=false){
 function empty(text) {
   return '<div class="empty"><div>'+icon("note")+'</div><b>'+text+'</b>'+btn("new",lang("添加任务","Add task"),"","soft")+'</div>';
 }
-function group(label,rows,showDate=false){
+function group(label,rows,showDate=false,day=""){
   if(!rows.length)return "";
-  return '<h3>'+esc(label)+' <small>'+rows.length+'</small></h3><div class="rows">'+rows.map(([l,r,d])=>taskRow(l,r,d,showDate)).join("")+'</div>';
+  return '<h3>'+esc(label)+' <small>'+rows.length+'</small></h3><div class="rows">'+rows.map(([l,r,d])=>taskRow(l,r,d,showDate,day)).join("")+'</div>';
 }
+const calendarMode=()=>["week","scroll"].includes(state.calendarMode)?state.calendarMode:"month";
+const monthTitle=d=>displayDate(d,{year:"numeric",month:"long"});
+const weekdays=()=> (zh?"一二三四五六日".split(""):["Mo","Tu","We","Th","Fr","Sa","Su"]).map(d=>'<small>'+d+'</small>').join("");
 function calendar(rows){
-  const dates=T.cells(focus,week), today=T.day();
-  return '<div class="calendar"><div class="line">'+ib("prev","back",lang("上一页","Previous"))+
-    '<strong>'+esc(displayDate(focus,{year:"numeric",month:"long"}))+'</strong>'+ib("next","next",lang("下一页","Next"))+
-    btn("today",lang("今天","Today"),"","soft right")+btn("view",week?lang("月视图","Month"):lang("周视图","Week"),"","soft")+'</div><div class="grid">'+
-    (zh?"一二三四五六日".split(""):["M","T","W","T","F","S","S"]).map(d=>'<small>'+d+'</small>').join("")+
-    dates.map(d=>{
+  const view=calendarMode(), today=T.day(), scrolling=view==="scroll";
+  const tabs=[["month",lang("月视图","Month")],["week",lang("周视图","Week")],["scroll",lang("连续月历","Scroll")]];
+  const controls='<div class="cal-controls"><div class="line">'+
+    '<strong id="calMonth">'+esc(monthTitle(focus))+'</strong>'+
+    btn("today",lang("今天","Today"),"","soft right")+ib("prev","back",lang("上一页","Previous"))+
+    ib("next","next",lang("下一页","Next"))+'</div>'+
+    '<div class="switch cal-tabs" role="group" aria-label="'+lang("日历视图","Calendar view")+'">'+
+    tabs.map(([id,label])=>'<button type="button" data-act="view" data-key="'+id+'" aria-pressed="'+(id===view)+'" class="'+
+      (id===view?"active":"")+'">'+(id==="scroll"?icon("scroll"):"")+label+'</button>').join("")+'</div></div>';
+  if(scrolling)return controls+'<div class="week-labels">'+weekdays()+'</div>'+
+    '<div class="week-scroll" tabindex="0" role="region" aria-label="'+lang("连续月历，上下滑动浏览","Continuous calendar, scroll up or down")+'"></div>';
+  return '<div class="calendar">'+controls+'<div class="grid">'+weekdays()+
+    T.cells(focus,view==="week").map(d=>{
       const tasks=rows.filter(([,r])=>T.open(r)&&T.scheduled(r,d));
       return btn("day",Number(d.slice(-2))+'<span>'+tasks.slice(0,3).map(([,r])=>'<i class="p'+esc(r.task.priority)+'"></i>').join("")+'</span>',
         d+" · "+tasks.length,d===focus?"active":d===today?"today":d.slice(0,7)!==focus.slice(0,7)?"muted":"",d);
     }).join("")+'</div></div>';
+}
+
+// Index once per render, using the same inclusive last day as the editor.
+// Keep unscheduled tasks in Agenda and avoid expanding long spans into years of dates.
+function schedule(rows){
+  return rows.filter(([,r])=>T.dateOf(r)).map(([list,r])=>({
+    list,r,first:(r.task.startDate||T.dateOf(r)).slice(0,10),last:T.lastDay(r),
+    time:(r.task.startDate||T.dateOf(r)).slice(11,16)
+  })).sort((a,b)=>Number(T.open(b.r))-Number(T.open(a.r))||a.time.localeCompare(b.time)||
+    b.r.task.priority-a.r.task.priority);
+}
+
+function taskStrip({list,r},day){
+  const t=r.task, completed=!T.open(r), clock=clockOnDay(r,day);
+  const label=[day,clock,t.title,list.name,completed?lang("已完成或取消","Completed or cancelled"):""].filter(Boolean).join(" · ");
+  return btn("edit",(clock?'<time>'+esc(clock)+'</time>':"")+'<span>'+esc(t.title)+'</span>',label,
+    "task-strip p"+esc(t.priority)+(completed?" finished":""),title(list,r));
+}
+function calendarCell(day,items,count,today){
+  const more=count-items.length, number=Number(day.slice(-2));
+  const text=number===1?lang(Number(day.slice(5,7))+"月1日",displayDate(day)):number;
+  const classes=["date-cell"];
+  if(day===today)classes.push("is-today");
+  if(day===focus)classes.push("is-selected");
+  if(number<=7)classes.push("starts-month");
+  if(number===1)classes.push("first-day");
+  return '<div class="'+classes.join(" ")+'" data-date="'+day+'" data-act="openDay" data-key="'+day+'">'+
+    btn("openDay",'<span>'+esc(text)+'</span>',day+" · "+count,"date-number",day)+
+    '<div class="strips'+(count>2?" dense":"")+(more?" crowded":"")+'">'+items.map(task=>taskStrip(task,day)).join("")+
+    (more?btn("openDay","+"+more,lang("另有 "+more+" 项，查看全天",more+" more, view day"),"more-tasks",day):"")+
+    '</div></div>';
+}
+
+// Append only the newly exposed weeks. Calendar dates are civil days, so a
+// time-zone change or a daylight-saving transition must not skip a column.
+function calendarWeeks(first,count,spans,today){
+  const days=Array.from({length:7*count},(_,i)=>T.add(first,i)), last=days[days.length-1];
+  const buckets=days.map(()=>({items:[],count:0}));
+  const index=key=>Math.round((Date.parse(key)-Date.parse(first))/86400000);
+  for(const span of spans){
+    if(span.last<first||span.first>last)continue;
+    const end=span.last>=last?days.length-1:index(span.last);
+    for(let i=span.first<=first?0:index(span.first);i<=end;i++){
+      const bucket=buckets[i];
+      if(++bucket.count<=3)bucket.items.push(span);
+    }
+  }
+  return days.map((day,i)=>{
+    const b=buckets[i];
+    return (i%7===0?'<div class="week-row" data-monday="'+day+'">':"")+
+      calendarCell(day,b.items,b.count,today)+(i%7===6?"</div>":"");
+  }).join("");
+}
+
+let stream=null;
+function mountCalendar(rows,position){
+  const root=$(".week-scroll"), spans=schedule(rows), today=T.day();
+  const rowsCount=33, step=10, pad=6;
+  const monday=T.cells(focus,true)[0];
+  // Leave some context above the selected week, including the month boundary.
+  const context=Number(focus.slice(8))>7&&(!root.clientHeight||root.clientHeight>=312);
+  const start=position?.start||T.add(monday,context?-7:0);
+  let first=T.add(start,-7*step);
+  root.innerHTML=calendarWeeks(first,rowsCount,spans,today);
+  const height=()=>root.firstElementChild.offsetHeight||156;
+  const header=$("#calMonth");
+  const select=day=>{
+    root.querySelector(".is-selected")?.classList.remove("is-selected");
+    root.querySelector('[data-date="'+day+'"]')?.classList.add("is-selected");
+    if(day.slice(0,7)!==focus.slice(0,7))header.textContent=monthTitle(day);
+    focus=day;
+  };
+  function getPosition(){
+    const top=Math.max(0,root.scrollTop)/height(), i=Math.floor(top);
+    return {start:T.add(first,i*7),fraction:top-i};
+  }
+  root.scrollTop=Math.round((step+(position?.fraction||0))*height());
+  stream={root,spans,select,getPosition};
+  // Native WebView momentum does the scrolling. Keep a bounded band of DOM
+  // rows and compensate for the exact height of any rows inserted or removed.
+  root.addEventListener("scroll",()=>{
+    if(!root.isConnected||!root.clientHeight||!sheet.hidden)return;
+    const h=height(),top=root.scrollTop,view=root.clientHeight;
+    if(top<pad*h){
+      first=T.add(first,-7*step);
+      root.insertAdjacentHTML("afterbegin",calendarWeeks(first,step,spans,today));
+      for(let i=0;i<step;i++)root.lastElementChild.remove();
+      root.scrollTop=top+step*h;
+    }else if(top+view>(rowsCount-pad)*h){
+      root.insertAdjacentHTML("beforeend",calendarWeeks(T.add(first,rowsCount*7),step,spans,today));
+      for(let i=0;i<step;i++)root.firstElementChild.remove();
+      first=T.add(first,7*step);
+      root.scrollTop=top-step*h;
+    }
+    const selected=root.querySelector(".is-selected");
+    const y=selected?selected.parentElement.offsetTop-root.scrollTop:-h;
+    // Keep the chosen day while its date is visible. On a short landscape
+    // screen the next date label may not be on screen yet.
+    const label=selected?.querySelector(".date-number").offsetHeight||32;
+    if(y+label<=0||y>=view){
+      const middle=Math.floor((root.scrollTop+view/2)/h);
+      const next=Math.ceil(root.scrollTop/h);
+      const row=next*h<root.scrollTop+view?Math.max(next,middle):middle;
+      if(root.children[row]!==selected?.parentElement)select(T.add(first,7*row+3));
+    }
+  },{passive:true});
+}
+function showCalendarDay(day){
+  stream.select(day);
+  const entries=stream.spans.filter(s=>s.first<=day&&s.last>=day);
+  const date=displayDate(day,{weekday:"short",month:"short",day:"numeric"});
+  modal(date,entries.length?'<div class="rows">'+entries.map(({list,r})=>taskRow(list,r,0,false,day)).join("")+'</div>':
+    alertNote(lang("这天还没有安排","Nothing scheduled")),
+    primary("new",icon("plus")+lang("添加任务","Add task")),"calendar-day");
 }
 function heading(today,rows){
   const n=rows.filter(([,r])=>T.open(r)).length, pct=Math.round(100*(rows.length-n)/(rows.length||1));
@@ -140,6 +288,10 @@ function listCards(){
     }).join("")+alertNote(lang("点「连接」选择 WebDAV 专用目录或 CalDAV 任务日历。每个清单单独绑定，手动同步。","Tap Connect to choose a WebDAV folder or a CalDAV task calendar. Each list syncs separately when you request it."));
 }
 function render(reset=false){
+  const scrolling=tab==="calendar"&&search===null&&calendarMode()==="scroll";
+  const position=!reset&&scrolling&&stream?stream.getPosition():null;
+  stream=null;
+  page.classList.toggle("scroll-calendar",scrolling);
   document.documentElement.lang=zh?"zh-CN":"en";
   document.documentElement.dataset.theme=state.theme;
   $("#bar").innerHTML='<span class="brand">'+mark+'KotaraCal</span>'+(!native?'<small class="demo">'+lang("演示","Demo")+'</small>':"")+
@@ -162,7 +314,8 @@ function render(reset=false){
     content='<div class="line">'+ib("allLists","back",lang("返回清单","Back to lists"))+'<h2>'+esc(l.name)+(l._davAccount?'<small class="source">'+protocol(l)+'</small>':"")+'</h2>'+syncButton(l)+'</div>';
     content+=group(lang("全部任务","All tasks"),T.tree(l.tasks.filter(r=>!r.deleted)).map(([r,d])=>[l,r,d]),true)||empty(lang("清单里还没有任务","No tasks in this list"));
   }else if(tab==="calendar"){
-    content=calendar(rows)+ (group(displayDate(focus,{weekday:"short",month:"short",day:"numeric"}),rows.filter(([,r])=>T.scheduled(r,focus)))||empty(lang("这天还没有安排","Nothing scheduled")));
+    content=calendar(rows);
+    if(!scrolling)content+=group(displayDate(focus,{weekday:"short",month:"short",day:"numeric"}),rows.filter(([,r])=>T.scheduled(r,focus)),false,focus)||empty(lang("这天还没有安排","Nothing scheduled"));
   }else{
     const now=rows.filter(([,r])=>T.scheduled(r,today));
     const bands=[
@@ -172,14 +325,15 @@ function render(reset=false){
     let groups="";
     if(mode==="open"){
       groups=group(lang("已逾期","Overdue"),active.filter(([,r])=>T.dateOf(r)&&T.lastDay(r)<today),true)+
-        group(lang("今天","Today"),now.filter(([,r])=>T.open(r)))+
-        group(lang("今日已完成","Completed for today"),now.filter(([,r])=>!T.open(r)));
+        group(lang("今天","Today"),now.filter(([,r])=>T.open(r)),false,today)+
+        group(lang("今日已完成","Completed for today"),now.filter(([,r])=>!T.open(r)),false,today);
     }else if(mode==="done")groups=group(lang("已完成或取消","Completed or cancelled"),completed,true);
     else if(mode==="later")groups=group(lang("未安排日期","No date"),active.filter(([,r])=>!T.dateOf(r)));
     else groups=group(lang("未来安排","Upcoming tasks"),active.filter(([,r])=>(r.task.startDate||T.dateOf(r)).slice(0,10)>today),true);
     content+=groups||empty(lang("这里还没有任务","No tasks here"));
   }
   page.innerHTML=content;
+  if(scrolling)mountCalendar(rows,position);
   if(search!==null) showResults();
   if(reset)page.scrollTop=0;
 }
@@ -195,7 +349,15 @@ const field=(label,input)=>'<label><span>'+label+'</span>'+input+'</label>';
 const option=(value,label,selected)=>'<option value="'+esc(value)+'"'+(selected===value?" selected":"")+'>'+esc(label)+'</option>';
 const input=(id,value,type="text")=>'<input id="'+id+'" type="'+type+'" value="'+esc(value)+'">';
 function checkItem(i){
-  return '<div class="line item" data-id="'+esc(i.id)+'"><input type="checkbox" aria-label="'+lang("完成","Done")+'" '+(i.status?"checked":"")+'><input type="text" placeholder="'+lang("输入检查项","Checklist item")+'" value="'+esc(i.title)+'">'+ib("rmItem","close",lang("移除检查项","Remove item"))+'</div>';
+  return '<div class="line item" data-id="'+esc(i.id)+'"><label><input type="checkbox" aria-label="'+lang("完成","Done")+'" '+(i.status?"checked":"")+'></label>'+
+    '<input type="text" enterkeyhint="next" aria-label="'+lang("检查项","Checklist item")+'" placeholder="'+lang("输入检查项","Checklist item")+'" value="'+esc(i.title)+'">'+
+    ib("rmItem","close",lang("移除检查项","Remove item"))+'</div>';
+}
+function reflectDate(){
+  const date=$("#due").value;
+  for(const b of sheet.querySelectorAll("[data-act=setDate]")){
+    if(b.dataset.key)b.setAttribute("aria-pressed",String(b.dataset.key===date));
+  }
 }
 function editor(key,parent){
   const [l,r]=key?pair(key):parent?pair(parent):[listBy(filter)||state.lists[0]];
@@ -204,23 +366,44 @@ function editor(key,parent){
   const def=tab==="calendar"?focus:tab==="agenda"&&mode==="later"?"":tab==="agenda"&&mode==="next"?T.add(T.day(),1):T.day();
   const t=current?current.task:T.doc("",def).task;
   const p=parent?r:l.tasks.find(a=>a.uid===current?.parentUid&&!a.deleted);
-  const date=(kind,name,d)=>'<div class="time">'+field(name,input(kind,d.slice(0,10),"date"))+field(lang("时间","Time"),input(kind+"Time",d.slice(11),"time"))+'</div>';
+  const date=(kind,name,d)=>'<div class="time">'+field(name,input(kind,d.slice(0,10),"date"))+
+    field(lang("时间","Time"),'<input id="'+kind+'Time" type="time" aria-label="'+(kind==="due"?lang("截止时间","Due time"):lang("开始时间","Start time"))+'" value="'+esc(d.slice(11))+'">')+'</div>';
+  const select=(symbol,markup,locked=false)=>'<span class="edit-select">'+icon(symbol)+markup+(locked?"":icon("editChevron"))+'</span>';
+  const locked=!!(current||parent);
   const inner=(p?alertNote(lang("上级任务 · ","Parent · ")+p.task.title):"")+
-    '<input id="taskTitle" class="headline" aria-label="'+lang("任务标题","Title")+'" placeholder="'+lang("想完成什么？","What needs doing?")+'" value="'+esc(t.title)+'">'+
-    '<textarea id="content" rows="3" placeholder="'+lang("补充说明或 Markdown 笔记","Notes or Markdown")+'">'+esc(t.content)+'</textarea>'+
-    '<div class="twocol">'+field(lang("清单","List"),'<select id="list" '+(current||parent?"disabled":"")+'>'+state.lists.map(a=>option(a.id,a.name,l.id)).join("")+'</select>')+
-    field(lang("优先级","Priority"),'<select id="priority">'+[0,1,3,5].map((v,i)=>option(v,(zh?["普通","低","中","高"]:["Normal","Low","Medium","High"])[i],t.priority)).join("")+'</select>')+'</div>'+
-    date("due",lang("截止日期","Due"),t.isAllDay&&t.dueDate?T.lastDay({task:t}):t.dueDate)+
-    '<div class="line shortcuts">'+btn("setDate",lang("今天","Today"),"","soft",T.day())+btn("setDate",lang("明天","Tomorrow"),"","soft",T.add(T.day(),1))+btn("setDate",lang("清除日期","No date"),"","soft")+'</div>'+
-    '<details id="startBox" '+(t.startDate?"open":"")+'><summary>'+lang("设置开始日期","Start date")+'</summary>'+date("start",lang("开始","Start"),t.startDate)+'</details>'+
-    (native?'<label class="reminder"><input id="remind" type="checkbox" '+(current?.remind?"checked":"")+'>'+lang("在此设备提醒，到期日无时间时为 09:00","Remind on this device (09:00 if all day)")+'</label>':"")+
-    field(lang("标签","Tags"),input("tags",t.tags.join(", ")))+
+    '<div class="edit-copy"><input id="taskTitle" class="headline" aria-label="'+lang("任务标题","Title")+'" aria-required="true" enterkeyhint="next" placeholder="'+lang("想完成什么？","What needs doing?")+'" value="'+esc(t.title)+'">'+
+    '<textarea id="content" rows="2" aria-label="'+lang("任务说明","Task notes")+'" placeholder="'+lang("补充说明或 Markdown 笔记","Notes or Markdown")+'">'+esc(t.content)+'</textarea></div>'+
+    '<div class="twocol">'+field(lang("清单","List"),select("lists",'<select id="list" '+(locked?"disabled":"")+'>'+state.lists.map(a=>option(a.id,a.name,l.id)).join("")+'</select>',locked))+
+    field(lang("优先级","Priority"),select("editFlag",'<select id="priority">'+[0,1,3,5].map((v,i)=>option(v,(zh?["普通","低","中","高"]:["Normal","Low","Medium","High"])[i],t.priority)).join("")+'</select>'))+'</div>'+
+    '<div class="edit-dates">'+date("due",lang("截止日期","Due date"),t.isAllDay&&t.dueDate?T.lastDay({task:t}):t.dueDate)+
+    '<div class="line shortcuts">'+btn("setDate",lang("今天","Today"),"","soft",T.day())+btn("setDate",lang("明天","Tomorrow"),"","soft",T.add(T.day(),1))+btn("setDate",lang("清除日期","No date"))+'</div>'+
+    '<details id="startBox" '+(t.startDate?"open":"")+'><summary>'+icon("calendar")+lang("设置开始日期","Start date")+icon("editChevron")+'</summary>'+date("start",lang("开始日期","Start date"),t.startDate)+'</details>'+
+    (native?'<label class="reminder">'+icon("bell")+'<span>'+lang("本机提醒","Device reminder")+'<small>'+lang("未指定时间时于 09:00 提醒","09:00 for all-day tasks")+'</small></span><input id="remind" type="checkbox" role="switch" '+(current?.remind?"checked":"")+'></label>':"")+'</div>'+
+    field(lang("标签","Tags"),'<span class="edit-tags">'+icon("editTag")+'<input id="tags" type="text" placeholder="'+lang("多个标签用逗号分隔","Separate tags with commas")+'" value="'+esc(t.tags.join(", "))+'"></span>')+
     (t.repeatFlag?alertNote(lang("保留已有重复规则，手机端不生成下一次任务。","Repeat rule retained. This device does not generate occurrences.")):"")+
-    '<div id="items">'+(t.items||[]).map(checkItem).join("")+'</div>'+btn("addItem",icon("plus")+lang("检查项","Checklist item"),"","soft");
+    '<div class="edit-items"><div id="items">'+(t.items||[]).map(checkItem).join("")+'</div>'+btn("addItem",icon("plus")+lang("添加检查项","Add checklist item"))+'</div>';
   modal(current?lang("编辑任务","Edit task"):parent?lang("新建子任务","New subtask"):lang("新建任务","New task"),inner,
     (current?ib("delete","trash",lang("删除任务","Delete task"),key)+btn("child",icon("sub")+lang("子任务","Subtask"),"","soft",key):"")+
-    primary("saveTask",lang("保存","Save"),key||""),"editor");
+    primary("saveTask",icon("check")+lang("保存","Save"),key||""),"editor");
+  sheet.querySelector("section").classList.add("task-editor");
   sheet.dataset.parent=parent||"";
+  const priority=$("#priority");
+  const reflectPriority=()=>{priority.parentElement.dataset.priority=priority.value;};
+  priority.addEventListener("input",reflectPriority);
+  priority.addEventListener("change",reflectPriority);
+  reflectPriority();
+  $("#due").addEventListener("input",reflectDate);
+  reflectDate();
+  $("#taskTitle").addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("#content").focus();}
+  });
+  $("#items").addEventListener("keydown",e=>{
+    if(e.key!=="Enter"||e.isComposing||e.target.type!=="text")return;
+    e.preventDefault();
+    const next=e.target.closest(".item").nextElementSibling;
+    if(next)next.querySelector("input[type=text]").focus();
+    else if(e.target.value.trim())sheet.querySelector("[data-act=addItem]").click();
+  });
   if(!current)$("#taskTitle").focus();
 }
 function saveTask(key){
@@ -260,16 +443,20 @@ function saveTask(key){
   close(true);
   if(!key) {
     search=null;
-    if(tab==="calendar"&&(due||start))focus=(due||start).slice(0,10);
     if(tab==="lists"&&!filter)filter=id;
     if(tab==="agenda") mode=!(due||start)?"later":(start||due).slice(0,10)>T.day()?"next":"open";
   }
-  render();
+  const jump=tab==="calendar"&&search===null&&!!(due||start)&&!T.scheduled({task},focus);
+  if(jump)focus=T.lastDay({task});
+  render(jump);
   if(remind)native.notifications();
   toast(lang("已保存到「","Saved to “")+listBy(id).name+(zh?"」":"”"));
 }
 function del(key){
   const [l,r]=pair(key),n=T.family(l.tasks,r.uid).size-1;
+  // Keep the live form (including input values and its scroll offset) until
+  // deletion succeeds. Cancel, tapping outside and Android Back all restore it.
+  pendingEditor={form:sheet.querySelector(".task-editor"),dirty,offset:sheet.querySelector(".fields").scrollTop};
   modal(lang("移到回收站？","Move to trash?"),'<b>'+esc(r.task.title)+'</b>'+
     alertNote((n?lang("包含 "+n+" 个子任务。","Includes "+n+" subtasks. "):"")+
       (l._davAccount?lang("下次同步将删除服务器对应任务。同步前可以还原。","Next sync will delete these from the server. Restore before syncing."):lang("可以在设置的回收站恢复。","Restore in Settings → Trash."))),
@@ -284,7 +471,7 @@ function settings(){
   modal(lang("设置","Settings"),field(lang("语言","Language"),'<select id="locale">'+option("",lang("跟随系统","System"),state.locale)+option("zh","简体中文",state.locale)+option("en","English",state.locale)+'</select>')+
     field(lang("外观","Appearance"),'<select id="theme">'+["auto","light","dark"].map((v,i)=>option(v,(zh?["跟随系统","浅色","深色"]:["System","Light","Dark"])[i],state.theme)).join("")+'</select>')+
     btn("trash",icon("trash")+lang("回收站","Trash"),"","soft")+
-    '<h3>KotaraCal · 0.2.0</h3>'+alertNote(native?
+    '<h3>KotaraCal · 0.2.1</h3>'+alertNote(native?
       lang("任务保存在应用私有目录。需要多端同步时，在「清单」中连接同一个 WebDAV 专用目录或支持 VTODO 的 CalDAV 任务日历。同步由你手动发起，任务内容和检查项在服务器上可读。请先备份。提醒使用设备本地时间，省电策略可能使通知延迟。","Tasks stay in app storage. To sync across devices, connect each list to the same WebDAV folder or CalDAV calendar with VTODO support. Sync is manual. Tasks and checklist items are readable on the server, so back up first. Reminders use device time and can be delayed by battery settings."):
       lang("本页使用虚构数据，在当前浏览器中保留更改。同步和通知仅在 Android 客户端可用。","Fictional data. Changes stay in this browser. Sync and notifications require the Android app."))+
     alertNote(lang("独立开发的开源应用。权利问题可在发布仓库 Issues 或发布平台反馈，请勿公开证件或账号资料。核实后将及时更正、替换或移除相关内容。","Independent open-source app. Report rights concerns to the publishing platform or repository. Keep private details out of issues. Confirmed issues will be corrected or removed."))+
@@ -374,24 +561,43 @@ document.addEventListener("click",e=>{
     case "discard":return close(true);
     case "tab":tab=key;search=null;filter="";break;
     case "mode":mode=key;break;
-    case "view":week=!week;break;
+    case "view":
+      if(key===calendarMode()||!update(s=>{s.calendarMode=key;}))return;
+      break;
     case "day":focus=key;break;
+    case "openDay":return showCalendarDay(key);
     case "today":focus=T.day();break;
-    case "prev":case "next":{const d=act==="next"?1:-1;focus=week?T.add(focus,d*7):T.add(focus,0,d);break;}
+    case "prev":case "next":{
+      const d=act==="next"?1:-1;
+      focus=calendarMode()==="week"?T.add(focus,d*7):T.add(focus,0,d);
+      break;
+    }
     case "search": search="";render(true);$("#query").focus();return;
     case "leaveSearch":search=null;break;
     case "new":return editor();
-    case "edit":return editor(key);
+    case "edit":{
+      const cell=b.closest(".date-cell");
+      if(cell&&stream)stream.select(cell.dataset.date);
+      return editor(key);
+    }
     case "child":if(editing&&dirty)return toast(lang("请先保存修改","Save your changes first"));return editor("",key);
     case "addItem":dirty=true;$("#items").insertAdjacentHTML("beforeend",checkItem({id:T.uid(),title:""}));return $("#items .item:last-child input[type=text]").focus();
     case "rmItem":dirty=true;return b.closest(".item").remove();
-    case "setDate":dirty=true;$("#due").value=key;if(!key)for(const p of ["dueTime","start","startTime"])$("#"+p).value="";return;
+    case "setDate":dirty=true;$("#due").value=key;if(!key)for(const p of ["dueTime","start","startTime"])$("#"+p).value="";return reflectDate();
     case "saveTask":return saveTask(key);
     case "delete":return del(key);
     case "remove":if(update(s=>{const [l,r]=pair(key,s);T.remove(l,r.uid);})){close(true);render();}return;
     case "toggle":{
       if("_davRemote" in pair(key)[1])return conflicts(pair(key)[0].id);
-      update(s=>{const t=pair(key,s)[1].task;t.status=t.status===0?2:0;});return render();
+      const openDay=$("#sheet .calendar-day .fields");
+      const offset=openDay?.scrollTop;
+      if(!update(s=>{const t=pair(key,s)[1].task;t.status=t.status===0?2:0;}))return;
+      render();
+      if(openDay&&stream){
+        showCalendarDay(focus);
+        $("#sheet .fields").scrollTop=offset;
+      }
+      return;
     }
     case "newList":return listForm();
     case "rename":return listForm(key);
@@ -427,12 +633,13 @@ document.addEventListener("click",e=>{
   render(true);
 });
 let gesture;
-page.addEventListener("touchstart",e=>{gesture=e.target.closest(".calendar")?e.touches[0]:null;},{passive:true});
+page.addEventListener("touchstart",e=>{gesture=e.touches.length===1&&e.target.closest(".calendar")?e.touches[0]:null;},{passive:true});
+page.addEventListener("touchcancel",()=>{gesture=null;});
 page.addEventListener("touchend",e=>{
   if(!gesture)return;
   const x=e.changedTouches[0].clientX-gesture.clientX,y=e.changedTouches[0].clientY-gesture.clientY;
   gesture=null;
-  if(Math.abs(x)>55&&Math.abs(y)<40)page.querySelector(x<0?"[data-act=next]":"[data-act=prev]").click();
+  if(Math.abs(x)>55&&Math.abs(y)<40)page.querySelector(x<0?"[data-act=next]":"[data-act=prev]")?.click();
 });
 let observed=T.day();
 function rollover(){

@@ -1,14 +1,14 @@
-# KotaraCal · Android 0.2.0 开发版 · Development build
+# KotaraCal · Android 0.2.1 开发版 · Development build
 
 [English](#english) · [与电脑交换任务](#与电脑交换任务) · [隐私与权限](#隐私与权限) · [构建与测试](#构建与测试) · [MIT](LICENSE)
 
 **KotaraCal 的 Android 应用和 Obsidian 插件都能独立离线使用。** 在手机上打开应用就能创建清单和任务，无需安装 Obsidian、注册 KotaraCal 账号或配置服务器。
 
-需要多设备同步时，按清单选择自己的 CalDAV 任务日历或 WebDAV 专用目录。两种方式都由你手动发起双向同步。**本页介绍当前源码的 0.2.0 开发版。已发布的 Android 0.1.1 测试包仅支持 WebDAV。**
+需要多设备同步时，按清单选择自己的 CalDAV 任务日历或 WebDAV 专用目录。两种方式都由你手动发起双向同步。**本页介绍当前源码的 0.2.1 开发版。已发布的 Android 0.1.1 测试包仅支持 WebDAV。**
 
 欢迎在 [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) 或 [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) 提问、报告问题或分享建议。贴图前请遮住账号、口令和私人任务。
 
-![虚构数据的日程、月历和清单预览](preview.png)
+![使用虚构数据展示的日程、连续月历和任务编辑器](preview.png)
 
 上图来自浏览器演示页，使用虚构数据。手机应用首次打开时，清单中没有示例任务。
 
@@ -17,7 +17,10 @@
 1. 在 Android 8.0 或更高版本的设备上安装 APK，建议保持 Android 系统 WebView 更新。如需自行生成 APK，请参阅[构建与测试](#构建与测试)。
 2. 打开「日程」，点右下角的加号，输入「周五读书会」。选择日期、时间和清单，按需填写优先级、标签、说明及检查项。全天任务如果跨越多日，截止日期选择最后一个要显示的日期。
 3. 点任务行编辑，点左侧方框切换完成状态，点右侧箭头新增子任务。试着把「选一本书」添加到读书会下，在「清单」中查看父子关系。
-4. 打开「日历」，点日期查看安排，左右滑动或点箭头切换月份或周。顶部可以搜索任务和说明，「设置」里可以选择语言和深浅配色。
+4. 打开「日历」，切换「月视图」「周视图」或「连续月历」。应用会在这台设备上记住你的选择。月视图和周视图支持左右滑动，点日期查看当天安排。
+5. 在「连续月历」中上下滑动，跨月浏览每天的彩色任务条。点任务条直接编辑，点日期或 `+N` 查看当天的全部任务，也可以从这里新建任务。
+
+点顶部的搜索按钮查找任务和说明，在「设置」里选择语言和深浅配色。
 
 删除父任务会一起移除子任务。同步前可在「设置 → 回收站」逐项还原，建议先还原父任务。
 
@@ -64,7 +67,7 @@ node preview.mjs
 ./tests/dav.ps1 -DownloadTestJar -Loopback
 ```
 
-- 构建脚本使用本地工具，无需 Gradle 或父工程。它生成使用本机调试签名的 `build/KotaraCal-0.2.0-debug.apk`。保管好 `build/` 下的签名文件，不要提交或对外分发私钥。正式发行时请使用单独管理的发行签名。
+- 构建脚本使用本地工具，无需 Gradle 或父工程。它生成使用本机调试签名的 `build/KotaraCal-0.2.1-debug.apk`。保管好 `build/` 下的签名文件，不要提交或对外分发私钥。正式发行时请使用单独管理的发行签名。
 - 第二条命令生成独立演示页。第三条命令从 Maven Central 下载并校验 Android JSON 测试库，也可以用 `-JsonJar` 指定已有副本。该库仅用于 JVM 测试。回环测试使用临时证书和测试 JVM 的独立信任库。
 
 如需跨端联调和打包源码，请在包含插件及 Android 目录的完整工程根目录中运行以下命令。先完成上方的 Java 测试编译，确保可用的 Android JSON 测试库位于默认位置。
@@ -82,7 +85,7 @@ node android/package.mjs
 
 **The Android app and the Obsidian plugin each work offline on their own.** You can plan tasks on your phone without installing Obsidian, creating a KotaraCal account or setting up a server.
 
-To sync across devices, choose your own CalDAV task calendar or dedicated WebDAV folder for each list. Both protocols support manual two-way sync. **This guide covers the 0.2.0 development build from the current source. The published Android 0.1.1 test APK supports WebDAV only.**
+To sync across devices, choose your own CalDAV task calendar or dedicated WebDAV folder for each list. Both protocols support manual two-way sync. **This guide covers the 0.2.1 development build from the current source. The published Android 0.1.1 test APK supports WebDAV only.**
 
 Questions, bugs or suggestions? Let us know on [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues) or [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues). Please hide account details, passwords and private tasks in screenshots.
 
@@ -92,7 +95,11 @@ Use Android 8.0 or newer with an up-to-date Android System WebView. The app star
 
 Open **Agenda** and tap **+** to add a task. Choose a list and date, then add notes, tags, a priority, a checklist or a device reminder. For an all-day range, choose the last day you want to see on the calendar.
 
-Tap the row to edit, the box to complete or reopen the task, and the arrow to add a subtask. **Lists** shows nested tasks. In **Calendar**, select a day and swipe between months or weeks. **Settings** controls language and appearance. Deleting a parent includes its descendants. Restore pending local deletions in **Settings → Trash** before syncing, starting with the parent.
+Tap a task to edit it, the box to complete or reopen it, or the arrow to add a subtask. **Lists** shows nested tasks. Deleting a parent includes its descendants. Restore pending local deletions in **Settings → Trash** before syncing, starting with the parent.
+
+In **Calendar**, choose **Month**, **Week** or **Scroll**. The app remembers your choice on this device. Swipe left or right in **Month** or **Week** and tap a date to see the day’s tasks.
+
+In **Scroll**, swipe up or down across months. Each day shows colored task bars. Tap a bar to edit a task, or tap the date or `+N` to see all tasks for that day and add a new one. **Settings** controls language and appearance.
 
 ### Connect to Obsidian
 
@@ -123,6 +130,6 @@ Optional saved credentials are encrypted with AES-GCM using an Android Keystore 
 
 ### Building and reporting issues
 
-Use the [build commands](#构建与测试) in PowerShell 7 on Windows with JDK 17 or 21, Android SDK Platform 36, Build Tools 36.0.0 and Node.js 22. Set `JAVA_HOME` and `ANDROID_HOME`. The script generates `build/KotaraCal-0.2.0-debug.apk` with a local debug signature. Keep the signing key private and manage release signing separately. The APK builds independently. Cross-client tests and source packaging use the full repository.
+Use the [build commands](#构建与测试) in PowerShell 7 on Windows with JDK 17 or 21, Android SDK Platform 36, Build Tools 36.0.0 and Node.js 22. Set `JAVA_HOME` and `ANDROID_HOME`. The script generates `build/KotaraCal-0.2.1-debug.apk` with a local debug signature. Keep the signing key private and manage release signing separately. The APK builds independently. Cross-client tests and source packaging use the full repository.
 
 The project’s own code uses the [MIT license](LICENSE). Report rights concerns to [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues), [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) or the publishing platform. Include the version and location of the affected content. Keep private documents and credentials out of public discussions. The maintainer will review reports and promptly correct or remove confirmed infringements.
