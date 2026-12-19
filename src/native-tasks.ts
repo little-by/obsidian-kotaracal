@@ -3,7 +3,7 @@ import { assertEditorSaved } from "./editor-snapshot";
 import { hasControlChars } from "./text-safety";
 import type { App, MarkdownView, TFile } from "obsidian";
 import { parseDocument } from "yaml";
-import { hasTaskProperties } from "./note-keys";
+import { hasTaskProperties, type NotePrefixOptions } from "./note-keys";
 import type { Project, Task } from "./model";
 
 export const NATIVE_PROJECT: Project = { id: "native-local", get name() { return t("Obsidian 任务", "Obsidian tasks"); }, color: "#8971d3" };
@@ -30,6 +30,15 @@ export function normalizeNativePath(value: string) {
     ));
   }
   return path;
+}
+
+// Use the same scope rule and explanation for settings, previews and scans.
+export function checkboxScopeError(target: string, excluded: string) {
+  if (!excluded || (target !== excluded && !target.startsWith(excluded + "/"))) return;
+  return t(
+    "复选框扫描范围不能选[任务笔记目录]本身，也不能选其中的文件或子目录。请选择其他目录或[任务笔记目录]的父目录亦可（为防止重复任务，复选框扫描会跳过[任务笔记目录]）",
+    "You cannot scan the task notes folder itself or any file or subfolder inside it. Choose another folder or the parent folder, provided it is below the vault root. Checkbox scans skip the task notes folder to prevent duplicate tasks.",
+  );
 }
 
 function validDate(value: string) {
@@ -65,7 +74,7 @@ function fields(raw: string, start: number) {
     key: marker?.[1] };
 }
 
-function bodyStart(source: string) {
+function bodyStart(source: string, options?: NotePrefixOptions) {
   if (/^\uFEFF?<!-- (?:(?:kotaracal|dida)-private-body-backup|正文备份|Note body backup) -->/.test(source)) return -1;
   const opening = /^\uFEFF?---[ \t]*(?:\r?\n|$)/.exec(source);
   if (!opening) return 0;
@@ -74,16 +83,16 @@ function bodyStart(source: string) {
   const end = closing.exec(source);
   if (!end) return -1;
   const doc = parseDocument(source.slice(opening[0].length, end.index), { prettyErrors: false });
-  if (doc.errors.length || hasTaskProperties(doc)) return -1;
+  if (doc.errors.length || hasTaskProperties(doc, options)) return -1;
   return closing.lastIndex;
 }
 
 /** Parse from the actual text, including during vault.process when the
  * metadata cache may still describe an earlier revision. */
-function parse(file: TFile, source: string, idFor: (line: number, raw: string) => string): Row[] {
+function parse(file: TFile, source: string, idFor: (line: number, raw: string) => string, options?: NotePrefixOptions): Row[] {
   // Earlier releases only added a comment when the body resembled YAML.
   if (/(?:（切换前正文）| \(original body\))(?: \(\d+\))?\.md$/i.test(file.path)) return [];
-  const from = bodyStart(source);
+  const from = bodyStart(source, options);
   const rows: Row[] = [];
   if (from < 0) return rows;
   const stack: { indent: number; id?: string }[] = [];
@@ -211,7 +220,7 @@ export class NativeTasks {
   private files = new Map<string, Row[]>();
   private index = new Map<string, Row>();
 
-  constructor(private app: App) {}
+  constructor(private app: App, private options?: NotePrefixOptions) {}
 
   get tasks(): Task[] {
     const tasks: Task[] = [];
@@ -248,12 +257,8 @@ export class NativeTasks {
     }
     const target = normalizeNativePath(path);
     const excluded = notesFolder.trim().replace(/\\/g, "/").replace(/\/+$/, "");
-    if (excluded && (target === excluded || target.startsWith(excluded + "/"))) {
-      throw new Error(t(
-        "请选择任务笔记目录之外的 Markdown 文件或文件夹，避免重复导入。",
-        "Choose a Markdown file or folder outside the task notes folder to avoid duplicate imports.",
-      ));
-    }
+    const conflict = checkboxScopeError(target, excluded);
+    if (conflict) throw new Error(conflict);
     this.target = target;
     this.excluded = excluded;
     const remaining = new Set(this.files.keys());
@@ -285,7 +290,7 @@ export class NativeTasks {
       const rows = parse(file, source, (line, raw) => {
         const old = previous.get(line);
         return old && old.file === file && old.raw === raw ? old.task.id : "native-" + ++this.seq;
-      });
+      }, this.options);
       this.replace(path, rows);
     } catch (error) {
       this.replace(path, []);
@@ -305,7 +310,7 @@ export class NativeTasks {
     if (path !== file.path || !this.accepts(file) || this.files.get(path) !== snapshot) throw stale();
     assertEditorSaved(this.app, file, source);
     const ids = new Map(snapshot.map(row => [row.line, row.task.id]));
-    const parsed = parse(file, source, line => ids.get(line) ?? "");
+    const parsed = parse(file, source, line => ids.get(line) ?? "", this.options);
     if (parsed.length !== snapshot.length || parsed.some((row, i) => row.raw !== snapshot[i].raw ||
         row.line !== snapshot[i].line || row.task.parentId !== snapshot[i].task.parentId)) throw stale();
     return parsed;
@@ -327,7 +332,7 @@ export class NativeTasks {
         offset = row.offset + row.raw.length;
       }
       next += source.slice(offset);
-      updated = parse(file, next, line => ids.get(line) ?? "");
+      updated = parse(file, next, line => ids.get(line) ?? "", this.options);
       if (updated.length !== current.length || updated.some(row => !row.task.id)) throw stale();
       return next;
     });

@@ -1,6 +1,6 @@
 import { t } from "./i18n";
 import { LOCAL_INBOX } from "./features";
-import { keysForNote, noteKeys } from "./note-keys";
+import { DEFAULT_NOTE_PREFIX, fields, keysForNote, noteKeys, notePrefixes, upgradePrefixes, type NotePrefixOptions } from "./note-keys";
 import { isMap, isScalar, isSeq, parseDocument, stringify, visit } from "yaml";
 import type { Task } from "./model";
 import type { DescriptionSnapshot, NoteMode } from "./notes";
@@ -31,43 +31,55 @@ const yamlStyle = {
 
 const normalize = (value: string) => value.replace(/\r\n?/g, "\n");
 
-function newProperties(task: Task, mode: NoteMode = "property") {
+function newProperties(task: Task, mode: NoteMode, options?: NotePrefixOptions) {
+  const keys = fields(options?.notePrefix ?? DEFAULT_NOTE_PREFIX);
   const values = properties(task);
   const data: Record<string, unknown> = {};
   for (const field of Object.keys(values) as (keyof typeof values)[]) {
-    data[noteKeys[field]] = values[field];
+    data[keys[field]] = values[field];
   }
   if (mode === "body") {
-    delete data[noteKeys.content];
-    data[noteKeys.mode] = mode;
+    delete data[keys.content];
+    data[keys.mode] = mode;
   }
   return data;
 }
 
-export function newNote(task: Task, mode: NoteMode = "property"): string {
-  const data = newProperties(task, mode);
+export function newNote(task: Task, mode: NoteMode = "property", options?: NotePrefixOptions): string {
+  const data = newProperties(task, mode, options);
   return `---\n${stringify(data, yamlStyle)}---\n${mode === "body" ? normalize(task.content) : "\n"}`;
 }
 
-function header(source: string, allowEmpty = false) {
+function frontmatter(source: string) {
+  if (!/^\uFEFF?---[ \t]*\r?\n/.test(source)) return undefined;
   const match = /^(\uFEFF?---[ \t]*\r?\n)([\s\S]*?)(^---[ \t]*(?:\r?\n|$))/m.exec(source);
-  if (!match || match.index !== 0) throw new Error(t("任务笔记缺少顶部 YAML 属性。", "The task note is missing its YAML frontmatter."));
+  if (!match || match.index !== 0) return undefined;
   const [, prefix, raw, closing] = match;
+  return { prefix, raw, closing, body: source.slice(match[0].length) };
+}
+
+export function noteFrontmatter(source: string) {
+  return frontmatter(source)?.raw;
+}
+
+function header(source: string, options?: NotePrefixOptions, allowEmpty = false) {
+  const parts = frontmatter(source);
+  if (!parts) throw new Error(t("任务笔记缺少顶部 YAML 属性。", "The task note is missing its YAML frontmatter."));
+  const { prefix, raw, closing, body } = parts;
   const doc = parseDocument(raw, { prettyErrors: false });
   if (doc.errors.length || (!isMap(doc.contents) && !(allowEmpty && doc.contents === null))) {
     throw new Error(t("任务笔记的 YAML 属性格式有误。", "The task note has invalid YAML frontmatter."));
   }
-  const body = source.slice(match[0].length);
   const eol = prefix.endsWith("\r\n") ? "\r\n" : "\n";
-  return { doc, keys: keysForNote(doc), prefix, raw, closing, body, eol, suffix: closing + body };
+  return { doc, keys: keysForNote(doc, options), prefix, raw, closing, body, eol, suffix: closing + body };
 }
 
 type Header = ReturnType<typeof header>;
 
 // Upload review concerns the note's description source only. A malformed
 // date or a pending task-ID rewrite is handled separately by reconciliation.
-export function usesNoteBody(source: string) {
-  const { doc, keys } = header(source);
+export function usesNoteBody(source: string, options?: NotePrefixOptions) {
+  const { doc, keys } = header(source, options);
   return doc.get(keys.mode) === "body";
 }
 
@@ -105,8 +117,8 @@ export interface NoteLinks {
 
 // These fields are projections of the local note graph, never inputs to the
 // task or its description. In particular, leave the entire Markdown body alone.
-export function updateLinks(source: string, id: string, links: NoteLinks): string {
-  const note = header(source);
+export function updateLinks(source: string, id: string, links: NoteLinks, options?: NotePrefixOptions): string {
+  const note = header(source, options);
   const { doc, keys } = note;
   if (doc.get(keys.id) !== id) {
     throw new Error(t("笔记关联已变化，已停止更新双链。", "The note link changed. Updates to parent and subtask links stopped."));
@@ -141,22 +153,25 @@ export function updateLinks(source: string, id: string, links: NoteLinks): strin
   return serialize(note);
 }
 
-export function bindNote(source: string, task: Task): string {
+export function bindNote(source: string, task: Task, options?: NotePrefixOptions): string {
   if (/<!--\s*(?:kotaracal|dida)-task:/i.test(source)) {
     throw new Error(t("这篇笔记含有已关联的原生任务，不能再整篇关联。", "This note contains linked checkbox tasks. You cannot also link the entire note."));
   }
   const eol = source.match(/\r?\n/)?.[0] ?? "\n";
-  const data = newProperties(task);
+  const data = newProperties(task, "property", options);
   const values = stringify(data, yamlStyle).replace(/\n/g, eol);
   if (!/^\uFEFF?---[ \t]*(?:\r?\n|$)/.test(source)) {
     const bom = source.startsWith("\uFEFF") ? "\uFEFF" : "";
     return bom + "---" + eol + values + "---" + eol + source.slice(bom.length);
   }
-  const { doc, prefix, raw, suffix } = header(source, true);
+  const { doc, prefix, raw, suffix } = header(source, options, true);
+  const namespaces = notePrefixes(options).map(prefix => prefix.toLowerCase());
   visit(doc, {
     Pair(_, { key }) {
-      if (isScalar(key) && typeof key.value === "string" && /^(?:kotaracal|dida)-/i.test(key.value)) {
-        const namespace = key.value.slice(0, key.value.indexOf("-") + 1).toLowerCase();
+      if (isScalar(key) && typeof key.value === "string") {
+        const name = key.value.toLowerCase();
+        const namespace = namespaces.find(prefix => name.startsWith(prefix));
+        if (!namespace) return;
         throw new Error(t(`当前笔记已有 ${namespace} 属性，请先检查关联。`, `This note already has ${namespace} properties. Check its existing link first.`));
       }
     },
@@ -174,15 +189,48 @@ export function bindNote(source: string, task: Task): string {
   const offset = doc.contents?.range?.[0] ?? 0;
   const indent = raw.slice(raw.lastIndexOf("\n", offset - 1) + 1, offset);
   const result = prefix + raw + values.replace(/^(?=.)/gm, indent) + suffix;
-  if (linkedId(result) !== task.id) throw new Error(t("当前 YAML 属性不支持追加任务。", "Cannot add task properties to this YAML frontmatter."));
+  if (linkedId(result, options) !== task.id) throw new Error(t("当前 YAML 属性不支持追加任务。", "Cannot add task properties to this YAML frontmatter."));
   return result;
 }
 
-export function linkedId(source: string): string | undefined {
+export function linkedId(source: string, options?: NotePrefixOptions): string | undefined {
   if (!/^\uFEFF?---[ \t]*\r?\n/.test(source)) return undefined;
-  const { doc, keys } = header(source);
+  const { doc, keys } = header(source, options);
   const id = doc.get(keys.id);
   return typeof id === "string" ? id : undefined;
+}
+
+// Change only scalar key tokens in the top-level mapping. Re-serializing YAML
+// here would also reformat personal fields, block strings and comments.
+export function upgradeNotePrefix(source: string, options?: NotePrefixOptions) {
+  const note = header(source, options);
+  const { doc, keys, prefix, raw, suffix } = note;
+  if (!upgradePrefixes.some(old => keys.id === old + "id")) return undefined;
+  const id = doc.get(keys.id);
+  if (!isMap(doc.contents) || typeof id !== "string" || !id.trim() || id !== id.trim()) return undefined;
+  checkReferences(note);
+  noteMode(note);
+  const mapping = new Map((Object.keys(keys) as (keyof typeof keys)[]).map(field => [keys[field], noteKeys[field]]));
+  const targets = new Set(mapping.values());
+  let output = "", cursor = 0;
+  for (const { key } of doc.contents.items) {
+    if (!isScalar(key) || typeof key.value !== "string") return undefined;
+    const name = key.value;
+    if (name === "<<" || targets.has(name.toLowerCase())) return undefined;
+    const next = mapping.get(name);
+    if (!next) continue;
+    // A key with an anchor may be referenced elsewhere as a value.
+    if (key.anchor || !key.range) return undefined;
+    const [start, end] = key.range;
+    const token = raw.slice(start, end);
+    if (token !== name && token !== '"' + name + '"' && token !== "'" + name + "'") return undefined;
+    output += raw.slice(cursor, start) + token.replace(name, next);
+    cursor = end;
+  }
+  const result = prefix + output + raw.slice(cursor) + suffix;
+  const after = header(result, options);
+  if (after.keys.id !== noteKeys.id || after.doc.get(noteKeys.id) !== id) return undefined;
+  return { id, source: result };
 }
 
 function validDate(value: string) {
@@ -250,18 +298,18 @@ function fromHeader(note: Header, current: Task): Task {
   };
 }
 
-export function readNote(source: string, current: Task): Task {
-  return fromHeader(header(source), current);
+export function readNote(source: string, current: Task, options?: NotePrefixOptions): Task {
+  return fromHeader(header(source, options), current);
 }
 
-export function descriptionSnapshot(source: string, task: Task): DescriptionSnapshot {
-  const note = header(source);
+export function descriptionSnapshot(source: string, task: Task, options?: NotePrefixOptions): DescriptionSnapshot {
+  const note = header(source, options);
   const observed = fromHeader(note, task);
   return { mode: noteMode(note), body: note.body, content: observed.content, contentKey: note.keys.content };
 }
 
-export function convertDescription(source: string, task: Task, mode: NoteMode, from: "task" | "body") {
-  const note = header(source);
+export function convertDescription(source: string, task: Task, mode: NoteMode, from: "task" | "body", options?: NotePrefixOptions) {
+  const note = header(source, options);
   const { doc, body, keys } = note;
   if (doc.get(keys.id) !== task.id) throw new Error(t(`笔记 ${keys.id} 与任务不符。`, `The note’s ${keys.id} does not match the task.`));
   if (noteMode(note) === mode) return { source, backup: "" };
@@ -281,8 +329,8 @@ export function convertDescription(source: string, task: Task, mode: NoteMode, f
   };
 }
 
-export function updateNote(source: string, previous: Task, next: Task): string {
-  const note = header(source);
+export function updateNote(source: string, previous: Task, next: Task, options?: NotePrefixOptions): string {
+  const note = header(source, options);
   const { doc, prefix, raw, keys } = note;
   const bodyMode = noteMode(note) === "body";
   // A successful create can replace a provisional local ID with the server ID.

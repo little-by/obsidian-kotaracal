@@ -35,7 +35,6 @@ function update(fn) {
   return true;
 }
 const paths={
-  scroll:"M8 3v18m-4-14 4-4 4 4M4 17l4 4 4-4M15 7h5m-5 5h5m-5 5h5",
   plus:"M12 5v14M5 12h14", back:"M15 5l-7 7 7 7", next:"M9 5l7 7-7 7",close:"M6 6l12 12M18 6L6 18",
   agenda:"M3 12h5l3-8 3 16 3-8h4",search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
   menu:"M4 7h8m4 0h4M4 17h3m4 0h9M16 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
@@ -140,22 +139,33 @@ function group(label,rows,showDate=false,day=""){
   return '<h3>'+esc(label)+' <small>'+rows.length+'</small></h3><div class="rows">'+rows.map(([l,r,d])=>taskRow(l,r,d,showDate,day)).join("")+'</div>';
 }
 const calendarMode=()=>["week","scroll"].includes(state.calendarMode)?state.calendarMode:"month";
+// Older builds stored only the active view. Remember the month preference
+// separately while in Week and keep the original mode values for compatibility.
+const continuousMonth=()=>calendarMode()==="scroll"||(calendarMode()==="week"&&state.continuous===true);
 const monthTitle=d=>displayDate(d,{year:"numeric",month:"long"});
 const weekdays=()=> (zh?"一二三四五六日".split(""):["Mo","Tu","We","Th","Fr","Sa","Su"]).map(d=>'<small>'+d+'</small>').join("");
 function calendar(rows){
-  const view=calendarMode(), today=T.day(), scrolling=view==="scroll";
-  const tabs=[["month",lang("月视图","Month")],["week",lang("周视图","Week")],["scroll",lang("连续月历","Scroll")]];
+  const week=calendarMode()==="week", today=T.day(), continuous=continuousMonth();
+  const tabs=[["month",lang("月历","Month")],["week",lang("周历","Week")]];
   const controls='<div class="cal-controls"><div class="line">'+
     '<strong id="calMonth">'+esc(monthTitle(focus))+'</strong>'+
     btn("today",lang("今天","Today"),"","soft right")+ib("prev","back",lang("上一页","Previous"))+
     ib("next","next",lang("下一页","Next"))+'</div>'+
-    '<div class="switch cal-tabs" role="group" aria-label="'+lang("日历视图","Calendar view")+'">'+
-    tabs.map(([id,label])=>'<button type="button" data-act="view" data-key="'+id+'" aria-pressed="'+(id===view)+'" class="'+
-      (id===view?"active":"")+'">'+(id==="scroll"?icon("scroll"):"")+label+'</button>').join("")+'</div></div>';
-  if(scrolling)return controls+'<div class="week-labels">'+weekdays()+'</div>'+
-    '<div class="week-scroll" tabindex="0" role="region" aria-label="'+lang("连续月历，上下滑动浏览","Continuous calendar, scroll up or down")+'"></div>';
+    '<div class="line month-options"><div class="switch cal-tabs" role="group" aria-label="'+lang("日历视图","Calendar view")+'">'+
+    tabs.map(([id,label])=>{
+      const active=id===(week?"week":"month");
+      return '<button type="button" data-act="view" data-key="'+id+'" aria-pressed="'+active+'" class="'+(active?"active":"")+'">'+label+'</button>';
+    }).join("")+'</div>'+(week?'<small>'+lang("点日期查看当天任务","Tap a date to view tasks")+'</small>':
+      '<button type="button" class="scroll-switch" data-act="flow" role="switch" aria-checked="'+continuous+'">'+
+      lang("连续滚动","Continuous scroll")+'<i aria-hidden="true"></i></button>')+'</div></div>';
+  if(!week){
+    const hint=continuous?lang("连续月历，上下滑动浏览","Continuous calendar, scroll up or down"):
+      lang("整月日历，左右滑动翻月","Month calendar, swipe left or right to change months");
+    return controls+'<div class="week-labels">'+weekdays()+'</div>'+
+      '<div class="week-scroll '+(continuous?"flow":"paged")+'" tabindex="0" role="region" aria-label="'+hint+'"></div>';
+  }
   return '<div class="calendar">'+controls+'<div class="grid">'+weekdays()+
-    T.cells(focus,view==="week").map(d=>{
+    T.cells(focus,true).map(d=>{
       const tasks=rows.filter(([,r])=>T.open(r)&&T.scheduled(r,d));
       return btn("day",Number(d.slice(-2))+'<span>'+tasks.slice(0,3).map(([,r])=>'<i class="p'+esc(r.task.priority)+'"></i>').join("")+'</span>',
         d+" · "+tasks.length,d===focus?"active":d===today?"today":d.slice(0,7)!==focus.slice(0,7)?"muted":"",d);
@@ -178,10 +188,12 @@ function taskStrip({list,r},day){
   return btn("edit",(clock?'<time>'+esc(clock)+'</time>':"")+'<span>'+esc(t.title)+'</span>',label,
     "task-strip p"+esc(t.priority)+(completed?" finished":""),title(list,r));
 }
-function calendarCell(day,items,count,today){
+function calendarCell(day,items,count,today,layout){
   const more=count-items.length, number=Number(day.slice(-2));
-  const text=number===1?lang(Number(day.slice(5,7))+"月1日",displayDate(day)):number;
+  const text=number===1&&!(more&&layout.short)?lang(Number(day.slice(5,7))+"月1日",displayDate(day)):number;
   const classes=["date-cell"];
+  if(layout.month&&day.slice(0,7)!==layout.month)classes.push("other");
+  if(more)classes.push("has-more");
   if(day===today)classes.push("is-today");
   if(day===focus)classes.push("is-selected");
   if(number<=7)classes.push("starts-month");
@@ -195,8 +207,9 @@ function calendarCell(day,items,count,today){
 
 // Append only the newly exposed weeks. Calendar dates are civil days, so a
 // time-zone change or a daylight-saving transition must not skip a column.
-function calendarWeeks(first,count,spans,today){
+function calendarWeeks(first,count,spans,today,layout){
   const days=Array.from({length:7*count},(_,i)=>T.add(first,i)), last=days[days.length-1];
+  const limit=layout.limit;
   const buckets=days.map(()=>({items:[],count:0}));
   const index=key=>Math.round((Date.parse(key)-Date.parse(first))/86400000);
   for(const span of spans){
@@ -204,52 +217,129 @@ function calendarWeeks(first,count,spans,today){
     const end=span.last>=last?days.length-1:index(span.last);
     for(let i=span.first<=first?0:index(span.first);i<=end;i++){
       const bucket=buckets[i];
-      if(++bucket.count<=3)bucket.items.push(span);
+      if(++bucket.count<=limit)bucket.items.push(span);
     }
   }
   return days.map((day,i)=>{
     const b=buckets[i];
     return (i%7===0?'<div class="week-row" data-monday="'+day+'">':"")+
-      calendarCell(day,b.items,b.count,today)+(i%7===6?"</div>":"");
+      calendarCell(day,b.items,b.count,today,layout)+(i%7===6?"</div>":"");
   }).join("");
 }
 
-let stream=null;
-function mountCalendar(rows,position){
+// A week occupies the same fraction of the calendar in both month modes.
+// Keep the 53 px minimum in sync with .week-row for short landscape panes.
+function monthLayout(root,paged){
+  const days=T.cells(focus,false),weeks=days.length/7;
+  const height=root.clientHeight?Math.max(53,root.clientHeight/weeks):110;
+  const limit=height>=156?3:height>=98?2:1;
+  const short=height<84,single=limit===2&&height<109;
+  root.dataset.weeks=String(weeks);
+  root.dataset.size=limit===3?"roomy":short?"short":single?"single":"regular";
+  return {month:paged?focus.slice(0,7):null,first:days[0],weeks,height,limit,short};
+}
+
+let monthGrid=null;
+function mountMonth(rows,position){
   const root=$(".week-scroll"), spans=schedule(rows), today=T.day();
-  const rowsCount=33, step=10, pad=6;
-  const monday=T.cells(focus,true)[0];
-  // Leave some context above the selected week, including the month boundary.
-  const context=Number(focus.slice(8))>7&&(!root.clientHeight||root.clientHeight>=312);
-  const start=position?.start||T.add(monday,context?-7:0);
-  let first=T.add(start,-7*step);
-  root.innerHTML=calendarWeeks(first,rowsCount,spans,today);
-  const height=()=>root.firstElementChild.offsetHeight||156;
   const header=$("#calMonth");
-  const select=day=>{
+  function select(day,scrolling=false){
+    const changed=day.slice(0,7)!==focus.slice(0,7);
+    focus=day;
+    if(changed){
+      header.textContent=monthTitle(day);
+      if(!scrolling)grid.repaint();
+    }
     root.querySelector(".is-selected")?.classList.remove("is-selected");
     root.querySelector('[data-date="'+day+'"]')?.classList.add("is-selected");
-    if(day.slice(0,7)!==focus.slice(0,7))header.textContent=monthTitle(day);
-    focus=day;
-  };
-  function getPosition(){
-    const top=Math.max(0,root.scrollTop)/height(), i=Math.floor(top);
-    return {start:T.add(first,i*7),fraction:top-i};
   }
-  root.scrollTop=Math.round((step+(position?.fraction||0))*height());
-  stream={root,spans,select,getPosition};
+  const grid=monthGrid={root,spans,select};
+  if(calendarMode()==="scroll")mountStream(grid,today,position);
+  else mountPage(grid,today,position);
+  grid.repaint();
+  const resize=()=>{if(root.isConnected)grid.repaint();};
+  if(typeof ResizeObserver!=="undefined"){
+    const observer=new ResizeObserver(resize);
+    observer.observe(root);
+    grid.disconnect=()=>observer.disconnect();
+  }else{
+    window.addEventListener("resize",resize);
+    grid.disconnect=()=>window.removeEventListener("resize",resize);
+  }
+}
+
+function mountPage(grid,today,position){
+  const {root,spans}=grid;
+  let previous;
+  grid.repaint=()=>{
+    const layout=monthLayout(root,true);
+    if(previous?.month!==layout.month||previous.limit!==layout.limit||previous.short!==layout.short){
+      root.innerHTML=calendarWeeks(layout.first,layout.weeks,spans,today,layout);
+    }
+    previous=layout;
+    if(position?.month===layout.month)root.scrollTop=position.offset;
+    position=null;
+    // Even in a short landscape pane the selected date must be reachable.
+    const row=root.querySelector(".is-selected")?.parentElement;
+    if(row&&root.clientHeight&&root.scrollHeight>root.clientHeight){
+      if(row.offsetTop<root.scrollTop)root.scrollTop=row.offsetTop;
+      else if(row.offsetTop+row.offsetHeight>root.scrollTop+root.clientHeight)
+        root.scrollTop=row.offsetTop+row.offsetHeight-root.clientHeight;
+    }
+  };
+  grid.getPosition=()=>({month:focus.slice(0,7),offset:root.scrollTop});
+}
+
+function mountStream(grid,today,position){
+  const {root,spans,select}=grid;
+  const rowsCount=33, step=10, pad=6;
+  let first,layout,stride,reference;
+  grid.repaint=()=>{
+    // Remember the visible Monday and offset *before* resizing any rows.
+    const row=layout?root.scrollTop/stride:step+(position?.fraction||0);
+    const next=monthLayout(root,false);
+    reference=focus.slice(0,7);
+    if(!first)first=T.add(position?.start||next.first,-7*step);
+    if(!layout||next.limit!==layout.limit||next.short!==layout.short){
+      root.innerHTML=calendarWeeks(first,rowsCount,spans,today,next);
+    }
+    // CSS fractional pixels accumulate over 33 rows. Use the rendered stride,
+    // not offsetHeight, which rounds every row to an integer.
+    const height=root.firstElementChild.getBoundingClientRect().height||next.height;
+    if(height!==stride){
+      let top=row*height;
+      if(!layout&&!position&&root.clientHeight&&root.clientHeight<next.weeks*height){
+        const selected=root.querySelector(".is-selected").parentElement;
+        top=Math.max(top,selected.offsetTop+height-root.clientHeight);
+      }
+      root.scrollTop=top;
+    }
+    layout=next;
+    stride=height;
+  };
+  grid.getPosition=()=>{
+    const top=Math.max(0,root.scrollTop)/stride, i=Math.floor(top);
+    return {start:T.add(first,i*7),fraction:top-i};
+  };
+  // A different month can have a different number of weeks. Wait for finger
+  // and momentum scrolling to finish before changing the scale.
+  const settle=()=>{
+    clearTimeout(grid.timer);
+    if(root.isConnected&&reference!==focus.slice(0,7))grid.repaint();
+  };
+  root.addEventListener("scrollend",settle);
   // Native WebView momentum does the scrolling. Keep a bounded band of DOM
   // rows and compensate for the exact height of any rows inserted or removed.
   root.addEventListener("scroll",()=>{
     if(!root.isConnected||!root.clientHeight||!sheet.hidden)return;
-    const h=height(),top=root.scrollTop,view=root.clientHeight;
+    const h=stride,top=root.scrollTop,view=root.clientHeight;
     if(top<pad*h){
       first=T.add(first,-7*step);
-      root.insertAdjacentHTML("afterbegin",calendarWeeks(first,step,spans,today));
+      root.insertAdjacentHTML("afterbegin",calendarWeeks(first,step,spans,today,layout));
       for(let i=0;i<step;i++)root.lastElementChild.remove();
       root.scrollTop=top+step*h;
     }else if(top+view>(rowsCount-pad)*h){
-      root.insertAdjacentHTML("beforeend",calendarWeeks(T.add(first,rowsCount*7),step,spans,today));
+      root.insertAdjacentHTML("beforeend",calendarWeeks(T.add(first,rowsCount*7),step,spans,today,layout));
       for(let i=0;i<step;i++)root.firstElementChild.remove();
       first=T.add(first,7*step);
       root.scrollTop=top-step*h;
@@ -263,13 +353,17 @@ function mountCalendar(rows,position){
       const middle=Math.floor((root.scrollTop+view/2)/h);
       const next=Math.ceil(root.scrollTop/h);
       const row=next*h<root.scrollTop+view?Math.max(next,middle):middle;
-      if(root.children[row]!==selected?.parentElement)select(T.add(first,7*row+3));
+      if(root.children[row]!==selected?.parentElement)select(T.add(first,7*row+3),true);
+    }
+    if(!("onscrollend" in root)&&reference!==focus.slice(0,7)){
+      clearTimeout(grid.timer);
+      grid.timer=setTimeout(settle,140);
     }
   },{passive:true});
 }
 function showCalendarDay(day){
-  stream.select(day);
-  const entries=stream.spans.filter(s=>s.first<=day&&s.last>=day);
+  monthGrid.select(day);
+  const entries=monthGrid.spans.filter(s=>s.first<=day&&s.last>=day);
   const date=displayDate(day,{weekday:"short",month:"short",day:"numeric"});
   modal(date,entries.length?'<div class="rows">'+entries.map(({list,r})=>taskRow(list,r,0,false,day)).join("")+'</div>':
     alertNote(lang("这天还没有安排","Nothing scheduled")),
@@ -291,10 +385,12 @@ function listCards(){
     }).join("")+alertNote(lang("点「连接」选择滴答清单、WebDAV 专用目录或 CalDAV 任务日历。每份清单单独绑定，手动同步。","Tap Connect to choose a Dida365 list, WebDAV folder or CalDAV task calendar. Sync each list manually."));
 }
 function render(reset=false){
-  const scrolling=tab==="calendar"&&search===null&&calendarMode()==="scroll";
-  const position=!reset&&scrolling&&stream?stream.getPosition():null;
-  stream=null;
-  page.classList.toggle("scroll-calendar",scrolling);
+  const monthly=tab==="calendar"&&search===null&&calendarMode()!=="week";
+  const position=!reset&&monthly?monthGrid?.getPosition():null;
+  clearTimeout(monthGrid?.timer);
+  monthGrid?.disconnect?.();
+  monthGrid=null;
+  page.classList.toggle("scroll-calendar",monthly);
   document.documentElement.lang=zh?"zh-CN":"en";
   document.documentElement.dataset.theme=state.theme;
   $("#bar").innerHTML='<span class="brand">'+mark+'KotaraCal</span>'+(!native?'<small class="demo">'+lang("演示","Demo")+'</small>':"")+
@@ -318,7 +414,7 @@ function render(reset=false){
     content+=group(lang("全部任务","All tasks"),T.tree(l.tasks.filter(r=>!r.deleted)).map(([r,d])=>[l,r,d]),true)||empty(lang("清单里还没有任务","No tasks in this list"));
   }else if(tab==="calendar"){
     content=calendar(rows);
-    if(!scrolling)content+=group(displayDate(focus,{weekday:"short",month:"short",day:"numeric"}),rows.filter(([,r])=>T.scheduled(r,focus)),false,focus)||empty(lang("这天还没有安排","Nothing scheduled"));
+    if(!monthly)content+=group(displayDate(focus,{weekday:"short",month:"short",day:"numeric"}),rows.filter(([,r])=>T.scheduled(r,focus)),false,focus)||empty(lang("这天还没有安排","Nothing scheduled"));
   }else{
     const now=rows.filter(([,r])=>T.scheduled(r,today));
     const bands=[
@@ -336,7 +432,7 @@ function render(reset=false){
     content+=groups||empty(lang("这里还没有任务","No tasks here"));
   }
   page.innerHTML=content;
-  if(scrolling)mountCalendar(rows,position);
+  if(monthly)mountMonth(rows,position);
   if(search!==null) showResults();
   if(reset)page.scrollTop=0;
 }
@@ -472,15 +568,51 @@ function listForm(id){
   $("#listName").focus();
 }
 function settings(){
-  modal(lang("设置","Settings"),field(lang("语言","Language"),'<select id="locale">'+option("",lang("跟随系统","System"),state.locale)+option("zh","简体中文",state.locale)+option("en","English",state.locale)+'</select>')+
-    field(lang("外观","Appearance"),'<select id="theme">'+["auto","light","dark"].map((v,i)=>option(v,(zh?["跟随系统","浅色","深色"]:["System","Light","Dark"])[i],state.theme)).join("")+'</select>')+
-    btn("trash",icon("trash")+lang("回收站","Trash"),"","soft")+
-    '<h3>KotaraCal · 0.3.0</h3>'+alertNote(native?
-      lang("任务保存在应用私有目录，可离线使用。点「清单 → 连接」绑定一份滴答清单、WebDAV 专用目录或支持 VTODO 的 CalDAV 任务日历。同步由你手动发起，任务描述和检查项在服务器上可读。请先备份。提醒使用设备本地时间，省电策略可能使通知延迟。","Tasks stay on this device and work offline. Under Lists → Connect, choose a Dida365 list, WebDAV folder or CalDAV task calendar with VTODO support. Sync is manual. Task notes and checklists are readable on the server, so back up first. Reminders use local time and can be delayed by battery settings."):
-      lang("本页使用虚构数据，在当前浏览器中保留更改。同步和通知仅在 Android 客户端可用。","Fictional data. Changes stay in this browser. Sync and notifications require the Android app."))+
+  const group=(name,body)=>'<div class="pref-group"><h3>'+name+'</h3>'+body+'</div>';
+  const system=lang("跟随系统","System");
+  const choose=(id,label,options)=>field(label,'<select id="'+id+'" aria-describedby="'+id+'-error">'+
+    options.map(([value,text])=>option(value,text,state[id])).join("")+'</select>'+
+    '<small class="pref-error" role="alert" id="'+id+'-error" hidden></small>');
+  const ui=group(lang("界面","Interface"),'<div class="pref-pair">'+
+    choose("locale",lang("语言","Language"),[["",system],["zh","简体中文"],["en","English"]])+
+    choose("theme",lang("外观","Appearance"),[["auto",system],["light",lang("浅色","Light")],["dark",lang("深色","Dark")],["silver",lang("银灰","Silver")]])+
+    '</div>'+alertNote(lang("语言和外观自动保存在本机。","Language and appearance save automatically on this device.")));
+  const local=group(lang("本机数据","Local data"),alertNote(native?
+    lang("任务保存在应用私有目录，可离线使用。未排期的待办在「日程 → 无日期」。提醒使用本机时间，省电设置可能延迟通知。","Tasks are stored privately on this device and work offline. Find unscheduled tasks in Agenda → Undated. Battery settings may delay local reminders."):
+    lang("本页使用虚构数据，在当前浏览器中保留更改。同步和通知仅在 Android 客户端可用。","Fictional data. Changes stay in this browser. Sync and notifications require the Android app."))+
+    btn("trash",icon("trash")+lang("回收站","Trash"),"","soft"));
+  const connections=native?group(lang("清单与同步","Lists and sync"),alertNote(lang(
+    "在「清单」中连接滴答清单、WebDAV 专用目录或支持 VTODO 的 CalDAV 任务日历。手机端按清单手动同步，每次都需确认。任务描述和检查项在服务器上可读，请先备份。",
+    "In Lists, connect Dida365, a WebDAV folder or a VTODO calendar on CalDAV. You start and confirm each sync for one list. Back up first. Descriptions and checklists are readable on the server."))+
+    btn("manageLists",icon("lists")+lang("管理清单","Manage lists"),"","soft")):"";
+  const about=group("KotaraCal · 0.3.3",
     alertNote(lang("KotaraCal 独立开发，与滴答清单官方无隶属或合作关系。权利问题可在发布仓库 Issues 或发布平台反馈，请勿公开口令或账号资料。核实后将及时更正、替换或移除相关内容。","KotaraCal is independent and unaffiliated with Dida365. Report rights concerns to the publishing platform or repository. Keep tokens and account details private. Confirmed issues will be corrected or removed."))+
-    (native?btn("license",lang("开源许可","License"),"","soft"):btn("reset",lang("重置演示","Reset demo"),"","soft")),
-    primary("saveSettings",lang("应用","Apply")));
+    (native?btn("license",lang("开源许可","License"),"","soft"):btn("reset",lang("重置演示","Reset demo"),"","soft")));
+  modal(lang("设置","Settings"),ui+connections+local+about,"","preferences");
+  for(const id of ["locale","theme"]){
+    const input=$("#"+id),error=$("#"+id+"-error");
+    input.onchange=()=>{
+      const value=input.value;
+      if(!update(s=>{s[id]=value;})){
+        input.value=state[id];
+        input.setAttribute("aria-invalid","true");
+        error.textContent=lang("保存失败，已恢复原设置。","Save failed. Previous setting restored.");
+        error.hidden=false;
+        return;
+      }
+      input.removeAttribute("aria-invalid");
+      error.hidden=true;
+      if(id==="theme"){
+        document.documentElement.dataset.theme=value;
+        return;
+      }
+      const offset=$("#sheet .fields").scrollTop;
+      render();
+      settings();
+      $("#locale").focus();
+      $("#sheet .fields").scrollTop=offset;
+    };
+  }
 }
 function trash(){
   let html="";
@@ -600,9 +732,12 @@ document.addEventListener("click",e=>{
     case "discard":return close(true);
     case "tab":tab=key;search=null;filter="";break;
     case "mode":mode=key;break;
-    case "view":
-      if(key===calendarMode()||!update(s=>{s.calendarMode=key;}))return;
+    case "flow":case "view":{
+      const continuous=act==="flow"?!continuousMonth():continuousMonth();
+      const view=key==="week"?"week":continuous?"scroll":"month";
+      if(view===calendarMode()||!update(s=>{s.calendarMode=view;s.continuous=continuous;}))return;
       break;
+    }
     case "day":focus=key;break;
     case "openDay":return showCalendarDay(key);
     case "today":focus=T.day();break;
@@ -616,7 +751,7 @@ document.addEventListener("click",e=>{
     case "new":return editor();
     case "edit":{
       const cell=b.closest(".date-cell");
-      if(cell&&stream)stream.select(cell.dataset.date);
+      if(cell&&monthGrid)monthGrid.select(cell.dataset.date);
       return editor(key);
     }
     case "child":if(editing&&dirty)return toast(lang("请先保存修改","Save your changes first"));return editor("",key);
@@ -634,7 +769,7 @@ document.addEventListener("click",e=>{
       const offset=openDay?.scrollTop;
       if(!update(s=>{const t=pair(key,s)[1].task;t.status=t.status===0?2:0;}))return;
       render();
-      if(openDay&&stream){
+      if(openDay&&monthGrid){
         showCalendarDay(focus);
         $("#sheet .fields").scrollTop=offset;
       }
@@ -650,7 +785,7 @@ document.addEventListener("click",e=>{
     case "pick":filter=key;break;
     case "allLists":filter="";break;
     case "settings":return settings();
-    case "saveSettings":if(update(s=>{s.locale=$("#locale").value;s.theme=$("#theme").value;})){close(true);render();}return;
+    case "manageLists":close();tab="lists";search=null;filter="";break;
     case "trash":return trash();
     case "restore":{
       if(update(s=>{
@@ -674,14 +809,20 @@ document.addEventListener("click",e=>{
   render(true);
 });
 let gesture;
-page.addEventListener("touchstart",e=>{gesture=e.touches.length===1&&e.target.closest(".calendar")?e.touches[0]:null;},{passive:true});
+page.addEventListener("touchstart",e=>{
+  gesture=e.touches.length===1&&e.target.closest(".calendar,.paged")?e.touches[0]:null;
+},{passive:true});
 page.addEventListener("touchcancel",()=>{gesture=null;});
 page.addEventListener("touchend",e=>{
   if(!gesture)return;
   const x=e.changedTouches[0].clientX-gesture.clientX,y=e.changedTouches[0].clientY-gesture.clientY;
   gesture=null;
-  if(Math.abs(x)>55&&Math.abs(y)<40)page.querySelector(x<0?"[data-act=next]":"[data-act=prev]")?.click();
-});
+  if(Math.abs(x)>55&&Math.abs(y)<40&&sheet.hidden){
+    // Do not let the WebView deliver a tap to a task after a swipe.
+    if(e.cancelable)e.preventDefault();
+    page.querySelector(x<0?"[data-act=next]":"[data-act=prev]")?.click();
+  }
+},{passive:false});
 let observed=T.day();
 function rollover(){
   const day=T.day();

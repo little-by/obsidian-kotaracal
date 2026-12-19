@@ -4,7 +4,7 @@ import type { App } from "obsidian";
 import type { Task } from "../src/model";
 import { linkedId, newNote } from "../src/notes-format";
 import { prepareRemoval } from "../src/removal";
-import { findLeftovers, handleLeftover } from "../src/leftovers";
+import { findLeftovers, handleLeftover, handleLeftovers } from "../src/leftovers";
 
 const task: Task = {
   id: "one", projectId: "work", title: "周计划", content: "保留原始描述", priority: 1,
@@ -86,6 +86,108 @@ test("遗留笔记检查仅列出未归档、未关联文件，任务恢复后�
   assert.deepEqual(await findLeftovers(f.app, entries), []);
 });
 
+test("扫描可报告重复 ID 和格式错误，继续列出其他遗留笔记", async () => {
+  const f = fixture();
+  f.add("副本.md", original);
+  const bad = f.add("异常.md", newNote({ ...task, id: "bad" }));
+  bad.source = "---\nk-id: bad\nk-title: [\n---\n";
+  f.add("单独.md", newNote({ ...task, id: "valid" }));
+  await assert.rejects(findLeftovers(f.app, []), /重复/);
+  const problems = new Map<string, string>();
+  const items = await findLeftovers(f.app, [], undefined, (path, error) => problems.set(path, error));
+  assert.deepEqual(items.map(item => item.path), ["单独.md"]);
+  assert.match(problems.get(f.entry.path)!, /重复/);
+  assert.match(problems.get("副本.md")!, /重复/);
+  assert.ok(problems.get("异常.md"));
+});
+
+test("本次跳过不备份、不改动文件，重新检查仍会列出这些笔记", async () => {
+  const f = fixture();
+  f.add("其他.md", newNote({ ...task, id: "other" }));
+  const items = await findLeftovers(f.app, []);
+  const results = await handleLeftovers(f.app, [], items, "keep", undefined, async () => assert.fail());
+  assert.deepEqual(results, items.map(item => ({ item, ok: true })));
+  assert.deepEqual(await findLeftovers(f.app, []), items);
+  assert.equal(f.moves.length + f.trash.length + f.folders.size, 0);
+});
+
+test("批量归档只备份有效选项一次，跳过已恢复、改名、改写和未勾选的文件", async () => {
+  const f = fixture();
+  const moved = f.add("待移动.md", newNote({ ...task, id: "moved" }));
+  f.add("待归档.md", newNote({ ...task, id: "valid" }));
+  f.add("已恢复.md", newNote({ ...task, id: "restored" }));
+  const stat = { mtime: 1 };
+  Object.assign(f.add("有更新.md", newNote({ ...task, id: "changed" })), { stat });
+  f.add("未勾选.md", newNote({ ...task, id: "unselected" }));
+  const selected = (await findLeftovers(f.app, [])).slice(0, -1);
+  f.move(moved, "改名.md");
+  stat.mtime++;
+  const entries = [{ task: { ...task, id: "online" }, written: { ...task, id: "restored" } }];
+  const backups: string[][] = [];
+  let scans = 0;
+  const files = f.app.vault.getMarkdownFiles;
+  f.app.vault.getMarkdownFiles = () => { scans++; return files(); };
+  const results = await handleLeftovers(f.app, entries, selected, "archive", undefined, async paths => {
+    backups.push(paths);
+    assert.deepEqual(f.moves, []);
+  });
+  assert.deepEqual(backups, [[f.entry.path, "待归档.md"]]);
+  assert.deepEqual(results.map(r => r.item), selected);
+  assert.deepEqual(results.map(r => r.ok), [true, false, true, false, false]);
+  assert.deepEqual(f.moves, ["工作/已归档/周计划.md", "已归档/待归档.md"]);
+  assert.ok(scans <= 2, "每轮检查共用笔记索引");
+});
+
+test("备份失败时所有有效选项保持原样，单独保留无效选项的失败原因", async () => {
+  const f = fixture();
+  f.add("已关联.md", newNote({ ...task, id: "other" }));
+  f.add("其他.md", newNote({ ...task, id: "valid" }));
+  const items = await findLeftovers(f.app, []);
+  const results = await handleLeftovers(f.app, [{ task: { ...task, id: "other" } }], items, "trash", undefined,
+    async () => { throw new Error("备份失败"); });
+  const errors = results.map(r => r.ok ? "" : r.error);
+  assert.equal(errors[0], "备份失败");
+  assert.match(errors[1], /变化/);
+  assert.equal(errors[2], "备份失败");
+  assert.deepEqual(f.trash, []);
+  assert.equal(f.files.size, 3);
+});
+
+test("批量准备期间原路径出现无关文件，不将替换文件加入备份或回收站", async () => {
+  const f = fixture();
+  const valid = f.add("其他.md", newNote({ ...task, id: "valid" }));
+  const items = await findLeftovers(f.app, []);
+  let reads = 0;
+  f.hooks.onRead = () => {
+    if (++reads !== 2) return;
+    f.move(f.file, "新位置.md");
+    f.add(f.entry.path, "另一篇笔记");
+  };
+  const backups: string[][] = [];
+  const results = await handleLeftovers(f.app, [], items, "trash", undefined, async paths => { backups.push(paths); });
+  assert.deepEqual(backups, [["其他.md"]]);
+  assert.deepEqual(results.map(r => r.ok), [false, true]);
+  assert.deepEqual(f.trash, [{ file: valid, system: false }]);
+  assert.equal(f.files.get(f.entry.path)?.source, "另一篇笔记");
+});
+
+test("批量回收前重新核对备份期间的正文、ID 冲突和恢复的任务，其他文件继续处理", async () => {
+  const f = fixture();
+  const copy = f.add("重复.md", newNote({ ...task, id: "copy" }));
+  f.add("已恢复.md", newNote({ ...task, id: "restored" }));
+  const valid = f.add("其他.md", newNote({ ...task, id: "valid" }));
+  const items = await findLeftovers(f.app, []);
+  const entries: { task: Task }[] = [];
+  const results = await handleLeftovers(f.app, entries, items, "trash", undefined, async () => {
+    f.file.source += "刚刚修改";
+    f.add("副本.md", copy.source);
+    entries.push({ task: { ...task, id: "restored" } });
+  });
+  assert.deepEqual(results.map(r => r.ok), [false, false, false, true]);
+  assert.deepEqual(f.trash, [{ file: valid, system: false }]);
+  assert.equal(f.file.source, original + "刚刚修改");
+});
+
 test("保留策略不移动、删除、改写或新建文件", async () => {
   const f = fixture();
   const keep = await prepareRemoval(f.app, f.entry, "keep");
@@ -104,6 +206,18 @@ test("回收策略只调用 vault.trash(file, false)，准备阶段不改变文�
   assert.deepEqual(f.trash, [{ file: f.file, system: false }]);
   assert.equal(f.file.source, original);
   assert.equal(f.moves.length + f.folders.size, 0);
+});
+
+test("Reviewing and archiving orphans recognizes earlier custom prefixes", async () => {
+  const f = fixture();
+  const prefs = { notePrefix: "today-", notePrefixHistory: ["previous_"] };
+  f.file.source = newNote(task, "body", { notePrefix: "previous_" });
+  f.app.metadataCache.getFileCache = () => ({ frontmatter: { previous_id: task.id } });
+  const [leftover] = await findLeftovers(f.app, [], prefs);
+  assert.equal(leftover.id, task.id);
+  await handleLeftover(f.app, [], leftover, "archive", prefs);
+  assert.deepEqual(f.moves, ["工作/已归档/周计划.md"]);
+  assert.ok(f.file.source.includes("previous_id:"));
 });
 
 test("归档时通过文件管理器移动至同级已归档目录，连续重名时保留旧文件", async () => {

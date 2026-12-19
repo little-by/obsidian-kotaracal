@@ -26,6 +26,11 @@ test("Review checks existing body sources during ID changes and leaves property-
   contents = newNote(original, "body") + "private";
   const updated = await reviewUploads(app, state, async review => !!review.body);
   assert.equal(updated.permissions.body, true);
+  state.notePrefix = "work-";
+  state.notePrefixHistory = ["old_"];
+  contents = newNote(original, "body", { notePrefix: "old_" }) + "private";
+  const historical = await reviewUploads(app, state, async review => review.notes?.count === 1);
+  assert.equal(historical.permissions.body, true);
   assert.equal(state.uploads, undefined);
 });
 
@@ -199,7 +204,7 @@ test("Local tutorial opens above consent and switching examples cannot grant per
     const first = output.textContent;
     button(zh ? "属性模式" : "Property");
     assert.notEqual(output.textContent, first);
-    assert.match(output.textContent!, /kotaracal-content/);
+    assert.match(output.textContent!, /k-content/);
     button(zh ? "连接清单" : "Connections");
     assert.match(tutorial.textContent!, /VTODO/);
     button(zh ? "暂停与恢复" : "Controls");

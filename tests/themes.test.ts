@@ -30,25 +30,30 @@ test("主题单独作用于当前窗格，未知或默认主题恢复宿主颜�
   }
 });
 
-test("银灰主题在深色宿主内保持浅色，图片替换底纹并可随时切回默认", t => {
+test("主题列表默认跟随 Obsidian，银灰排在最后", () => {
+  assert.deepEqual(Object.keys(themeNames), ["default", "lagoon", "iris", "sand", "midnight", "silver"]);
+});
+
+test("银灰主题在深色宿主内保持浅色，默认无底纹，可切换壁纸或恢复宿主主题", t => {
   const css = readFileSync(new URL("../src/themes.css", import.meta.url), "utf8");
   const { window } = new JSDOM('<style>' + css + '</style><body class="theme-dark dark"><main class="dida-cal"><div class="dc-board"></div></main></body>');
   t.after(() => window.close());
   const pane = window.document.querySelector("main")!;
   const board = pane.querySelector(".dc-board")!;
   assert.equal(themeNames.silver, "银灰");
-  assert.equal(Object.keys(themeNames)[0], "default");
   applyTheme(pane, { theme: "silver" });
   const style = window.getComputedStyle(pane);
   assert.equal(style.getPropertyValue("color-scheme"), "light");
-  assert.match(style.getPropertyValue("--dc-paper"), /linear-gradient/);
-  const gridSize = window.getComputedStyle(board).backgroundSize;
-  assert.ok(gridSize && gridSize !== "cover");
+  assert.equal(style.getPropertyValue("--background-primary"), "#fff");
+  for (const key of ["--dc-paper", "--dc-wash"]) assert.doesNotMatch(style.getPropertyValue(key), /gradient/);
+  const plainSize = window.getComputedStyle(board).backgroundSize;
+  assert.notEqual(plainSize, "cover");
   applyTheme(pane, { theme: "silver", backgroundUrl: resource, backgroundOpacity: 45 });
   assert.equal(window.getComputedStyle(board).backgroundSize, "cover");
   assert.equal(pane.style.getPropertyValue("--dc-visibility"), "45%");
   applyTheme(pane, { theme: "silver", backgroundUrl: resource, backgroundOpacity: 0 });
-  assert.equal(window.getComputedStyle(board).backgroundSize, gridSize);
+  assert.equal(window.getComputedStyle(board).backgroundSize, plainSize);
+  assert.equal(pane.dataset.dcWallpaper, undefined);
   applyTheme(pane, { theme: "default" });
   assert.equal(pane.dataset.dcTheme, undefined);
   assert.notEqual(window.getComputedStyle(pane).getPropertyValue("color-scheme"), "light");

@@ -58,6 +58,20 @@ test("正文切换备份即使改名也不进入原生任务同步范围", async
   assert.deepEqual(native.tasks.map(task => task.title), ["normal"]);
 });
 
+test("New, previous and historical note prefixes are not checkbox sources, including incomplete links", async () => {
+  const { app, add, writes } = createVault();
+  const native = new NativeTasks(app, { notePrefix: "项目-", notePrefixHistory: ["old_"] });
+  for (const prefix of ["k-", "kotaracal-", "kotarcal-", "dida-", "项目-", "old_"]) {
+    add("日记/" + prefix + ".md", "---\n" + prefix + "description-mode: body\n---\n- [ ] private");
+  }
+  const normal = add("日记/normal.md", "- [ ] normal");
+  await native.scan(true, "日记", "");
+  assert.deepEqual(native.tasks.map(t => t.title), ["normal"]);
+  normal.body = "---\nold_id: new-id\n---\n" + normal.body;
+  await assert.rejects(native.stampMissing());
+  assert.deepEqual(writes, []);
+});
+
 test("原生任务只读取启用的库内位置，排除同名前缀、任务笔记目录和已绑定文件", async () => {
   const { native, add, scan, reads, writes } = createVault();
   const text = "- [ ] 不应读取";
@@ -82,7 +96,9 @@ test("原生任务只读取启用的库内位置，排除同名前缀、任务�
   assert.deepEqual(writes, []);
   await native.scan(false, "", "");
   assert.deepEqual(native.tasks, []);
-  await assert.rejects(scan("日记/滴答任务/已建.md"), /重复/);
+  for (const scope of ["日记/滴答任务", "日记/滴答任务/子目录", "日记/滴答任务/已建.md"]) {
+    await assert.rejects(scan(scope), /本身.*文件或子目录.*父目录.*为防止重复任务，复选框扫描会跳过\[任务笔记目录\]/);
+  }
   for (const path of ["", "/", "/root", "F:\\日记", "日记/../其他", "https://example.test", ".obsidian", "日\u007f记"]) {
     assert.throws(() => normalizeNativePath(path));
   }

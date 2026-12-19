@@ -78,6 +78,7 @@ function boot(t, { setup, demo = false, language = "en-US", raw = "" } = {}) {
     node.value = value;
     assert.equal(node.value, value);
     node.dispatchEvent(new w.Event("input", { bubbles: true }));
+    if(node.tagName==="SELECT")node.dispatchEvent(new w.Event("change", { bubbles: true }));
   }
   function add(name, parent) {
     if (parent) click("child", parent);
@@ -332,8 +333,11 @@ test("Lists, locale and theme persist without changing task identity", t => {
   click("saveList");
   click("settings");
   set("#locale", "zh");
+  assert.equal(state().locale,"zh");
+  assert.equal(el("#title").textContent,"设置");
   set("#theme", "dark");
-  click("saveSettings");
+  assert.equal(state().theme,"dark");
+  click("close");
   assert.equal(doc.documentElement.lang, "zh-CN");
   assert.equal(doc.documentElement.dataset.theme, "dark");
   assert.match(el("#page").textContent, /我的清单/);
@@ -341,6 +345,58 @@ test("Lists, locale and theme persist without changing task identity", t => {
   assert.equal(reload.state().lists[1].name, "研究");
   assert.equal(reload.state().lists[1].tasks[0].uid, uid);
   assert.equal(reload.doc.documentElement.lang, "zh-CN");
+});
+
+test("Silver is last, saved locally, and old list bindings survive changing preferences", t => {
+  const {click,set,doc,el,host,state,calls}=boot(t,{setup(T){
+    const s=T.fresh("Work");
+    s.calendarMode="scroll";
+    const l=s.lists[0];
+    Object.assign(l,{_davAccount:"device-binding",_davKind:"dida",_didaProject:"work"});
+    l.tasks.push({...T.doc("Undated",""),_didaId:"test-id"});
+    return s;
+  }});
+  const before=state();
+  click("settings");
+  assert.equal(doc.querySelector("[data-act=saveSettings]"),null);
+  assert.deepEqual([...el("#theme").options].map(o=>o.value),["auto","light","dark","silver"]);
+  set("#theme","silver");
+  assert.equal(doc.documentElement.dataset.theme,"silver");
+  assert.equal(el("#sheet").hidden,false);
+  assert.deepEqual(state(),{...before,theme:"silver"});
+  click("manageLists");
+  assert.equal(el("#sheet").hidden,true);
+  assert.match(el(".listCard").textContent,/Work/);
+  assert.deepEqual(calls.sync,[]);
+  assert.equal(calls.notifications,0);
+  const reload=boot(t,{raw:host.raw});
+  assert.equal(reload.doc.documentElement.dataset.theme,"silver");
+  reload.click("mode","later");
+  assert.match(reload.el("#page").textContent,/Undated/);
+  reload.click("tab","calendar");
+  assert.ok(reload.el(".week-scroll"));
+});
+
+test("Failed preference changes restore the active selection and show the error next to it", t => {
+  const {click,set,doc,el,host,state,calls}=boot(t);
+  click("settings");
+  const original=host.raw;
+  host.writable=false;
+  for(const [id,value] of [["locale","zh"],["theme","silver"]]){
+    set("#"+id,value);
+    assert.equal(el("#"+id).value,state()[id]);
+    assert.equal(el("#"+id).getAttribute("aria-invalid"),"true");
+    assert.match(el("#"+id+"-error").textContent,/Save failed/);
+    assert.equal(host.raw,original);
+  }
+  assert.equal(doc.documentElement.lang,"en");
+  assert.equal(doc.documentElement.dataset.theme,"auto");
+  host.writable=true;
+  set("#theme","silver");
+  assert.equal(el("#theme-error").hidden,true);
+  assert.equal(el("#theme").hasAttribute("aria-invalid"),false);
+  assert.equal(state().theme,"silver");
+  assert.deepEqual(calls.sync,[]);
 });
 
 test("Calendar cells follow Monday, leap days and year boundaries", t => {
@@ -354,11 +410,26 @@ test("Calendar cells follow Monday, leap days and year boundaries", t => {
   assert.ok(feb.includes("2024-02-29"));
   assert.equal(T.cells("2025-12-31", true)[6], "2026-01-04");
   click("tab", "calendar");
+  assert.deepEqual([...doc.querySelectorAll(".cal-tabs [data-act=view]")].map(b=>b.dataset.key),["month","week"]);
+  assert.equal(el('[data-act="flow"][role="switch"]').getAttribute("aria-checked"),"false");
+  const checkMonth=day=>assert.deepEqual([...doc.querySelectorAll(".paged .date-cell")].map(cell=>cell.dataset.date),
+    Array.from(T.cells(day,false)));
+  checkMonth(today);
   click("next");
   assert.ok(doc.querySelector('[data-key="2027-01-05"]'));
+  checkMonth("2027-01-01");
+  click("next");
+  checkMonth("2027-02-01");
+  assert.equal(doc.querySelectorAll(".paged .week-row").length,4);
+  for(let i=0;i<3;i++)click("next");
+  checkMonth("2027-05-01");
+  assert.equal(doc.querySelectorAll(".paged .week-row").length,6);
   click("prev");
+  checkMonth("2027-04-01");
   click("today");
+  assert.equal(el(".paged .is-today.is-selected").dataset.date,today);
   click("view","week");
+  assert.equal(doc.querySelector('[data-act="flow"]'),null);
   assert.equal(doc.querySelectorAll(".grid button").length, 7);
   click("day", tomorrow);
   click("new");
@@ -369,6 +440,217 @@ test("Calendar cells follow Monday, leap days and year boundaries", t => {
   click("close");
   click("discard");
   assert.deepEqual(list().tasks, []);
+});
+
+test("Old month, week and scroll preferences open without writes and survive switching via Week", t=>{
+  for(const mode of ["month","week","scroll"]){
+    const {click,doc,host,el,calls,state}=boot(t,{setup(T){
+      return {...T.fresh("Work"),calendarMode:mode};
+    }});
+    const original=host.raw;
+    click("tab","calendar");
+    assert.equal(host.raw,original);
+    assert.equal(calls.writes,0);
+    if(mode!=="week"){
+      assert.ok(el(mode==="scroll"?".week-scroll.flow":".week-scroll.paged"));
+      assert.equal(el("[data-act=flow]").getAttribute("aria-checked"),String(mode==="scroll"));
+      click("view","week");
+    }
+    assert.equal(state().calendarMode,"week");
+    assert.equal(doc.querySelector("[data-act=flow]"),null);
+    const next=boot(t,{raw:host.raw});
+    next.click("tab","calendar");
+    assert.equal(next.doc.querySelectorAll(".grid button").length,7);
+    next.click("view","month");
+    assert.equal(next.el("[data-act=flow]").getAttribute("aria-checked"),String(mode==="scroll"));
+    assert.ok(next.el(mode==="scroll"?".week-scroll.flow":".week-scroll.paged"));
+  }
+});
+
+// JSDOM does not lay out the WebView. Supply the viewport and the row offsets
+// used by the scroll handler, leaving the app to choose the number of weeks.
+function calendarViewport(w,initialHeight){
+  let height=initialHeight;
+  const rowHeight=root=>height/Number(root.dataset.weeks);
+  Object.defineProperty(w.HTMLElement.prototype,"clientHeight",{configurable:true,get(){
+    return this.classList.contains("week-scroll")?height:0;
+  }});
+  Object.defineProperty(w.HTMLElement.prototype,"offsetTop",{configurable:true,get(){
+    if(!this.classList.contains("week-row"))return 0;
+    return Array.prototype.indexOf.call(this.parentElement.children,this)*rowHeight(this.parentElement);
+  }});
+  return {
+    rowHeight,
+    resize(h){height=h;w.dispatchEvent(new w.Event("resize"));},
+    anchor(root){
+      const top=root.scrollTop/rowHeight(root), index=Math.floor(top);
+      return {monday:root.children[index].dataset.monday,fraction:top-index};
+    }
+  };
+}
+
+test("Both month layouts adapt task capacity without changing the day sheet or writing on resize", t=>{
+  const {click,el,doc,w,calls}=boot(t,{setup(T){
+    const s=T.fresh("Studio");
+    s.lists[0].tasks=Array.from({length:5},(_,i)=>T.doc("Task "+i,today));
+    return s;
+  }});
+  const {resize}=calendarViewport(w,360);
+  click("tab","calendar");
+  const sizes=new Map();
+  for(const mode of ["paged","flow"]){
+    if(mode==="flow")click("flow");
+    const root=el(".week-scroll."+mode),writes=calls.writes;
+    // The fixture month has five weeks. 450 and 550 both use regular spacing,
+    // but they fit different numbers of strips.
+    for(const [h,limit] of [[360,1],[450,1],[550,2],[490,2],[780,3],[489,1]]){
+      resize(h);
+      assert.equal(root.dataset.weeks,"5");
+      if(mode==="paged")sizes.set(h,root.dataset.size);
+      else assert.equal(root.dataset.size,sizes.get(h));
+      assert.equal(doc.querySelectorAll(".is-today .task-strip").length,limit,mode+" at "+h);
+      const more=el(".is-today .more-tasks");
+      assert.equal(more.textContent,"+"+(5-limit));
+      more.click();
+      assert.equal(doc.querySelectorAll(".calendar-day .task").length,5);
+      click("close");
+    }
+    assert.equal(calls.writes,writes);
+  }
+});
+
+test("Four, five and six week months start on the same Monday and show the same tasks in either layout", t=>{
+  const months=[["2026-12-01",5,2,0],["2027-02-01",4,3,2],["2027-05-01",6,2,3]];
+  const {click,el,T,w}=boot(t,{setup(T){
+    const s=T.fresh("Studio");
+    for(const [date] of months){
+      for(let i=0;i<5;i++)s.lists[0].tasks.push(T.doc("Task "+i,date));
+    }
+    return s;
+  }});
+  const {anchor}=calendarViewport(w,660);
+  click("tab","calendar");
+  for(const [date,weeks,limit,advance] of months){
+    for(let i=0;i<advance;i++)click("next");
+    const days=Array.from(T.cells(date,false));
+    const page=el(".paged");
+    assert.equal(page.children.length,weeks);
+    assert.equal(page.dataset.weeks,String(weeks));
+    assert.ok(page.dataset.size);
+    const taskNames=()=>[...el('[data-date="'+date+'"]').querySelectorAll(".task-strip span")].map(b=>b.textContent);
+    const tasks=taskNames();
+    assert.equal(tasks.length,limit);
+    click("flow");
+    const flow=el(".flow");
+    assert.equal(flow.dataset.size,page.dataset.size);
+    assert.equal(flow.dataset.weeks,String(weeks));
+    assert.deepEqual(anchor(flow),{monday:days[0],fraction:0});
+    assert.deepEqual(taskNames(),tasks);
+    assert.equal(el('[data-date="'+date+'"] .more-tasks').textContent,"+"+(5-limit));
+    click("flow");
+    assert.deepEqual([...el(".paged").querySelectorAll(".date-cell")].map(c=>c.dataset.date),days);
+  }
+});
+
+test("Choosing an adjacent month date updates the page and keeps the same focus in both modes", t=>{
+  const {click,el,doc}=boot(t);
+  const day="2027-01-02";
+  click("tab","calendar");
+  el('[data-date="'+day+'"] .date-number').click();
+  assert.match(el("#calMonth").textContent,/2027/);
+  assert.equal(el(".is-selected").dataset.date,day);
+  assert.equal(doc.querySelectorAll(".is-selected").length,1);
+  assert.ok(el('[data-date="2027-01-31"]'));
+  click("close");
+  click("flow");
+  assert.equal(el(".flow .is-selected").dataset.date,day);
+  click("view","week");
+  assert.equal(el(".grid .active").dataset.key,day);
+  click("view","month");
+  assert.equal(el(".flow .is-selected").dataset.date,day);
+  click("flow");
+  assert.equal(el(".paged .is-selected").dataset.date,day);
+  click("new");
+  assert.equal(el("#due").value,day);
+});
+
+test("Both month layouts share date selection, task order, edits and completion in the day sheet", t=>{
+  const {click,el,doc,set,list,key,calls}=boot(t,{setup(T){
+    const s=T.fresh("Personal");
+    const done=T.doc("Finished",tomorrow),urgent=T.doc("Urgent",tomorrow);
+    done.task.status=2;
+    urgent.task.priority=5;
+    s.lists[0].tasks=[done,T.doc("Evening",tomorrow+"T20:00"),T.doc("Normal",tomorrow),
+      T.doc("Morning",tomorrow+"T09:00"),urgent,T.doc("Undated")];
+    return s;
+  }});
+  const day='[data-date="'+tomorrow+'"]';
+  const names=()=>[...doc.querySelectorAll(".calendar-day .task b")].map(b=>b.textContent);
+  click("tab","calendar");
+  assert.match(el(day+" .task-strip").textContent,/Urgent/);
+  el(day+" .task-strip").click();
+  assert.equal(el("#taskTitle").value,"Urgent");
+  assert.equal(el("#due").value,tomorrow);
+  set("#taskTitle","Important");
+  click("saveTask");
+  assert.equal(el(".paged .is-selected").dataset.date,tomorrow);
+  el(day+" .more-tasks").click();
+  assert.deepEqual(names(),["Important","Normal","Morning","Evening","Finished"]);
+  el(".calendar-day .fields").scrollTop=49;
+  click("toggle",key(4));
+  assert.equal(el(".calendar-day .fields").scrollTop,49);
+  assert.equal(list().tasks[4].task.status,2);
+  assert.equal(doc.querySelectorAll(".calendar-day .done").length,2);
+  const after=names();
+  assert.deepEqual(after.slice(0,3),["Normal","Morning","Evening"]);
+  click("close");
+  assert.match(el(day+" .task-strip").textContent,/Normal/);
+  assert.equal(doc.querySelectorAll(day+" .task-strip").length,2);
+  assert.equal(el(day+" .more-tasks").textContent,"+3");
+  click("flow");
+  assert.equal(el(".flow .is-selected").dataset.date,tomorrow);
+  assert.equal(doc.querySelectorAll(day+" .task-strip").length,2);
+  assert.equal(el(day+" .more-tasks").textContent,"+3");
+  el(day+" .date-number").click();
+  assert.deepEqual(names(),after);
+  click("toggle",key(4));
+  assert.equal(list().tasks[4].task.status,0);
+  click("close");
+  click("flow");
+  assert.equal(el(".paged .is-selected").dataset.date,tomorrow);
+  assert.match(el(day+" .task-strip").textContent,/Important/);
+  el(day).click();
+  click("new");
+  assert.equal(el("#due").value,tomorrow);
+  assert.deepEqual(calls.sync,[]);
+});
+
+test("Horizontal swipes change month pages but leave continuous weeks to native scrolling", t=>{
+  const {click,el,w,doc}=boot(t);
+  function swipe(x,y){
+    const cell=el(".date-number");
+    for(const [name,point] of [["touchstart",{clientX:160,clientY:180}],["touchend",{clientX:160+x,clientY:180+y}]]){
+      const event=new w.Event(name,{bubbles:true,cancelable:true});
+      event.touches=name==="touchstart"?[point]:[];
+      event.changedTouches=[point];
+      cell.dispatchEvent(event);
+      if(name==="touchend")return event.defaultPrevented;
+    }
+  }
+  click("tab","calendar");
+  assert.equal(swipe(-100,4),true,"a handled swipe must suppress the following tap");
+  assert.equal(el(".paged .is-selected").dataset.date,"2027-01-01");
+  assert.equal(swipe(90,-6),true);
+  assert.equal(el(".paged .is-selected").dataset.date,"2026-12-01");
+  assert.equal(swipe(-3,-110),false);
+  assert.equal(swipe(4,3),false,"an ordinary tap still reaches a task");
+  assert.equal(el(".paged .is-selected").dataset.date,"2026-12-01");
+  click("flow");
+  const before=el(".flow");
+  assert.equal(swipe(-100,4),false);
+  assert.equal(el(".flow"),before);
+  assert.equal(el(".flow .is-selected").dataset.date,"2026-12-01");
+  assert.equal(doc.querySelector(".calendar-day"),null);
 });
 
 test("Scroll mode persists locally, date strips respect ranges and editing does not lose the week", t => {
@@ -387,9 +669,11 @@ test("Scroll mode persists locally, date strips respect ranges and editing does 
     return s;
   }});
   click("tab","calendar");
-  click("view","scroll");
+  click("flow");
   assert.equal(state().calendarMode,"scroll");
-  assert.ok(el('[data-act="view"][aria-pressed=true][data-key="scroll"]'));
+  assert.equal(state().continuous,true);
+  assert.ok(el('[data-act="view"][aria-pressed=true][data-key="month"]'));
+  assert.ok(el('[data-act="flow"][role="switch"][aria-checked=true]'));
   const day=d=>'[data-date="'+d+'"]';
   assert.equal(doc.querySelectorAll(day(today)+' .task-strip').length,1);
   assert.equal(doc.querySelectorAll(day(tomorrow)+' .task-strip').length,2);
@@ -413,18 +697,26 @@ test("Scroll mode persists locally, date strips respect ranges and editing does 
   assert.deepEqual(calls.sync,[]);
   const reload=boot(t,{raw:host.raw});
   reload.click("tab","calendar");
-  assert.ok(reload.el(".week-scroll"));
+  assert.ok(reload.el(".week-scroll.flow"));
   reload.click("view","week");
   assert.equal(reload.doc.querySelectorAll(".grid button").length,7);
   reload.click("view","month");
-  assert.equal(reload.doc.querySelector(".week-scroll"),null);
-  assert.ok(reload.doc.querySelectorAll(".grid button").length>=28);
+  assert.ok(reload.el(".week-scroll.flow"));
+  reload.click("flow");
+  assert.equal(reload.state().calendarMode,"month");
+  assert.equal(reload.state().continuous,false);
+  assert.equal(reload.doc.querySelector(".week-scroll.flow"),null);
+  assert.equal(reload.doc.querySelectorAll(".week-scroll.paged .date-cell").length,35);
+  const reopened=boot(t,{raw:reload.host.raw});
+  reopened.click("tab","calendar");
+  assert.ok(reopened.el(".week-scroll.paged"));
+  assert.equal(reopened.el("[data-act=flow]").getAttribute("aria-checked"),"false");
 });
 
 test("Midnight endings, multi-day times and rescheduling agree across the calendar and day sheet", t=>{
   const {click,set,el,doc}=boot(t);
   click("tab","calendar");
-  click("view","scroll");
+  click("flow");
   click("new");
   set("#taskTitle","Night train");
   set("#start","2026-12-31");
@@ -461,11 +753,11 @@ test("Busy day shows +N and opens a complete task list with a date-aware add but
     return s;
   }});
   click("tab","calendar");
-  click("view","scroll");
+  click("flow");
   const cell='[data-date="'+tomorrow+'"]';
-  assert.equal(doc.querySelectorAll(cell+" .task-strip").length,3);
+  assert.equal(doc.querySelectorAll(cell+" .task-strip").length,2);
   assert.doesNotMatch(el(cell).textContent,/任务 0/);
-  assert.equal(el(cell+" .more-tasks").textContent,"+3");
+  assert.equal(el(cell+" .more-tasks").textContent,"+4");
   el(cell+" .more-tasks").click();
   assert.equal(doc.querySelectorAll(".calendar-day .row").length,6);
   assert.equal(doc.querySelectorAll(".calendar-day .done").length,1);
@@ -477,7 +769,7 @@ test("Busy day shows +N and opens a complete task list with a date-aware add but
   assert.equal(el("#due").value,tomorrow);
   set("#taskTitle","新任务");
   click("saveTask");
-  assert.equal(el(cell+" .more-tasks").textContent,"+4");
+  assert.equal(el(cell+" .more-tasks").textContent,"+5");
   click("openDay","2026-12-19");
   assert.match(el("#sheet").textContent,/还没有安排/);
   assert.equal(w.goBack(),true);
@@ -488,32 +780,31 @@ test("Busy day shows +N and opens a complete task list with a date-aware add but
 
 test("Continuous weeks rebase in both directions, keeping Monday alignment, user offset and a bounded DOM", t=>{
   const {w,doc,T,click,el,calls}=boot(t);
+  const {rowHeight,anchor}=calendarViewport(w,600);
   click("tab","calendar");
-  click("view","scroll");
+  click("flow");
   const root=el(".week-scroll");
   const writes=calls.writes, count=root.children.length;
-  assert.ok(count<50);
-  // JSDOM has no layout. Supply deterministic geometry for the same scroll handler.
-  const h=156;
-  Object.defineProperty(root,"clientHeight",{value:3*h});
-  Object.defineProperty(w.HTMLElement.prototype,"offsetTop",{configurable:true,get(){
-    return this.parentElement===root?Array.prototype.indexOf.call(root.children,this)*h:0;
-  }});
+  assert.equal(count,33);
+  assert.equal(anchor(root).monday,T.cells(today,false)[0]);
   const start=root.firstElementChild.dataset.monday;
   function move(row){
-    const anchor=root.children[row];
+    const monday=root.children[row].dataset.monday, h=rowHeight(root);
     root.scrollTop=row*h+57;
     root.dispatchEvent(new w.Event("scroll"));
     assert.equal(root.children.length,count);
-    assert.equal(root.children[Math.floor(root.scrollTop/h)],anchor);
+    assert.equal(anchor(root).monday,monday);
     assert.equal(root.scrollTop%h,57);
+    root.dispatchEvent(new w.Event("scrollend"));
+    assert.equal(anchor(root).monday,monday);
+    assert.ok(Math.abs(anchor(root).fraction-57/h)*rowHeight(root)<=1);
     const days=[...root.querySelectorAll("[data-date]")].map(c=>c.dataset.date);
     assert.equal(days.length,count*7);
     assert.ok(days.every((d,i)=>i===0||d===T.add(days[i-1],1)));
     assert.equal(new w.Date(days[0]+"T12:00:00").getDay(),1);
     assert.equal(doc.querySelectorAll(".date-cell.is-selected").length,1);
   }
-  move(11);
+  move(13);
   assert.notEqual(el(".is-selected").dataset.date,today);
   move(count-5);
   assert.notEqual(root.firstElementChild.dataset.monday,start);
@@ -530,14 +821,57 @@ test("Continuous weeks rebase in both directions, keeping Monday alignment, user
   assert.equal(el(".is-selected").dataset.date,"2026-12-01");
 });
 
+test("Continuous month changes and rotation preserve the first visible week and partial offset", t=>{
+  const {w,T,click,el,calls}=boot(t);
+  const {rowHeight,anchor,resize}=calendarViewport(w,600);
+  click("tab","calendar");
+  click("flow");
+  const root=el(".flow"),writes=calls.writes;
+  function check(monday,weeks){
+    assert.equal(root.dataset.weeks,String(weeks));
+    const pos=anchor(root);
+    assert.equal(pos.monday,monday);
+    assert.ok(Math.abs(pos.fraction-.25)*rowHeight(root)<=1);
+  }
+  for(const [month,weeks] of [["2027-02-01",4],["2027-05-01",6],["2027-01-01",5]]){
+    const monday=T.cells(month,false)[0],before=root.dataset.weeks;
+    const index=[...root.children].findIndex(row=>row.dataset.monday===monday);
+    assert.ok(index>=0);
+    root.scrollTop=(index+.25)*rowHeight(root);
+    root.dispatchEvent(new w.Event("scroll"));
+    assert.equal(root.dataset.weeks,before,"row height must stay stable during the swipe");
+    root.dispatchEvent(new w.Event("scrollend"));
+    check(monday,weeks);
+    resize(720);
+    check(monday,weeks);
+    resize(600);
+    check(monday,weeks);
+  }
+  assert.equal(calls.writes,writes);
+});
+
 test("Calendar preference changes roll back if the device rejects a write", t=>{
   const {host,click,el,doc}=boot(t);
   click("tab","calendar");
+  const old=host.raw;
   host.writable=false;
-  click("view","scroll");
-  assert.equal(doc.querySelector(".week-scroll"),null);
+  click("flow");
+  assert.equal(host.raw,old);
+  assert.ok(el(".week-scroll.paged"));
+  assert.equal(doc.querySelector(".week-scroll.flow"),null);
+  assert.equal(el("[data-act=flow]").getAttribute("aria-checked"),"false");
   assert.equal(el(".cal-tabs [aria-pressed=true]").dataset.key,"month");
   assert.match(el("#toast").textContent,/Save failed/);
+  host.writable=true;
+  click("flow");
+  const enabled=host.raw;
+  host.writable=false;
+  click("flow");
+  click("view","week");
+  assert.equal(host.raw,enabled);
+  assert.ok(el(".week-scroll.flow"));
+  assert.equal(el("[data-act=flow]").getAttribute("aria-checked"),"true");
+  assert.equal(el(".cal-tabs [aria-pressed=true]").dataset.key,"month");
 });
 
 test("All-day ranges round-trip between an inclusive editor and exclusive WebDAV end dates", t => {
@@ -557,10 +891,13 @@ test("All-day ranges round-trip between an inclusive editor and exclusive WebDAV
   click("saveTask");
   assert.deepEqual(list().tasks[0].task, row.task);
   click("tab", "calendar");
-  click("day", tomorrow);
-  assert.match(el("#page").textContent, /Two days/);
-  click("day", "2026-12-18");
-  assert.doesNotMatch(el("#page").textContent, /Two days/);
+  assert.match(el('[data-date="'+tomorrow+'"] .task-strip').textContent,/Two days/);
+  el('[data-date="'+tomorrow+'"] .date-number').click();
+  assert.match(el(".calendar-day").textContent, /Two days/);
+  click("close");
+  el('[data-date="2026-12-18"]').click();
+  assert.doesNotMatch(el(".calendar-day").textContent, /Two days/);
+  click("close");
   const midnight = T.doc("Late train", tomorrow + "T00:00");
   midnight.task.startDate = today + "T21:30";
   assert.ok(T.scheduled(midnight, today) && !T.scheduled(midnight, tomorrow));
@@ -1032,5 +1369,9 @@ test("Malformed priority data cannot create elements in the agenda or calendar",
   } });
   assert.equal(doc.querySelector("#marker"), null);
   click("tab", "calendar");
+  assert.equal(doc.querySelector("#marker"), null);
+  click("flow");
+  assert.equal(doc.querySelector("#marker"), null);
+  click("view","week");
   assert.equal(doc.querySelector("#marker"), null);
 });

@@ -6,7 +6,7 @@
 
 KotaraCal 是独立开发的任务日历，提供 Obsidian 插件和 Android 应用。项目与 Obsidian、滴答清单及其他兼容服务的运营方均无隶属或合作关系，也未获得官方背书。产品名称和商标归各自权利人所有，在此用于说明兼容性。
 
-两个客户端均可离线使用。Obsidian 插件 0.10.0 和 Android 0.3.0 测试版可选用中国版滴答清单 Open API、CalDAV 或 WebDAV。手机端按清单手动同步。
+两个客户端均可离线使用。Obsidian 插件 0.11.0 和 Android 0.3.3 测试版可选用中国版滴答清单 Open API、CalDAV 或 WebDAV。手机端按清单手动同步。
 
 连接前请确认你有权读写相关清单、目录或任务日历，检查共享范围并遵守相应服务条款及开放平台协议。请妥善保管个人口令。共享成员可能看到任务描述，其中可能包含关联笔记的完整正文。详见[隐私说明](PRIVACY.zh-CN.md)。
 
@@ -28,7 +28,7 @@ KotaraCal 是独立开发的任务日历，提供 Obsidian 插件和 Android 应
 
 KotaraCal is an independent task calendar for Obsidian and Android. The project has no affiliation with or endorsement from Obsidian, Dida365 or other compatible service providers. Product names and trademarks belong to their respective owners and identify compatible products.
 
-Both clients work offline. The Obsidian 0.10.0 plugin and the Android 0.3.0 test build offer optional sync through the Dida365 Open API in China, CalDAV or WebDAV. Android syncs one list at a time on request.
+Both clients work offline. The Obsidian 0.11.0 plugin and the Android 0.3.3 test build offer optional sync through the Dida365 Open API in China, CalDAV or WebDAV. Android syncs one list at a time on request.
 
 Before connecting, check your permission to read and write the relevant lists, folders or task calendars. Review sharing settings and follow the applicable service terms and developer platform agreements. Keep personal tokens private. People sharing a list may see task descriptions, including entire synced note bodies. See the [privacy notice](PRIVACY.md).
 

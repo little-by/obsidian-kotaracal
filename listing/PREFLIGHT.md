@@ -51,6 +51,6 @@
 5. **双向验证。** 在测试清单创建父子任务和检查项。两端分别改标题、正文、全天日期、定时任务、标签和完成状态。测试断网重连与冲突处理。重复任务的完成状态在滴答操作。只验证专用测试任务的删除，提前检查旧子任务。
 6. **发布前。** 检查新增文件、提交历史和身份。排除私人邮件、测试库、真实截图、凭据、签名密钥和本地配置。确认发布范围包含哪些源码。重建后对照 [分发指南](../RELEASING.md)，逐个上传指定附件。保存发行页后匿名下载验证。
 
-## Where to find the materials
+## Test scope
 
-See the [gallery and reproduction steps](README.md), [listing copy](STORE.md), [plugin release notes](RELEASE-plugin.md) and [optional Android test notice](RELEASE-android.md). The checks above used local builds and simulated integrations. Device testing, live-service verification and community review remain open.
+These checks used local builds and simulated integrations. Follow the [release guide](../RELEASING.md) to validate future releases.

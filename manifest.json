@@ -1,7 +1,7 @@
 {
   "id": "kotaracal",
   "name": "KotaraCal",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "minAppVersion": "1.11.4",
   "description": "Plan tasks on a calendar, link them to Markdown notes, and optionally sync with Dida365, CalDAV, or WebDAV.",
   "author": "KotaraCal contributors",

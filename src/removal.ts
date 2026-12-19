@@ -4,6 +4,7 @@ import type { App } from "obsidian";
 import { TaskNotes } from "./notes";
 import { linkedId } from "./notes-format";
 import type { FileAction } from "./sync";
+import type { NotePrefixOptions } from "./note-keys";
 
 export const fileActions: Record<FileAction, string> = {
   get keep() { return t("保留原文件", "Keep the original file"); },
@@ -17,12 +18,13 @@ export const isArchiveFolder = (name: string) => name === archives.zh || name ==
 
 // Capture the exact note before sending DELETE, then check it again. A path
 // alone is never sufficient, e.g. after a rename followed by file replacement.
-export async function prepareRemoval(app: App, entry: { task: { id: string }; path?: string }, action: FileAction) {
+export async function prepareRemoval(app: App, entry: { task: { id: string }; path?: string }, action: FileAction,
+  options?: NotePrefixOptions, notes = new TaskNotes(app, options)) {
   if (action === "keep") return async () => {};
   if (action !== "archive" && action !== "trash") throw new Error(t("未知的笔记处理方式。", "Unknown note action."));
   const { vault } = app;
   const id = entry.task.id;
-  const file = await new TaskNotes(app).locate(id, entry.path);
+  const file = await notes.locate(id, entry.path);
   if (!file) {
     if (entry.path && vault.getAbstractFileByPath(entry.path)) {
       throw new Error(t("笔记关联已改变，请先核对。", "The linked note changed. Check the link first."));
@@ -32,7 +34,7 @@ export async function prepareRemoval(app: App, entry: { task: { id: string }; pa
   const path = file.path;
   const before = await vault.read(file);
   assertEditorSaved(app, file, before);
-  if (linkedId(before) !== id) throw new Error(t("关联 ID 不匹配，已保留文件。", "The linked IDs do not match. The file was kept."));
+  if (linkedId(before, options) !== id) throw new Error(t("关联 ID 不匹配，已保留文件。", "The linked IDs do not match. The file was kept."));
   const assertUnchanged = async () => {
     if (await vault.read(file) !== before || vault.getFileByPath(path) !== file || file.path !== path) {
       throw new Error(t("删除期间笔记被修改或移动，已保留原文件。", "The note changed or moved during deletion. The original file was kept."));

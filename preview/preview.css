@@ -182,11 +182,11 @@ footer { display: flex; align-items: center; justify-content: flex-end; gap: 10p
   font-size: 12px;
   border-radius: 9px;
 }
-#appearance button[data-theme="silver"] { --sample: #255fc2; --paper: #e6ebf2; }
 #appearance button[data-theme="lagoon"] { --sample: #08786e; --paper: #cef0e7; }
 #appearance button[data-theme="iris"] { --sample: #7744b4; --paper: #ecdcfb; }
 #appearance button[data-theme="sand"] { --sample: #a24e27; --paper: #fbe5cb; }
 #appearance button[data-theme="midnight"] { --sample: #8edcf4; --paper: #1c2949; }
+#appearance button[data-theme="silver"] { --sample: #2b303b; --paper: #e6e8ec; }
 #appearance .palette button::before {
   content: "";
   display: block;

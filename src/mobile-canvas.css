@@ -1,0 +1,22 @@
+.canvas-controls .kc-canvas-calendar .canvas-control-item {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  border: 0;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+
+.canvas-controls .kc-canvas-calendar .canvas-control-item:active {
+  color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+}
+
+/* Leave the native zoom and undo buttons in place on short phone screens. */
+@media (max-height: 660px) {
+  .canvas-controls .kc-canvas-calendar {
+    position: absolute;
+    inset-inline-end: calc(100% + var(--size-4-2, 8px));
+    top: 0;
+  }
+}

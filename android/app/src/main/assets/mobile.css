@@ -91,10 +91,16 @@ em{font-style:normal;padding:0 5px}
 .cal-controls .ib svg{width:18px;height:18px}
 .cal-controls .soft{min-height:34px;padding:5px 13px;font-size:13px;border-radius:18px}
 #calMonth{font-size:19px;letter-spacing:-.5px;margin-left:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.switch.cal-tabs{margin-top:5px;padding:3px;border-radius:14px}
-.cal-tabs button{border-radius:11px;gap:3px;white-space:nowrap;font-weight:550}
+.month-options{justify-content:space-between;align-items:center}
+.month-options small{font-size:12px;text-align:end}
+.switch.cal-tabs{margin:0;padding:3px;border-radius:14px;flex:0 1 48%;min-width:108px;max-width:203px}
+.cal-tabs button{border-radius:11px;white-space:nowrap;font-weight:550}
 .cal-tabs .active{font-weight:650}
-.cal-tabs svg{width:16px;height:16px}
+.month-options .scroll-switch{font-size:13px;gap:8px;padding-inline:4px;color:var(--text)}
+.scroll-switch i{position:relative;display:block;width:36px;height:22px;flex:none;border-radius:16px;background:var(--muted)}
+.scroll-switch i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 1px 3px #0002}
+.scroll-switch[aria-checked=true] i{background:var(--date-blue,#5846c7)}
+.scroll-switch[aria-checked=true] i::after{left:17px}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px}
 .grid small{padding:5px 0}
 .grid button{flex-direction:column;gap:4px;font-size:15px;font-weight:530;font-variant-numeric:tabular-nums;padding:5px 0;min-height:43px}
@@ -120,7 +126,10 @@ em{font-style:normal;padding:0 5px}
 @media(prefers-color-scheme:dark){
  :root[data-theme=auto] .week-scroll{--month-edge:#695f91;--blue-ink:#e3dbff;--aqua-ink:#8ce4cd;--amber-ink:#ffcf88;--red-ink:#ffb1ab}
 }
-.week-row{height:156px;contain:layout paint;grid-template-rows:minmax(0,1fr)}
+.week-scroll[data-weeks="4"]{--weeks:4}
+.week-scroll[data-weeks="5"]{--weeks:5}
+.week-scroll[data-weeks="6"]{--weeks:6}
+.week-row{height:calc(100% / var(--weeks));min-height:53px;contain:layout paint;grid-template-rows:minmax(0,1fr)}
 .date-cell{position:relative;min-width:0;text-align:center;border-top:1px solid var(--line);cursor:pointer}
 .date-cell+.date-cell{border-left:1px solid var(--line)}
 .date-cell:nth-child(n+6){background:#8171ed09}
@@ -151,6 +160,25 @@ em{font-style:normal;padding:0 5px}
 .crowded{gap:2px}
 .crowded .task-strip{line-height:13px;padding-block:2px}
 .more-tasks{min-height:25px;padding:1px;font-size:12px;color:var(--accent);font-weight:700}
+/* Paged and continuous months share cells. Fit a whole month where possible,
+   allowing vertical overflow in a short landscape or split-screen window. */
+.scroll-calendar .week-scroll.paged .date-cell.other{background:var(--bg)}
+.paged .other:not(.is-today) .date-number{opacity:.6}
+.paged .other .task-strip{opacity:.8}
+.paged .date-cell{border-color:var(--line)}
+.week-scroll:not([data-size=roomy]) .date-number{min-height:28px}
+.week-scroll:not([data-size=roomy]) .date-number span{min-width:21px;line-height:21px}
+.week-scroll:not([data-size=roomy]) .task-strip time{display:none}
+.week-scroll:not([data-size=roomy]) .strips{gap:2px}
+.week-scroll:not([data-size=roomy]) .task-strip{padding:2px;line-height:13px;min-height:22px}
+.week-scroll:not([data-size=roomy]) .more-tasks{padding:0;min-height:20px;line-height:18px}
+.week-scroll:not([data-size=roomy]) .crowded .task-strip{padding-block:1px;line-height:12.5px}
+.week-scroll[data-size=single] .crowded .task-strip span,.week-scroll[data-size=short] .task-strip span{-webkit-line-clamp:1}
+.week-scroll[data-size=short] .more-tasks{position:absolute;top:1px;right:0;min-height:25px;font-size:10px;min-width:17px}
+.week-scroll[data-size=short] .has-more .date-number{display:flex;width:calc(100% - 19px)}
+.week-scroll[data-size=short] .date-number{font-size:11px}
+.week-scroll[data-size=short] .first-day .date-number{font-size:10px}
+.week-scroll[data-size=short] .first-day .date-number span{padding:0;white-space:nowrap}
 .calendar-day .fields{padding:4px 6px 8px}
 .calendar-day .rows{border:0}
 .calendar-day .hint{text-align:center;padding:26px 4px}
@@ -163,10 +191,12 @@ em{font-style:normal;padding:0 5px}
  #calMonth{font-size:17px}
 }
 @media(min-width:442px){.task-strip{font-size:12.5px;padding-inline:4px 2px}}
-@media(max-height:500px) and (orientation:landscape){
+@media(max-width:360px),(orientation:landscape) and (max-height:500px){
+ :lang(en) .month-options .cal-tabs{flex-basis:41%}
+ :lang(en) .month-options .scroll-switch{font-size:12px;gap:5px;padding-inline:2px}
+}
+@media(min-width:580px) and (max-height:500px) and (orientation:landscape){
  .scroll-calendar .cal-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:0}
- .scroll-calendar .cal-tabs{margin:0;flex:1}
- .scroll-calendar .cal-tabs svg{display:none}
  .scroll-calendar .cal-controls .line{flex:1}
  .scroll-calendar .cal-controls .ib{width:30px}
 }
@@ -175,6 +205,15 @@ section{display:flex;flex-direction:column;background:var(--card);max-height:96%
 .top{padding:9px 9px 8px 19px;border-bottom:1px solid var(--line)}
 .fields{padding:14px 18px 18px;display:flex;flex-direction:column;gap:13px}
 .fields>*{flex-shrink:0;max-width:100%}
+.preferences .top{flex:none}
+.preferences .pref-group+.pref-group{border-top:1px solid var(--line);padding-top:14px}
+.pref-group h3{margin:0 0 7px}
+.pref-group .hint{padding:0;line-height:1.55}
+.pref-group .soft{margin-top:9px}
+.pref-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin-bottom:7px}
+.pref-pair label{min-width:0}
+.pref-pair .pref-error{display:block;margin-top:4px;color:var(--danger)}
+.pref-pair select[aria-invalid=true]{border-color:var(--danger)}
 footer{border-top:1px solid var(--line);padding:11px 18px;justify-content:flex-end}
 footer .primary{margin-left:auto;min-width:94px}
 footer .ib{color:var(--danger)}
@@ -274,3 +313,36 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 }
 @media(min-width:600px){#sheet{align-items:center}section{border-radius:24px;max-height:90%}.hero .hills{width:280px}}
 @media(max-height:480px){.top{padding-block:0}footer{padding-block:5px}section{max-height:100%}}
+
+/* Silver stays light even when the device switches to dark mode. */
+:root[data-theme=silver]{
+ --bg:#f3f4f6;--card:#fff;--text:#23262f;--muted:#5c6270;--line:#e6e8ec;
+ --accent:#3c56b2;--tint:#edf1fc;--danger:#b22d44;--graphite:#2b303b;--date-blue:#405fc9;
+ color-scheme:light
+}
+:root[data-theme=silver] .hero{
+ background:var(--card);color:var(--text);border-radius:19px;box-shadow:inset 0 0 0 1px var(--line)
+}
+:root[data-theme=silver] .hills{filter:grayscale(1);opacity:.27}
+:root[data-theme=silver] .copy strong,:root[data-theme=silver] .progress{color:var(--muted)}
+:root[data-theme=silver] progress::-webkit-progress-bar{background:var(--line)}
+:root[data-theme=silver] progress::-webkit-progress-value{background:var(--date-blue)}
+:root[data-theme=silver] .switch .active{color:var(--text);box-shadow:0 1px 3px #171b2517}
+:root[data-theme=silver] .row:not(.done) .tick.p0,
+:root[data-theme=silver] .grid button:not(.active) i.p0{color:#959ca9}
+:root[data-theme=silver] nav .create,:root[data-theme=silver] .primary,
+:root[data-theme=silver] #toast{background:var(--graphite)}
+:root[data-theme=silver] nav .create{box-shadow:0 3px 8px #1b202b24}
+:root[data-theme=silver] #sheet{background:#20243266}
+:root[data-theme=silver] .shortcuts [aria-pressed=true],
+:root[data-theme=silver] .reminder input[type=checkbox]:checked,
+:root[data-theme=silver] .grid .active{background:var(--date-blue);color:white}
+:root[data-theme=silver] .week-labels{background:#f5f6f8}
+:root[data-theme=silver] .week-labels small:nth-child(n+6),
+:root[data-theme=silver] .grid small:nth-child(n+6){color:#59688c}
+:root[data-theme=silver] .week-scroll{--month-edge:#b6c2e6;--blue-ink:#334987}
+:root[data-theme=silver] .date-cell:nth-child(n+6){background:#fafbfc}
+:root[data-theme=silver] .date-cell.is-selected{background:#f3f5fd}
+:root[data-theme=silver] .is-today .date-number span{background:var(--date-blue);box-shadow:0 0 0 2px #405fc918}
+:root[data-theme=silver] .task-strip.p0:not(.finished){--bar:#6680d3;--wash:#5876e91c}
+:root[data-theme=silver] .task-strip.finished{--bar:#959ca9;--wash:#73798714}

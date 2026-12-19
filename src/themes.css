@@ -34,64 +34,108 @@
 .dida-cal[data-dc-theme] .dc-date .dc-number:hover { background-color: var(--dc-hover); }
 .dida-cal[data-dc-theme] .dc-cell[aria-current="date"] .dc-number:hover { background-color: var(--interactive-accent-hover); }
 
-/* Silver always uses a light surface, including when the host is dark. */
+/* Silver keeps a light surface even inside a dark workspace. */
 .dida-cal[data-dc-theme="silver"] {
   color-scheme: light;
-  --dc-shell: #ecf0f5;
-  --dc-wash: linear-gradient(118deg, #ffffffa6, transparent 38%, #dbe3ef5c 70%, #ffffff80);
-  --background-primary: #fcfdff;
-  --background-secondary: #e9eef5;
-  --background-modifier-border: #cdd6e1;
+  --dc-shell: #f3f4f6;
+  --background-primary: #fff;
+  --background-secondary: #f5f6f8;
+  --background-modifier-border: #dcdfe5;
   --background-modifier-form-field: #fff;
-  --dc-divider: #dce3ec;
-  --dc-panel: #f1f4f8;
-  --text-normal: #1b293d;
-  --text-muted: #4e5e73;
-  --text-faint: #687689;
-  --text-accent: #2056ab;
-  --interactive-accent: #255fc2;
-  --interactive-accent-hover: #194c9f;
-  --text-error: #b92d40;
-  --checkbox-border-color: #8694a9;
-  --color-red: #ce3e50;
-  --color-orange: #bf7119;
-  --color-blue: #3072c7;
-  --dc-paper:
-    linear-gradient(to right, #46688d0a 1px, transparent 1px),
-    linear-gradient(to bottom, #46688d0a 1px, transparent 1px);
-  box-shadow: inset 0 0 0 1px #dbe2eb;
+  --background-modifier-hover: #242c3b0c;
+  --dc-divider: #e6e8ec;
+  --dc-panel: #f3f4f6;
+  --dc-tint: #4666dc10;
+  --text-normal: #23262f;
+  --text-muted: #5c6270;
+  --text-faint: #737987;
+  --text-accent: #3c56b2;
+  --interactive-accent: #405fc9;
+  --interactive-accent-hover: #334fae;
+  --text-error: #b22d44;
+  --checkbox-border-color: #959ca9;
+  --color-red: #cd394f;
+  --color-orange: #af671b;
+  --color-blue: #3667be;
+  --dc-control-shadow: 0 1px 2px #1b202b09;
+  border-radius: 14px;
 }
 .dida-cal[data-dc-theme="silver"] .dc-board {
+  border-radius: 12px;
+  box-shadow: 0 1px 2px #1b202b06, 0 5px 16px #1b202b06;
+}
+.dida-cal[data-dc-theme="silver"] :is(.dc-nav strong, .dc-jump) {
+  color: var(--dc-ink);
+  letter-spacing: -0.02em;
+}
+.dida-cal[data-dc-theme="silver"] :is(.dc-today, .dc-picker, .dc-search, .dc-stream-switch:not([aria-pressed="true"])) {
+  background-color: #fff;
+  border-color: var(--dc-line);
+  box-shadow: var(--dc-control-shadow);
   border-radius: 9px;
-  box-shadow: 0 1px 2px #1d34410a, 0 6px 18px #2d4b740a;
 }
-.dida-cal[data-dc-theme="silver"]:not([data-dc-wallpaper]) .dc-board {
-  background-size: 24px 24px;
-  background-position: center;
+.dida-cal[data-dc-theme="silver"] :is(.dc-today, .dc-picker, .dc-search, .dc-stream-switch):hover {
+  border-color: #b9bec9;
 }
-.dida-cal[data-dc-theme="silver"] :is(.dc-nav strong, .dc-jump) { color: var(--dc-ink); }
-.dida-cal[data-dc-theme="silver"] .dc-weekday {
-  background-image: linear-gradient(#f8fafc, #e9eef5);
-  box-shadow: inset 0 1px #fff;
+.dida-cal[data-dc-theme="silver"] .dc-tabs {
+  background-color: #e6e8ec;
+  border-radius: 11px;
 }
-.dida-cal[data-dc-theme="silver"] :is(.dc-tabs, .dc-search) {
-  background-color: #e4eaf2;
-  box-shadow: inset 0 1px 3px #213b6012, 0 1px #ffffffb3;
-}
-.dida-cal[data-dc-theme="silver"] .dc-search:focus-within { background-color: #fff; }
 .dida-cal[data-dc-theme="silver"] .dc-tabs [aria-pressed="true"] {
   background-color: #fff;
-  box-shadow: 0 1px 3px #203c6621, inset 0 0 0 1px #d4dfef;
+  color: var(--dc-ink);
+  box-shadow: 0 1px 3px #171b2517, 0 0 0 1px #171b2505;
 }
-.dida-cal[data-dc-theme="silver"] :is(.dc-new, .dc-detail-actions .dc-note, .dc-cell[aria-current="date"] .dc-number) {
-  background-image: linear-gradient(#ffffff14, transparent);
-  box-shadow: inset 0 1px #ffffff2e, 0 1px 3px #10306126;
+.dida-cal[data-dc-theme="silver"] :is(.dc-new, .dc-detail-actions .dc-note) {
+  background-color: #2b303b;
+  color: #fff;
+  border-radius: 9px;
+  box-shadow: 0 2px 4px #13182117;
 }
-.dida-cal[data-dc-theme="silver"] :is(.dc-new, .dc-today, .dc-picker, .dc-search, .dc-date .dc-number) {
-  border-radius: 6px;
+.dida-cal[data-dc-theme="silver"] :is(.dc-new, .dc-detail-actions .dc-note):hover {
+  background-color: #414754;
+}
+.dida-cal[data-dc-theme="silver"] .dc-weekday {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.dida-cal[data-dc-theme="silver"] .dc-weekday:nth-child(n+6) { color: #59688c; }
+.dida-cal[data-dc-theme="silver"] .dc-cell[aria-current="date"] {
+  box-shadow: none;
+}
+.dida-cal[data-dc-theme="silver"] .dc-date .dc-number {
+  font-weight: 500;
+  border-radius: 99px;
+}
+.dida-cal[data-dc-theme="silver"] .dc-cell[aria-current="date"] .dc-number {
+  font-weight: 650;
+  box-shadow: 0 0 0 3px #405fc918;
+}
+@container dida-calendar (max-width: 540px) {
+  .dida-cal[data-dc-theme="silver"] .dc-cell[aria-current="date"] .dc-number {
+    margin-inline-start: 2px;
+    box-shadow: 0 0 0 2px #405fc918;
+  }
+}
+/* Keep the calendar's fixed row height and the narrow layout's colour strip. */
+@container dida-calendar (min-width: 541px) {
+  .dida-cal[data-dc-theme="silver"] .dc-grid .dc-task {
+    border-left-color: transparent;
+    border-radius: 6px;
+    padding-left: 8px;
+  }
+  .dida-cal[data-dc-theme="silver"] .dc-grid .dc-task::before {
+    content: "";
+    position: absolute;
+    inset: 4px auto 4px 0;
+    width: 3px;
+    background-color: var(--dc-color);
+    border-radius: 3px;
+    pointer-events: none;
+  }
 }
 .dida-cal[data-dc-theme="silver"] .dc-detail {
-  box-shadow: 0 3px 8px #243b5e14, 0 16px 38px #1a304c25;
+  box-shadow: 0 2px 6px #2024320a, 0 16px 42px #2024321c;
 }
 
 /* A pale tide line along the lower edge. */

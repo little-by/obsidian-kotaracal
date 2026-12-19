@@ -10,7 +10,7 @@ The plugin has no developer-operated relay, analytics or advertising service. Th
 
 ### Dida365
 
-The Obsidian plugin offers this connection in version 0.10.0. A previously inactive connection stays inactive until you reconnect. When you save a personal API token or choose **Reconnect with saved token**, the plugin sends the token directly to `api.dida365.com` in an HTTPS request header and reads your lists and Inbox to verify the connection. The response may include tasks in your Inbox. Verification uploads no tasks. Use the same personal account for this vault. See the [Dida365 privacy notice](https://dida365.com/privacy?language=zh_cn) for how the service handles data.
+A previously inactive connection stays inactive until you reconnect. When you choose **Verify and connect**, **Verify and replace token** or **Reconnect with saved token**, the plugin sends the token directly to `api.dida365.com` in an HTTPS request header and reads your lists and Inbox to verify the connection. The response may include tasks in your Inbox. Verification uploads no tasks. Use the same personal account for this vault. See the [Dida365 privacy notice](https://dida365.com/privacy?language=zh_cn) for how the service handles data.
 
 **The plugin syncs your Inbox and all active task lists accessible to your account.** Calendar filters only change what you see. The first sync downloads eligible tasks and submits pending Dida365 changes. The plugin asks you to review the scope for note bodies and Markdown checkboxes separately. People sharing a list may see task descriptions.
 
@@ -32,7 +32,7 @@ HTTPS protects data in transit. The plugin writes readable task files on the ser
 | Sync a DAV list | CalDAV handles `VTODO` tasks and excludes calendar events. WebDAV handles `kotaracal-<UUID>.json` task files in the dedicated folder. Each task syncs only with its own list. |
 | Edit a task | Identifiers, title, description, dates, times, time zone, priority, tags, recurrence rules, completion, parent relationships and checklist items. |
 | Sync a note body | New task notes use body sync by default. **All Markdown outside the frontmatter** becomes the description, including link targets, embedded references, comments and checkbox text. |
-| Sync the description property | Only `kotaracal-content` becomes the description. The body stays local. Both modes sync task fields such as the title and dates. |
+| Sync the description property | Only the description property (`k-content` by default) becomes the description. The body stays local. Both modes sync task fields such as the title and dates. |
 | Include Markdown checkboxes | The plugin scans the selected file or folder and subfolders locally. Eligible lines, including completed tasks, can sync titles, dates, completion and nesting. Checkbox sync excludes surrounding paragraphs. |
 | Delete a synced task | The plugin sends a confirmed deletion to Dida365 or the corresponding DAV server immediately, even in **Manual only** mode. |
 
@@ -40,11 +40,11 @@ Task sync excludes the rest of the vault, linked attachment files, background im
 
 ## Your controls
 
-- **Choose a description source.** In **Settings → KotaraCal**, select **Sync kotaracal-content only** for new notes to keep their bodies private. For an existing note, use **Note sync** in task details. Changing the default leaves existing notes unchanged.
+- **Choose a description source.** In **Settings → KotaraCal**, select **Sync k-content only** for new notes to keep their bodies private. For an existing note, use **Note sync** in task details. Changing the default leaves existing notes unchanged.
 - **Limit checkbox sync.** This option starts off. Review the source, destination list and estimated import count before enabling it. New checkboxes within that scope may sync later. Changes to the path, target list or excluded task notes folder require another confirmation. Disabling the option pauses sync and keeps existing notes and tasks.
-- **Choose when to sync.** Automatic sync runs every five minutes by default and can also run at startup, when you save a connection and after edits. To control the first sync, select **Manual only** under **Automatic sync** and save before connecting a list. Token verification, connection tests, Dida365 list creation or edits and confirmed remote deletions still contact the service immediately.
+- **Choose when to sync.** Automatic sync runs every five minutes by default and can also run at startup, when you save a connection and after edits. To control the first sync, select **Manual only** under **Automatic sync interval** before connecting a list. Token verification, connection tests, Dida365 list creation or edits and confirmed remote deletions still contact the service immediately.
 - **Disconnect Dida365.** This clears the saved token and stops syncing that account. If your default list was on Dida365, the plugin switches to the local inbox. Checkbox sync targeting Dida365 turns off. The plugin retains the Inbox ID to check the account when reconnecting. Cached tasks, notes and remote records stay intact. To revoke the token, use your Dida365 account settings.
-- **Review or pause.** Check the scope of tasks and descriptions before enabling each DAV list. Canceling setup discards unsaved settings. Canceling a sync review pauses automatic retries for the session until you choose **Sync now** or save settings again. Use **Manage lists** to pause or disconnect individual lists. These controls cannot retract data already uploaded.
+- **Review or pause.** Check the scope of tasks and descriptions before enabling each DAV list. Canceling a review discards that change. Other preferences save individually. Canceling a sync review pauses automatic retries for the session until you choose **Sync now** or confirm the affected sync change. Use **Manage lists** to pause or disconnect individual lists. These controls cannot retract data already uploaded.
 
 ## Storage and recovery
 
@@ -54,7 +54,7 @@ Paths below are relative to the vault configuration directory, usually `.obsidia
 | --- | --- |
 | Obsidian SecretStorage | Your personal Dida365 API token and each DAV list’s full URL, username and app password. Disconnecting clears the corresponding credentials. Revoke exposed tokens and passwords with the service provider. |
 | `plugins/kotaracal/data.json` | Settings, list names, Dida365 Inbox ID, secret references, host, a hash of protocol, URL and username, resource filenames, ETags, cached tasks, descriptions, conflicts, pending edits, sync history and linked file paths. This data can identify you even without a password. |
-| Markdown files | Task notes carry `kotaracal-` properties. Synced checkbox lines have hidden identifiers. |
+| Markdown files | Task properties use `k-` by default. A vault can also contain previous and custom prefixes. Synced checkbox lines have hidden identifiers. |
 | `plugins/kotaracal/backups/` | JSON snapshots before batch operations and deletions. A snapshot can contain task data and **complete Markdown files**, including private text never uploaded. The plugin keeps up to five snapshots per operation type. |
 
 Replacing a nonempty note body with a task description can create a separate Markdown copy beside the note. These copies fall outside the JSON retention limit. Keep the `<!-- kotaracal-private-body-backup -->` comment at the top so the checkbox scanner can skip the file even if you rename it. Keep recovered private text outside the approved checkbox scope.
@@ -65,7 +65,7 @@ To clear local records, back up pending work, disconnect lists and disable the p
 
 ## Android app
 
-The Android 0.3.0 test build supports manual two-way sync with Dida365, CalDAV or WebDAV. The app does not read your vault. It can receive any note text the plugin sends as a task description.
+The Android 0.3.3 test build supports manual two-way sync with Dida365, CalDAV or WebDAV. The app does not read your vault. It can receive any note text the plugin sends as a task description.
 
 - **Dida365 connection.** The native dialog sends your personal token directly to `api.dida365.com` over HTTPS. To verify the account, the app reads the available lists and may also receive Inbox tasks. Loading the options uploads no tasks. Choosing one list or Inbox does not narrow the token’s permissions on the service.
 - **Dida365 data.** The phone syncs only the selected list and imports its open tasks and the past 90 days of completions. It may look up older tasks in that list to check existing links or parent tasks. The app filters account verification and history results in memory and saves only the bound list’s tasks and related sync records. It does not import or write back tasks from other lists even if the responses include them.

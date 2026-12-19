@@ -3,6 +3,8 @@
 @import "./themes.css";
 @import "./dav-dialog.css";
 @import "./guide.css";
+@import "./mobile-canvas.css";
+@import "./leftovers-dialog.css";
 .dida-cal .dc-source { color: var(--text-muted); font-size: 12px; margin-top: 8px; overflow-wrap: anywhere; }
 
 .workspace-leaf-content[data-type="kotaracal-view"] .view-content.dida-pane {
@@ -63,8 +65,28 @@
 .dida-upload-review .dida-check input { flex-shrink: 0; margin-top: 0.2em; }
 .dida-backup-hint + .dida-error + .dida-controls { margin-top: 12px; }
 .dida-settings .setting-item { flex-wrap: wrap; row-gap: 8px; }
+.dida-settings .kc-settings-group + .kc-settings-group { margin-top: 24px; }
+.dida-settings .kc-settings-group > .setting-item-heading {
+  margin: 0 0 6px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: var(--radius-m, 8px);
+  background: var(--background-secondary);
+}
+.dida-settings .kc-settings-group > .setting-item-heading .setting-item-name {
+  border-inline-start: 3px solid var(--interactive-accent);
+  padding-inline-start: 9px;
+  font-weight: var(--font-semibold, 600);
+}
+.dida-settings .dida-service:not([hidden]) { margin-block: 10px; }
+.dida-settings .dida-service .dida-controls { margin-bottom: 12px; }
 .dida-settings .setting-item-info { flex: 1 1 13rem; }
 .dida-settings .setting-item-control { max-width: 100%; flex-wrap: wrap; }
+.dida-settings .kc-prefix-help { flex-basis: 100%; line-height: 1.5; }
+.dida-settings .kc-prefix-help strong { color: var(--text-normal); }
+.dida-settings .kc-setting-feedback { flex-basis: 100%; line-height: 1.45; }
+.dida-settings .kc-setting-feedback:empty { display: none; }
+.dida-settings .setting-item [aria-invalid="true"] { border-color: var(--text-error); }
 .dida-settings .setting-item-control :is(select, input[type=text], input[type=password]) { max-width: 100%; }
 .dida-form input.dida-name {
   font-size: var(--font-ui-large);

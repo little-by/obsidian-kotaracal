@@ -1,5 +1,50 @@
 # KotaraCal · 版本说明
 
+## Obsidian 0.11.0 · 2026-12-19
+
+**从 0.10.0 升级**　先备份笔记库和插件数据。手动更新时，停用插件，只替换 `main.js`、`manifest.json` 和 `styles.css`，保留 `data.json`。依赖旧属性名的模板和查询可继续使用，转换前缀后需手动调整。
+
+**Upgrading from 0.10.0** — Back up your vault and plugin data. For a manual update, disable the plugin and replace only `main.js`, `manifest.json` and `styles.css`. Keep `data.json`. If you choose to convert note prefixes, update any queries or templates that reference the old names.
+
+### 简体中文
+
+- **任务笔记**　新笔记默认使用 `k-`，可在设置里自定义。旧笔记保留各自的前缀。识别到从 0.10.0 直接升级并找到可转换的笔记时，插件会询问一次。也可执行「检查旧版任务笔记前缀」命令。
+- **移动端白板**　在白板右侧工具栏点日历按钮，打开或切回 KotaraCal。
+- **快捷键**　默认按 Alt+K 打开日历，保留已有自定义快捷键。
+- **银灰主题**　移至主题列表末尾。日期格换成白底，移除方格底纹与渐变，用蓝色圆标突出今天。
+- **设置**　常规选项逐项自动保存，错误显示在对应设置旁。原生任务缺少目标清单时仍可更改其他选项。连接账号和扩大同步范围仍需确认。
+- **检查遗留笔记**　可筛选、勾选多篇笔记，统一跳过、归档或移到回收站。弹窗解释每种操作，未处理的笔记会显示原因。
+
+### English
+
+- **Task notes** now use `k-` by default and support a custom prefix. Existing notes keep their own property names. When a direct upgrade from 0.10.0 is detected, KotaraCal offers to convert eligible notes once. You can also run **Review older task note prefixes**.
+- **Mobile Canvas** has a calendar shortcut in its right toolbar.
+- **Alt+K** opens the calendar by default. Existing custom shortcuts take priority.
+- **Silver** now appears last in the theme picker. A blue date marker highlights today on a white calendar with no grid texture or gradients.
+- **Settings** save individually and show errors beside the relevant field. A missing checkbox destination no longer blocks unrelated edits. Connecting accounts and expanding sync still require confirmation.
+- **Review unmatched notes** now lets you filter and select multiple notes to skip, archive or move to trash. The dialog explains each action and shows why a file could not be processed.
+
+## Android 0.3.3 · 测试版 / Test build · 2026-12-19
+
+相对上次随插件发布的 Android 0.3.0，以下是手机端的主要变化。APK 使用调试签名，需要 Android 8 或更高版本，尚未完成真机和真实账号验证。请先备份重要数据，用测试清单试用。
+
+These changes cover Android 0.3.0 through 0.3.3. The debug-signed APK requires Android 8 or later. Physical-device and live-account testing are still pending. Back up important data and try a test list first.
+
+### 简体中文
+
+- **月历与周历**　「连续滚动」移到月历内，保留原来的浏览偏好。关闭时左右滑动翻月，每格按可用高度显示任务条。开启后上下滑动跨月浏览。周历仍在日期下方列出当天任务。
+- **统一行高**　翻页和连续滚动共用行高计算。跨月滑动时行高保持稳定，停下后按当月周数调整，顶部可见周保持原位。
+- **当天安排**　两种月历都可以点任务条直接编辑。点日期、格内空白处或 `+N` 打开当天清单，查看全部任务、勾选或新增。
+- **外观和设置**　新增银灰主题。语言和外观逐项自动保存，失败时恢复原值并就近提示。「管理清单」可直接打开清单列表。手机端仍须手动发起并确认每次同步。
+
+### English
+
+- **Month and Week** retain your previous viewing preference. In Month, turn **Continuous scroll** off to page horizontally through months. The number of task bars adapts to the available height. Turn it on to scroll vertically across months. Week still lists the selected day’s tasks below the dates.
+- **Consistent row heights** across both month layouts. While scrolling, rows stay the same height. Once scrolling stops, the calendar adjusts to the new month’s week count while keeping the top week in place.
+- **Day details** work the same in both month layouts. Tap a task bar to edit it, or tap a date, empty space in a cell or `+N` to review, complete or add tasks for that day.
+- **Appearance** adds Silver at the end of the theme list. Existing preferences stay in place.
+- **Settings** save language and appearance individually. A failed save restores the previous selection and shows a message beside it. Manage lists opens the list view. Each sync still requires manual confirmation.
+
 ## Obsidian 0.10.0 · 2026-12-17
 
 ### 简体中文

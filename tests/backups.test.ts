@@ -5,6 +5,7 @@ import { backupBatch } from "../src/backups";
 import { setLanguage } from "../src/i18n";
 import type { Task } from "../src/model";
 import { linkedId, newNote } from "../src/notes-format";
+import { migrateNotePrefixes, scanNotePrefixes } from "../src/note-migration";
 import type { Entry } from "../src/sync";
 
 const task: Task = {
@@ -47,6 +48,7 @@ function fixture() {
     getMarkdownFiles: () => [...notes.values()],
     cachedRead: async (file: File) => file.text,
     read: async (file: File) => { reads.push(file.path); return file.text; },
+    process: async (file: File, update: (text: string) => string) => { file.text = update(file.text); },
   };
   const metadataCache = { getFileCache: (file: File) => ({ frontmatter: { "kotaracal-id": linkedId(file.text) } }) };
   const app = { vault, metadataCache } as unknown as App;
@@ -83,6 +85,14 @@ test("The local ID remains locatable across the first successful remote save", a
   note.text = newNote(task);
   await backupBatch(f.app, "links", [{ task, written }]);
   assert.equal(f.snapshots()[1].files[0].source, note.text);
+});
+
+test("Backups still capture linked files under previous custom prefixes", async () => {
+  const f = fixture();
+  const note = f.add("was-renamed.md", newNote(task, "body", { notePrefix: "work-" }));
+  f.app.metadataCache.getFileCache = () => ({ frontmatter: { "work-id": task.id } });
+  await backupBatch(f.app, "sync", [{ task }], undefined, { notePrefix: "k-", notePrefixHistory: ["work-"] });
+  assert.deepEqual(f.snapshots()[0].files, [{ path: note.path, source: note.text }]);
 });
 
 test("Native snapshots cover unstamped rows once per file and omit paused files", async () => {
@@ -221,4 +231,61 @@ test("Reject paths outside the vault and never read plugin settings as a note", 
   }
   assert.equal(f.data.size, 0);
   assert.deepEqual(f.reads, []);
+});
+
+test("Upgrade uses a verified private snapshot and skips ambiguous, archived and changed files", async () => {
+  const f = fixture();
+  const old = (id: string) => newNote({ ...task, id }, "body", { notePrefix: "kotaracal-" });
+  const saved = f.add("a.md", old("a"));
+  const changed = f.add("b.md", old("b"));
+  f.add("duplicate.md", old("c"));
+  f.add("duplicate-new.md", newNote({ ...task, id: "c" }));
+  f.add("mixed.md", old("d").replace("kotaracal-title:", "k-title: Another\nkotaracal-title:"));
+  f.add("invalid.md", old("e").replace("kotaracal-status: 0", "kotaracal-status: ["));
+  f.add("Archived/old.md", old("archived"));
+  f.add("已归档/old.md", old("archived2"));
+  f.add("current.md", newNote(task));
+  f.add("body.md", "Journal\n" + old("hidden"));
+  f.app.metadataCache.getFileCache = () => null;
+  const scan = await scanNotePrefixes(f.app);
+  assert.deepEqual(scan.notes.map(item => item.path), ["a.md", "b.md"]);
+  changed.text += " personal edit";
+  // Simulate the metadata cache becoming ready before confirmation.
+  f.app.metadataCache.getFileCache = file => ({
+    frontmatter: { [file.path === "duplicate-new.md" ? "k-id" : "kotaracal-id"]:
+      (file as unknown as File).text.match(/(?:k|kotaracal)-id: "(.+)"/)?.[1] },
+  });
+  assert.deepEqual(await migrateNotePrefixes(f.app, scan.notes), { changed: 1, skipped: 1 });
+  assert.equal(saved.text, newNote({ ...task, id: "a" }, "body"));
+  assert.equal(changed.text, old("b") + " personal edit");
+  const [snapshot] = f.snapshots();
+  assert.equal(snapshot.reason, "prefix");
+  assert.deepEqual(snapshot.files, [{ path: "a.md", source: old("a") }]);
+  assert.deepEqual(snapshot.entries, []);
+});
+
+test("Migration stops on failed backup, unload, a replacement, a changed editor or an edit during process", async () => {
+  for (const reason of ["backup", "closed", "replaced", "editor", "edited"]) {
+    const f = fixture();
+    const original = newNote(task, "body", { notePrefix: "kotaracal-" });
+    const file = f.add("task.md", original);
+    const scan = await scanNotePrefixes(f.app);
+    assert.equal(scan.notes.length, 1);
+    const write = f.adapter.write;
+    let closed = false;
+    f.adapter.write = async (path, value) => {
+      if (reason === "backup") throw new Error();
+      await write(path, value);
+      if (reason === "closed") closed = true;
+      if (reason === "replaced") f.add(file.path, "Replacement");
+      if (reason === "editor") Object.assign(f.app, {
+        workspace: { getLeavesOfType: () => [{ view: { file, getMode: () => "source", editor: { getValue: () => "draft" } } }] },
+      });
+      if (reason === "edited") file.text += " newer";
+    };
+    const result = migrateNotePrefixes(f.app, scan.notes, {}, () => closed);
+    if (reason === "backup") await assert.rejects(result, /备份/);
+    else assert.deepEqual(await result, { changed: 0, skipped: 1 });
+    assert.equal(file.text, reason === "edited" ? original + " newer" : original);
+  }
 });

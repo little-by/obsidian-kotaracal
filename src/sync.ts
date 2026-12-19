@@ -1,5 +1,6 @@
 import { t, type LanguagePreference } from "./i18n";
 import { DIDA_ENABLED, LOCAL_INBOX, localList } from "./features";
+import { DEFAULT_NOTE_PREFIX } from "./note-keys";
 import type { DidaApi } from "./api";
 import type { DavList } from "./routing";
 import type { Project, Task } from "./model";
@@ -55,6 +56,9 @@ export interface CheckboxBinding {
 
 export type FileAction = "keep" | "archive" | "trash";
 export interface State {
+  pluginVersion?: string;
+  notePrefix?: string;
+  notePrefixHistory?: string[];
   davLists?: DavList[];
   syncMethod?: "dida" | "caldav" | "webdav";
   language?: LanguagePreference;
@@ -95,7 +99,7 @@ export function emptyState(): State {
   return {
     entries: [], projects: [{ id: inbox, name: DIDA_ENABLED ? t("收集箱", "Inbox") : t("本地收件箱", "Local inbox") }],
     lastSync: "", historyDays: historyDays(), folder: DIDA_ENABLED ? t("滴答任务", "Dida Tasks") : "KotaraCal", defaultProject: inbox, interval: 5,
-    newNoteMode: "body", autoLinkNotes: true, onDelete: "ask",
+    newNoteMode: "body", notePrefix: DEFAULT_NOTE_PREFIX, autoLinkNotes: true, onDelete: "ask",
     continuous: false, levels: 2, theme: "default", background: "", backgroundOpacity: 30,
     nativeEnabled: false, nativePath: "", nativeProject: DIDA_ENABLED ? "inbox" : "",
   };

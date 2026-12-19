@@ -2,6 +2,7 @@ import { LOCAL_INBOX, localList } from "./features";
 import { t } from "./i18n";
 import { assertRoute, dav, didaList, withDav } from "./routing";
 import { emptyState, type Entry, type State } from "./sync";
+import { DEFAULT_NOTE_PREFIX, validateNotePrefix } from "./note-keys";
 
 // Keep the original account's on-disk shape intact. In particular a previous
 // build must not see new offline tasks in its upload queue after a downgrade.
@@ -11,6 +12,16 @@ type Profile = Pick<State, "entries" | "projects" | "folder" | "defaultProject" 
   "syncMethod" | "nativeEnabled" | "nativePath" | "nativeProject" | "uploads" | "interval" | "didaInbox">;
 type Cache = State & { local?: Profile };
 
+// 0.10.0 did not save its version. Only recognise a signature of the shipped
+// build. 0.9.0 also used kotaracal-* and the same DAV profile format.
+export function fromPrefixRelease(cache?: Cache | null) {
+  if (!cache) return false;
+  if (cache.pluginVersion !== undefined) return cache.pluginVersion === "0.10.0" || cache.pluginVersion === "0.10.00";
+  if (!cache.local || cache.notePrefix !== undefined) return false;
+  return !!cache.local.didaInbox || cache.local.syncMethod === "dida" ||
+    (cache.nativeProject === "inbox" && ["滴答任务", "Dida Tasks"].includes(cache.folder));
+}
+
 // Only accept the expected root shape. Source IDs and list membership are
 // checked separately by localWorkspace before any data is written.
 export function isWorkspaceCache(value: unknown): value is Cache {
@@ -18,6 +29,10 @@ export function isWorkspaceCache(value: unknown): value is Cache {
   const record = value as Record<string, unknown>;
   return Array.isArray(record.entries) && Array.isArray(record.projects) &&
     (record.language == null || ["auto", "en", "zh"].some(lang => record.language === lang)) &&
+    (record.pluginVersion == null || typeof record.pluginVersion === "string") &&
+    (record.notePrefix == null || typeof record.notePrefix === "string") &&
+    (record.notePrefixHistory == null || (Array.isArray(record.notePrefixHistory) &&
+      record.notePrefixHistory.every(prefix => typeof prefix === "string"))) &&
     (record.secretId == null || typeof record.secretId === "string");
 }
 
@@ -100,6 +115,10 @@ export function localWorkspace(stored?: Cache | null, supportDida = false) {
     });
     if (!state.projects.some(p => p.id === state.defaultProject)) state.defaultProject = LOCAL_INBOX;
   }
+  // Prefixes belong to the vault, independently of the active account.
+  state.pluginVersion = original.pluginVersion;
+  state.notePrefix = validateNotePrefix(original.notePrefix ?? DEFAULT_NOTE_PREFIX);
+  state.notePrefixHistory = original.notePrefixHistory?.map(validateNotePrefix);
   function resume() {
     dormant.forEach(assertRoute);
     const keys = new Set(reserved);
@@ -128,6 +147,7 @@ export function localWorkspace(stored?: Cache | null, supportDida = false) {
     const added = value.ignoredCheckboxes?.slice(startIgnored) ?? [];
     return {
       ...original, language, newNoteMode, onDelete, autoLinkNotes, continuous, levels, theme, background, backgroundOpacity,
+      pluginVersion: value.pluginVersion, notePrefix: value.notePrefix, notePrefixHistory: value.notePrefixHistory,
       davLists, entries: [...dormant, ...entries.filter(e => dav(e.task.projectId))],
       projects: [...original.projects.filter(p => !dav(p.id)), ...projects.filter(p => dav(p.id))],
       ignoredCheckboxes: added.length ? [...(original.ignoredCheckboxes ?? []), ...added] : original.ignoredCheckboxes,

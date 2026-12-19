@@ -1,4 +1,4 @@
-# KotaraCal · Android 0.3.0 测试版 · Test build
+# KotaraCal · Android 0.3.3 测试版 · Test build
 
 [English](#english) · [连接滴答清单](#连接滴答清单) · [连接 DAV](#连接-caldav-或-webdav) · [隐私与权限](#隐私与权限) · [构建与测试](#构建与测试) · [MIT](LICENSE)
 
@@ -6,9 +6,11 @@
 
 需要同步时，每个手机清单可连接一个已有的滴答清单、CalDAV 任务日历或 WebDAV 专用目录。每次由你选择清单并确认双向同步。
 
-**下载 [Android 0.3.0 测试包](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-0.3.0-debug.apk)** · [浏览器离线演示](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-android-preview-0.3.0.html) · [SHA-256 校验值](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/Android-0.3.0-SHA256SUMS.txt)
+**下载 [Android 0.3.3 测试包](https://github.com/little-by/obsidian-kotaracal/releases/download/0.11.0/KotaraCal-0.3.3-debug.apk)** · [浏览器离线演示](https://github.com/little-by/obsidian-kotaracal/releases/download/0.11.0/KotaraCal-android-preview-0.3.3.html) · [SHA-256 校验值](https://github.com/little-by/obsidian-kotaracal/releases/download/0.11.0/Android-0.3.3-SHA256SUMS.txt)
 
-APK 使用调试签名，随插件 0.10.0 发布在 [GitHub](https://github.com/little-by/obsidian-kotaracal/releases/tag/0.10.0) 和 [Gitee](https://gitee.com/kotar/obsidian-kotaracal/releases/tag/0.10.0)。尚未完成真机及真实滴答账号验证。请先备份数据，使用专用清单试用。
+[Android 源码包](https://github.com/little-by/obsidian-kotaracal/releases/download/0.11.0/KotaraCal-android-source-0.3.3.zip) · [构建与测试](#构建与测试)
+
+APK 使用调试签名，随插件 0.11.0 发布在 [GitHub](https://github.com/little-by/obsidian-kotaracal/releases/tag/0.11.0) 和 [Gitee](https://gitee.com/kotar/obsidian-kotaracal/releases/0.11.0)。尚未完成真机及真实滴答账号验证。请先备份数据，使用专用清单试用。
 
 KotaraCal 独立开发，与 Obsidian 和滴答清单官方均无隶属或合作关系。
 
@@ -16,17 +18,28 @@ KotaraCal 独立开发，与 Obsidian 和滴答清单官方均无隶属或合作
 
 ![使用虚构数据展示的日程、连续月历和任务编辑器](preview.png)
 
-上图来自浏览器演示页，使用虚构数据。手机应用首次打开时，清单中没有示例任务。
+上图来自旧版浏览器演示页，使用虚构数据。0.3.3 的月历操作见下文。手机应用首次打开时，清单中没有示例任务。
 
 ## 从一条任务开始
 
 1. 在 Android 8.0 或更高版本的设备上安装 APK，建议保持 Android 系统 WebView 更新。如需自行生成 APK，请参阅[构建与测试](#构建与测试)。
 2. 打开「日程」，点右下角的加号，输入「周五读书会」。选择日期、时间和清单，按需填写优先级、标签、说明及检查项。全天任务如果跨越多日，截止日期选择最后一个要显示的日期。
 3. 点任务行编辑，点左侧方框切换完成状态，点右侧箭头新增子任务。试着把「选一本书」添加到读书会下，在「清单」中查看父子关系。
-4. 打开「日历」，切换「月视图」「周视图」或「连续月历」。应用会在这台设备上记住你的选择。月视图和周视图支持左右滑动，点日期查看当天安排。
-5. 在「连续月历」中上下滑动，跨月浏览每天的彩色任务条。点任务条直接编辑，点日期或 `+N` 查看当天的全部任务，也可以从这里新建任务。
+4. 打开「日历」。在 0.3.3 中，选择「月历」可查看整月任务，选择「周历」可左右滑动切换周次，点日期后在下方查看当天清单。
 
-点顶部的搜索按钮查找任务和说明，在「设置」里选择语言和深浅配色。
+### 浏览月历
+
+在「月历」中用「连续滚动」切换浏览方式。同一个月的两种模式按相同的周数和可用高度分配行高。应用会记住本机的浏览偏好，旧版选中的「连续月历」会保留为开启状态。
+
+- **关闭连续滚动**　左右滑动，每次翻一个月。日期格根据可用高度显示任务条，`+N` 表示还有 N 条任务。
+- **开启连续滚动**　上下滑动，跨月浏览每一天的任务条。
+- **查看和编辑**　两种方式都可以点任务条直接编辑。点日期、格内空白处或 `+N`，在底部打开当天清单，查看全部任务、勾选或添加任务。
+
+### 本机设置
+
+点顶部的搜索按钮查找任务和说明。「设置 → 界面」提供跟随系统、浅色、深色和银灰四种外观。语言和外观仅在本机自动保存。选择「设置 → 清单与同步 → 管理清单」只会打开清单列表。
+
+手机端读取的是任务数据，不需要设置笔记前缀、任务笔记目录或复选框扫描范围。未排期的待办在「日程 → 无日期」中。Obsidian 插件的自动同步间隔只对插件生效。
 
 删除父任务会一起移除子任务。同步前可在「设置 → 回收站」逐项还原，建议先还原父任务。
 
@@ -39,7 +52,7 @@ KotaraCal 独立开发，与 Obsidian 和滴答清单官方均无隶属或合作
 1. 在[中国版滴答清单网页版](https://dida365.com/webapp/)选择「头像 → 设置 → 账户与安全 → API 口令」，创建个人口令。只在自己的设备上使用，切勿分享。先在已有的个人清单里新建一条示例任务「周五读书会」。
 2. 在手机的原生连接窗口选择「滴答清单」，填写「个人 API 口令」，点「读取清单」。在「选择滴答清单」中选中示例任务所在的清单或收集箱。目标不能已绑定到另一份手机清单。读取时不会上传任务。
 3. 核对目标清单、本机任务和待删除项，按需勾选「在本机加密记住连接信息」，点「确认同步」。修改手机上「周五读书会」的标题，在这份清单旁点「同步」并确认。回到滴答核对标题，在滴答改日期，再次同步手机以检查两个方向。
-4. 若也使用 Obsidian 插件 0.10.0，在插件设置中连接同一个滴答账号，点「立即同步」。**手机每次只同步所选清单，插件会同步收集箱和账号可访问的所有未关闭任务清单。** 请先核对插件中的正文和复选框同步范围。
+4. 若也使用 Obsidian 插件，在插件设置中连接同一个滴答账号，点「立即同步」。**手机每次只同步所选清单，插件会同步收集箱和账号可访问的所有未关闭任务清单。** 请先核对插件中的正文和复选框同步范围。
 
 **同步范围。** 手机导入所选清单的未完成任务和最近 90 天的完成记录。为核对已关联任务或补齐父子关系，应用还可能单独查询该清单中更早的任务。历史接口可能临时返回同一账号其他清单的完成记录，应用在内存中过滤，不把这些记录保存为手机任务。
 
@@ -97,7 +110,7 @@ node preview.mjs
 ./tests/dav.ps1 -DownloadTestJar -Loopback
 ```
 
-- 构建脚本使用本地工具，无需 Gradle 或父工程。它生成使用本机调试签名的 `build/KotaraCal-0.3.0-debug.apk`。保管好 `build/` 下的签名文件，不要提交或对外分发私钥。正式发行时请使用单独管理的发行签名。
+- 构建脚本使用本地工具，无需 Gradle 或父工程。它生成使用本机调试签名的 `build/KotaraCal-0.3.3-debug.apk`。保管好 `build/` 下的签名文件，不要提交或对外分发私钥。正式发行时请使用单独管理的发行签名。
 - 第二条命令生成独立演示页。第三条命令从 Maven Central 下载并校验 Android JSON 测试库，也可以用 `-JsonJar` 指定已有副本。该库仅用于 JVM 测试。回环测试使用临时证书和测试 JVM 的独立信任库。
 
 如需跨端联调和打包源码，请在包含插件及 Android 目录的完整工程根目录中运行以下命令。先完成上方的 Java 测试编译，确保可用的 Android JSON 测试库位于默认位置。
@@ -117,9 +130,11 @@ node android/package.mjs
 
 For two-way sync, connect each phone list to an existing Dida365 list, a CalDAV task calendar or a dedicated WebDAV folder. You start and confirm each sync.
 
-**[Download the Android 0.3.0 test APK](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-0.3.0-debug.apk)** · [Offline browser demo](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/KotaraCal-android-preview-0.3.0.html) · [SHA-256 checksums](https://github.com/little-by/obsidian-kotaracal/releases/download/0.10.0/Android-0.3.0-SHA256SUMS.txt)
+**[Download the Android 0.3.3 test APK](https://github.com/little-by/obsidian-kotaracal/releases/download/0.11.0/KotaraCal-0.3.3-debug.apk)** · [Offline browser demo](https://github.com/little-by/obsidian-kotaracal/releases/download/0.11.0/KotaraCal-android-preview-0.3.3.html) · [SHA-256 checksums](https://github.com/little-by/obsidian-kotaracal/releases/download/0.11.0/Android-0.3.3-SHA256SUMS.txt)
 
-The debug-signed APK accompanies plugin release 0.10.0 on [GitHub](https://github.com/little-by/obsidian-kotaracal/releases/tag/0.10.0) and [Gitee](https://gitee.com/kotar/obsidian-kotaracal/releases/tag/0.10.0). Physical device and live Dida365 account tests are still pending. Back up your data and try a dedicated test list first.
+[Android source archive](https://github.com/little-by/obsidian-kotaracal/releases/download/0.11.0/KotaraCal-android-source-0.3.3.zip) · [Build and test](#building-and-reporting-issues)
+
+The debug-signed APK accompanies plugin release 0.11.0 on [GitHub](https://github.com/little-by/obsidian-kotaracal/releases/tag/0.11.0) and [Gitee](https://gitee.com/kotar/obsidian-kotaracal/releases/0.11.0). Physical device and live Dida365 account tests are still pending. Back up your data and try a dedicated test list first.
 
 KotaraCal is independent and unaffiliated with Obsidian or Dida365.
 
@@ -127,15 +142,27 @@ Questions, bugs or suggestions? Let us know on [GitHub Issues](https://github.co
 
 ### Plan a day
 
-Use Android 8.0 or newer with an up-to-date Android System WebView. The app starts with an empty list. The screenshot shows fictional tasks from the separate browser demo.
+Use Android 8.0 or newer with an up-to-date Android System WebView. The app starts with an empty list. The screenshot shows fictional tasks from an earlier browser demo. The 0.3.3 calendar controls are described below.
 
 Open **Agenda** and tap **+** to add a task. Choose a list and date, then add notes, tags, a priority, a checklist or a device reminder. For an all-day range, choose the last day you want to see on the calendar.
 
 Tap a task to edit it, the box to complete or reopen it, or the arrow to add a subtask. **Lists** shows nested tasks. Deleting a parent includes its descendants. Restore pending local deletions in **Settings → Trash** before syncing, starting with the parent.
 
-In **Calendar**, choose **Month**, **Week** or **Scroll**. The app remembers your choice on this device. Swipe left or right in **Month** or **Week** and tap a date to see the day’s tasks.
+In 0.3.3, open **Calendar** and choose **Month** or **Week**. In **Week**, swipe left or right to change weeks and tap a date to see the day’s tasks below.
 
-In **Scroll**, swipe up or down across months. Each day shows colored task bars. Tap a bar to edit a task, or tap the date or `+N` to see all tasks for that day and add a new one. **Settings** controls language and appearance.
+### Browse the month
+
+In **Month**, switch **Continuous scroll** on or off. Both layouts use the same week height for a given month and screen size. Your choice stays on this device. If you previously used **Scroll**, the switch is already on.
+
+- **Continuous scroll off.** Swipe left or right one month at a time. Each date shows as many task bars as the available height allows. `+N` indicates N more tasks.
+- **Continuous scroll on.** Swipe up or down to browse task bars across months.
+- **View and edit.** In either mode, tap a task bar to edit it. Tap a date, an empty part of a cell or `+N` to open the day’s list at the bottom of the screen. You can review all tasks for that day, check them off or add a new one.
+
+### Device settings
+
+**Settings → Interface** offers System, Light, Dark and Silver. Language and appearance save automatically on this device. **Settings → Lists and sync → Manage lists** opens the list picker without starting a sync.
+
+The phone works with tasks directly. Note prefixes, note folders, checkbox scanning and automatic sync intervals belong to the Obsidian plugin. Find unscheduled open tasks in **Agenda → Undated**.
 
 ### Connect to Obsidian
 
@@ -146,7 +173,7 @@ Back up important data first. **The first sync uploads tasks already in your sel
 1. In the [Dida365 web app for China](https://dida365.com/webapp/), create a personal API token under **Profile → Settings → Account & security**. Keep it private. Create a sample task called “Friday book club” in an existing personal list.
 2. Choose **Dida365** in the native Android dialog, enter your **Personal API token** and tap **Load lists**. Under **Choose a Dida365 list**, select the list or Inbox that contains your sample. Each destination can be linked to only one phone list. Loading the options uploads no tasks.
 3. Review the destination, local tasks and pending deletions. Optionally select **Remember encrypted login on this device**, then tap **Sync now**. Rename “Friday book club” on your phone, tap **Sync** for that list and confirm. Check the title in Dida365, edit the date there and sync the phone again.
-4. If you also use the Obsidian 0.10.0 plugin, connect the same account in plugin settings and choose **Sync now**. **The phone syncs just the selected list. The plugin checks your Inbox and all accessible active task lists.** Review the plugin’s note body and checkbox settings first.
+4. If you also use the Obsidian plugin, connect the same account in plugin settings and choose **Sync now**. **The phone syncs just the selected list. The plugin checks your Inbox and all accessible active task lists.** Review the plugin’s note body and checkbox settings first.
 
 **Sync scope.** Android imports open tasks and the past 90 days of completions for the selected list. It may look up older tasks in that list to verify existing links or find a missing parent. The history response may temporarily include completed tasks from other lists on the account. Android filters those records out in memory before storing tasks.
 
@@ -192,6 +219,6 @@ Device reminders use local time and inexact alarms. All-day reminders default to
 
 ### Building and reporting issues
 
-Use the [build commands](#构建与测试) in PowerShell 7 on Windows with JDK 17 or 21, Android SDK Platform 36, Build Tools 36.0.0 and Node.js 22. Set `JAVA_HOME` and `ANDROID_HOME`. The script generates `build/KotaraCal-0.3.0-debug.apk` with a local debug signature. Keep the signing key private and manage release signing separately. The APK builds independently. Cross-client tests and source packaging use the full repository.
+Use the [build commands](#构建与测试) in PowerShell 7 on Windows with JDK 17 or 21, Android SDK Platform 36, Build Tools 36.0.0 and Node.js 22. Set `JAVA_HOME` and `ANDROID_HOME`. The script generates `build/KotaraCal-0.3.3-debug.apk` with a local debug signature. Keep the signing key private and manage release signing separately. The APK builds independently. Cross-client tests and source packaging use the full repository.
 
 The project’s own code uses the [MIT license](LICENSE). Report rights concerns to [GitHub Issues](https://github.com/little-by/obsidian-kotaracal/issues), [Gitee Issues](https://gitee.com/kotar/obsidian-kotaracal/issues) or the publishing platform. Include the version and location of the affected content. Keep private documents and credentials out of public discussions. The maintainer will review reports and promptly correct or remove confirmed infringements.

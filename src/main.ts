@@ -3,7 +3,7 @@ import {
 } from "obsidian";
 import { setLanguage, t } from "./i18n";
 import { DIDA_ENABLED, LOCAL_INBOX, localList } from "./features";
-import { isWorkspaceCache, localWorkspace } from "./local-workspace";
+import { fromPrefixRelease, isWorkspaceCache, localWorkspace } from "./local-workspace";
 import { DidaApi } from "./api";
 import { DavAccounts } from "./dav-account";
 import { manageDav } from "./dav-dialog";
@@ -15,17 +15,22 @@ import { ApprovalCancelled, ApprovalPending, nativeApproved, previewCheckboxes, 
 import { reconcileFile, reconcileFiles } from "./bridge";
 import { CalendarView, type CalendarActions, type CalendarData } from "./calendar";
 import { localDay } from "./calendar-dates";
-import { ConfirmRemoval, confirmUploads, DescriptionDialog, IssuesDialog, LeftoversDialog, ProjectDialog, settings, SettingsDialog, TaskDialog, type Decision, type Preferences, type Removal } from "./dialogs";
-import { findLeftovers, handleLeftover } from "./leftovers";
+import { ConfirmRemoval, confirmUploads, DescriptionDialog, IssuesDialog, ProjectDialog, settings, SettingsDialog, TaskDialog, type Decision, type Preferences, type PreferencesValues, type Removal } from "./dialogs";
+import { LeftoversDialog } from "./leftovers-dialog";
+import { findLeftovers, handleLeftovers, type LeftoverResult } from "./leftovers";
 import { moveFamily, parentProblem, subtree } from "./hierarchy";
 import { prepareRemoval } from "./removal";
 import { draft, merge, reschedule, same } from "./merge";
 import type { Project, Task } from "./model";
 import type { ProjectDraft } from "./project-form";
-import { noteId, TaskNotes } from "./notes";
+import { noteFolderParts, noteId, TaskNotes } from "./notes";
+import { validateNotePrefix, notePrefixHistory } from "./note-keys";
+import { migrateNotePrefixes, scanNotePrefixes } from "./note-migration";
+import { PrefixDialog } from "./prefix-dialog";
+import { registerMobileCanvasShortcut } from "./mobile-canvas";
 import { clearLinks } from "./note-links";
 import { maintainLinks } from "./related-notes";
-import { NativeTasks, normalizeNativePath } from "./native-tasks";
+import { checkboxScopeError, NativeTasks, normalizeNativePath } from "./native-tasks";
 import { checkboxRow, reconcileCheckboxes } from "./checkbox-sync";
 import { isBackgroundFile, resolveBackground } from "./themes";
 import {
@@ -95,7 +100,15 @@ class CalendarPane extends ItemView {
 class PreferencesTab extends PluginSettingTab {
   icon = ICON;
   constructor(private owner: DidaPlugin) { super(owner.app, owner); }
-  display() { settings(this.containerEl, this.owner.preferences(), () => this.display()); }
+  private finish?: () => void;
+  display() {
+    this.finish?.();
+    this.finish = settings(this.containerEl, this.owner.preferences());
+  }
+  hide() {
+    this.finish?.();
+    this.finish = undefined;
+  }
 }
 
 export default class DidaPlugin extends Plugin {
@@ -118,6 +131,7 @@ export default class DidaPlugin extends Plugin {
   private nativeTimer?: number;
   private nativeChanges = new Map<TFile, string | undefined>();
   private nativeRescan = false;
+  private prefixDialog?: PrefixDialog;
 
   async onload() {
     const data: unknown = await this.loadData();
@@ -129,6 +143,9 @@ export default class DidaPlugin extends Plugin {
     this.local = localWorkspace(data, DIDA_ENABLED);
     this.dormant = this.local.dormant;
     this.state = this.local.state;
+    const current = this.manifest?.version;
+    const reviewPrefixes = !!current && current !== data?.pluginVersion && fromPrefixRelease(data);
+    if (current) this.state.pluginVersion = current;
     if (DIDA_ENABLED && !this.state.didaInbox && typeof data?.secretId === "string" && tokenKey.test(data.secretId)) {
       this.previousKey = data.secretId;
     }
@@ -136,12 +153,16 @@ export default class DidaPlugin extends Plugin {
     // "inbox" is a synthetic list. Never translate user-defined list names.
     const inbox = this.state.projects.find(project => project.id === "inbox");
     if (inbox) inbox.name = t("收集箱", "Inbox");
-    this.native = new NativeTasks(this.app);
+    this.native = new NativeTasks(this.app, this.state);
     addIcon(ICON, iconPaths);
     this.registerView(VIEW, leaf => new CalendarPane(leaf, this));
     this.addRibbonIcon(ICON, t("打开 KotaraCal 日历", "Open KotaraCal calendar"), () => void this.openCalendar().catch(notice));
-    this.addCommand({ id: "open", name: t("打开日历", "Open calendar"), callback: () => void this.openCalendar().catch(notice) });
-    this.addCommand({ id: "guide", name: t("打开使用教程", "Open user guide"), callback: () => openGuide(this.app) });
+    this.addCommand({
+      id: "open", name: t("打开日历", "Open calendar"),
+      hotkeys: [{ modifiers: ["Alt"], key: "K" }],
+      callback: () => void this.openCalendar().catch(notice),
+    });
+    this.addCommand({ id: "guide", name: t("打开使用教程", "Open user guide"), callback: () => openGuide(this.app, "calendar", this.state.notePrefix) });
     const destinations = {
       month: t("打开月视图", "Open month view"), week: t("打开周视图", "Open week view"),
       today: t("打开今日待办", "Open today’s tasks"), lists: t("打开清单视图", "Open lists view"),
@@ -166,18 +187,18 @@ export default class DidaPlugin extends Plugin {
     this.addCommand({ id: "leftovers", name: t("检查遗留的任务笔记", "Review orphaned task notes"), callback: this.leftovers });
     this.addCommand({ id: "note-description", name: t("设置当前笔记与任务描述的同步方式", "Choose how this note syncs with its task description"), checkCallback: checking => {
       const file = this.app.workspace.getActiveFile();
-      const id = file && noteId(this.app, file);
+      const id = file && noteId(this.app, file, this.state);
       const entry = id && this.find(id);
       if (!checking && entry) this.description(entry);
       return !!entry;
     } });
     this.addCommand({ id: "bind", name: t("将当前笔记关联到已有任务", "Link this note to an existing task"), checkCallback: checking => {
       const file = this.app.workspace.getActiveFile();
-      if (!file || file.extension !== "md" || noteId(this.app, file)) return false;
+      if (!file || file.extension !== "md" || noteId(this.app, file, this.state)) return false;
       if (!checking) new BindTask(this.app, this.state, entry => {
         void this.serial(async () => {
           if (entry.path || !this.state.entries.includes(entry)) throw new Error(t("关联状态已变化，请重新选择任务。", "The link changed. Select the task again."));
-          await new TaskNotes(this.app).bind(file, entry.task);
+          await this.notes().bind(file, entry.task);
           entry.path = file.path;
           entry.written = entry.task;
           delete entry.linkOnly;
@@ -190,14 +211,18 @@ export default class DidaPlugin extends Plugin {
     } });
     this.addCommand({ id: "edit-linked", name: t("编辑当前笔记关联的任务", "Edit the task linked to this note"), checkCallback: checking => {
       const file = this.app.workspace.getActiveFile();
-      const id = file && noteId(this.app, file);
+      const id = file && noteId(this.app, file, this.state);
       const found = id && this.find(id);
       if (!checking && found) this.edit(found);
       return !!found;
     } });
+    this.addCommand({ id: "review-note-prefixes",
+      name: t("检查旧版任务笔记前缀", "Review older task note prefixes"),
+      callback: () => void this.serial(() => this.reviewNotePrefixes(true)).catch(notice) });
     this.addSettingTab(new PreferencesTab(this));
     this.app.workspace.onLayoutReady(() => {
       if (this.closed) return;
+      registerMobileCanvasShortcut(this, ICON, () => void this.openCalendar().catch(notice));
       this.registerEvent(this.app.metadataCache.on("changed", file => this.fileChanged(file)));
       this.registerEvent(this.app.workspace.on("file-open", file => {
         if (!file) return;
@@ -206,7 +231,7 @@ export default class DidaPlugin extends Plugin {
         if (!entry) return;
         void this.serial(async () => {
           if (!entry.linkOnly || file.path !== entry.path || !this.state.entries.includes(entry)) return;
-          const notes = new TaskNotes(this.app);
+          const notes = this.notes();
           if (await notes.locate(entry.task.id, entry.path) !== file) return;
           delete entry.linkOnly;
           await this.saveLinks(notes);
@@ -226,11 +251,19 @@ export default class DidaPlugin extends Plugin {
       this.registerEvent(this.app.vault.on("modify", file => {
         if (file instanceof TFile) this.nativeChanged(file);
       }));
+      if (current && current !== data?.pluginVersion) {
+        // Remember a declined or empty review before any network sync, even
+        // if the user later cancels the separate upload approval dialog.
+        void this.serial(async () => {
+          await this.persist();
+          if (reviewPrefixes && !this.closed) await this.reviewNotePrefixes(false);
+        }).catch(notice);
+      }
       this.schedule();
       if (this.connected() && this.state.interval) this.sync();
       else void this.serial(async () => {
         await this.backupSync();
-        await reconcileFiles(this.state.entries, new TaskNotes(this.app));
+        await reconcileFiles(this.state.entries, this.notes());
         await this.scanNative();
         await this.saveLinks();
       }).catch(notice);
@@ -239,11 +272,42 @@ export default class DidaPlugin extends Plugin {
 
   onunload() {
     this.closed = true;
+    this.prefixDialog?.close();
     removeIcon(ICON);
     window.clearInterval(this.timer);
     window.clearTimeout(this.pushTimer);
     window.clearTimeout(this.fileTimer);
     window.clearTimeout(this.nativeTimer);
+  }
+
+  private async reviewNotePrefixes(manual: boolean) {
+    const stopped = () => this.closed;
+    const { notes, skipped } = await scanNotePrefixes(this.app, this.state, stopped);
+    if (this.closed) return;
+    if (!notes.length) {
+      if (manual) new Notice(skipped
+        ? t(`没有可安全转换的旧版笔记，已跳过 ${skipped} 篇。请检查冲突或未保存的编辑。`,
+          `No safe conversions. Skipped ${skipped} notes. Check for conflicts or unsaved edits.`)
+        : t("没有找到需要转换的旧版任务笔记。", "No older task notes to convert."));
+      return;
+    }
+    const approved = await new Promise<boolean>(resolve => {
+      this.prefixDialog = new PrefixDialog(this.app, notes.length, skipped, resolve);
+      this.prefixDialog.open();
+    });
+    this.prefixDialog = undefined;
+    if (!approved || this.closed) return;
+    const result = await migrateNotePrefixes(this.app, notes, this.state, stopped);
+    if (this.closed) return;
+    const missed = skipped + result.skipped;
+    new Notice(t(`已更新 ${result.changed} 篇任务笔记，跳过 ${missed} 篇。`,
+      `Updated ${result.changed} task notes. Skipped ${missed}.`));
+  }
+
+  private notes() { return new TaskNotes(this.app, this.state); }
+
+  private backup(reason: Parameters<typeof backupBatch>[1], entries: Entry[], paths?: Iterable<string>) {
+    return backupBatch(this.app, reason, entries, paths, this.state);
   }
 
   private token() {
@@ -286,15 +350,15 @@ export default class DidaPlugin extends Plugin {
 
   private async backupSync() {
     const ordinary = this.state.entries.filter(item => !item.checkbox);
-    if (ordinary.length) await backupBatch(this.app, "sync", ordinary);
+    if (ordinary.length) await this.backup("sync", ordinary);
   }
 
   // Called only after a complete local operation, never at an intermediate
   // network checkpoint where task and file IDs can temporarily differ.
-  private async saveLinks(notes = new TaskNotes(this.app)) {
+  private async saveLinks(notes = this.notes()) {
     const linked = this.state.entries.filter(item => !item.checkbox && item.path);
     if (linked.length > 1 && linked.some(item => item.task.parentId || item.written?.parentId)) {
-      await backupBatch(this.app, "links", linked);
+      await this.backup("links", linked);
     }
     await maintainLinks(this.state, notes).catch(notice);
     await this.persist();
@@ -379,7 +443,7 @@ export default class DidaPlugin extends Plugin {
     // Trust only current in-scope paths, never a stale path from a prior scan.
     const bound = this.state.entries.filter(e => e.checkbox && keys.has(e.checkbox.key))
       .map(e => ({ ...e, checkbox: { ...e.checkbox!, paused: true } }));
-    if (paths.size) await backupBatch(this.app, "native", bound, paths);
+    if (paths.size) await this.backup("native", bound, paths);
     return reconcileCheckboxes(this.state, this.native, choice, this.dormant);
   }
 
@@ -430,7 +494,7 @@ export default class DidaPlugin extends Plugin {
 
   private fileChanged(file: TFile, old?: string) {
     if (file.extension !== "md") return;
-    const id = noteId(this.app, file);
+    const id = noteId(this.app, file, this.state);
     const entry = (id && this.find(id)) || this.state.entries.find(e => e.path === (old || file.path));
     if (!entry) return;
     this.changed.add(entry.task.id);
@@ -439,9 +503,9 @@ export default class DidaPlugin extends Plugin {
       void this.serial(async () => {
         const ids = [...this.changed];
         this.changed.clear();
-        if (ids.length > 1) await backupBatch(this.app, "links",
+        if (ids.length > 1) await this.backup("links",
           ids.map(id => this.find(id)).filter((entry): entry is Entry => !!entry && !entry.checkbox));
-        const notes = new TaskNotes(this.app);
+        const notes = this.notes();
         for (const id of ids) {
           const item = this.find(id);
           if (!item || item.cleanup) continue;
@@ -485,7 +549,7 @@ export default class DidaPlugin extends Plugin {
         this.state.uploads = permissions;
         this.waitingForApproval = false;
         await this.backupSync();
-        await reconcileFiles(this.state.entries, new TaskNotes(this.app));
+        await reconcileFiles(this.state.entries, this.notes());
         await this.scanForSync(index);
         // A note can change mode between the initial review and the file read.
         if (DIDA_ENABLED && token && !permissions.body) {
@@ -526,7 +590,7 @@ export default class DidaPlugin extends Plugin {
         } finally {
           // Re-read after network I/O, including partially successful batches.
           if (!this.closed) {
-            await reconcileFiles(this.state.entries, new TaskNotes(this.app));
+            await reconcileFiles(this.state.entries, this.notes());
             if (await this.scanForSync()) this.edited();
             await this.saveLinks();
           }
@@ -555,11 +619,17 @@ export default class DidaPlugin extends Plugin {
     void this.serial(async () => {
       // A note belonging to the other profile is never an orphan.
       const known = () => [...this.state.entries, ...this.dormant];
-      const items = await findLeftovers(this.app, known());
-      new LeftoversDialog(this.app, items, (item, action) => this.serial(async () => {
-        if (action !== "keep") await backupBatch(this.app, "delete", [], [item.path]);
-        await handleLeftover(this.app, known(), item, action);
-      })).open();
+      const issues: { path: string; error: string }[] = [];
+      const items = await findLeftovers(this.app, known(), this.state, (path, error) => issues.push({ path, error }));
+      if (this.closed) return;
+      new LeftoversDialog(this.app, items, async (selected, action) => {
+        let results: LeftoverResult[] = [];
+        await this.serial(async () => {
+          results = await handleLeftovers(this.app, known(), selected, action, this.state,
+            paths => this.backup("delete", [], paths));
+        });
+        return results;
+      }, issues).open();
     }).catch(notice);
   };
 
@@ -604,10 +674,57 @@ export default class DidaPlugin extends Plugin {
     new Notice(t("已断开滴答清单，保留任务和笔记。", "Disconnected Dida365. Tasks and notes are preserved."));
   }
 
+  private preferenceDraft(changes: Partial<PreferencesValues>, token?: string | null) {
+    const candidate: State = { ...this.state, ...changes };
+    if (changes.notePrefix !== undefined) {
+      candidate.notePrefix = validateNotePrefix(changes.notePrefix);
+      candidate.notePrefixHistory = notePrefixHistory(this.state, candidate.notePrefix);
+    }
+    if (changes.background && changes.background !== this.state.background) {
+      resolveBackground(this.app.vault, changes.background);
+    }
+    if (changes.folder !== undefined) {
+      const parts = noteFolderParts(changes.folder.trim());
+      candidate.folder = parts.join("/");
+      for (let i = 1; i <= parts.length; i++) {
+        if (this.app.vault.getAbstractFileByPath(parts.slice(0, i).join("/")) instanceof TFile) {
+          throw new Error(t("这个位置已有同名文件，请选择其他文件夹。", "A file occupies this path. Choose another folder."));
+        }
+      }
+    }
+
+    // Check only the edited fields and the other values needed to determine
+    // the effective checkbox scope. A stale destination cannot block the theme.
+    const nativeEdit = changes.nativeEnabled === true || changes.nativePath !== undefined ||
+      changes.nativeProject !== undefined || (candidate.nativeEnabled &&
+        (candidate.folder !== this.state.folder || (!candidate.nativeProject && changes.defaultProject !== undefined)));
+    if (nativeEdit && (candidate.nativeEnabled || changes.nativePath)) {
+      try { candidate.nativePath = this.nativePath(candidate.nativePath ?? ""); }
+      catch (error) { throw Object.assign(new Error(message(error)), { field: "nativePath" }); }
+      const folder = candidate.folder.replace(/\\/g, "/").replace(/\/+$/, "");
+      const conflict = checkboxScopeError(candidate.nativePath, folder);
+      if (conflict) {
+        const field = changes.folder !== undefined && changes.nativePath === undefined ? "folder" : "nativePath";
+        throw Object.assign(new Error(conflict), { field });
+      }
+    }
+    if (nativeEdit && (candidate.nativeEnabled || changes.nativeProject)) {
+      const target = candidate.nativeProject ?? candidate.defaultProject;
+      const ready = dav(target) ? candidate.davLists?.some(l => l.id === target && l.enabled && this.accounts().connected(l))
+        : DIDA_ENABLED && didaList(target) && (token ?? this.token());
+      if (!ready || !candidate.projects.some(p => p.id === target)) {
+        throw Object.assign(new Error(t("请选择已连接的滴答或 DAV 清单。本地清单不能用于复选框双向同步。",
+          "Select a connected Dida365 or DAV list. Local lists cannot sync checkboxes.")), { field: "nativeProject" });
+      }
+      if (candidate.nativeEnabled) candidate.nativeProject = target;
+    }
+    return { candidate, nativeEdit };
+  }
+
   preferences(): Preferences {
     return {
       state: this.state, connected: !!this.token(), canResume: !!this.previousKey, leftovers: this.leftovers,
-      guide: () => openGuide(this.app),
+      guide: () => openGuide(this.app, "calendar", this.state.notePrefix),
       manageDav: (kind, closed) => {
         const accounts = this.accounts();
         const changed = (action: () => Promise<unknown>, sync: boolean) => this.serial(async () => {
@@ -660,23 +777,15 @@ export default class DidaPlugin extends Plugin {
           throw new Error(t("本机未找到之前的口令，请填写原账号的 API 口令。", "No saved token on this device. Enter a token for the original account."));
         }
         if (token === "") return this.disconnectDida();
-        if (changes.background && changes.background !== this.state.background) {
-          resolveBackground(this.app.vault, changes.background);
-        }
-        if (changes.nativeEnabled) {
-          changes.nativePath = this.nativePath(changes.nativePath || "");
-          const folder = changes.folder.replace(/\\/g, "/").replace(/\/+$/, "");
-          if (folder && (changes.nativePath === folder || changes.nativePath.startsWith(folder + "/"))) {
-            throw new Error(t("请选择任务笔记目录以外的目标，避免重复导入。", "Choose a location outside the task notes folder to avoid duplicates."));
-          }
-          const target = changes.nativeProject || changes.defaultProject;
-          if (!dav(target) && !(DIDA_ENABLED && didaList(target))) throw new Error(t("请先选择已连接的同步清单。", "Choose a connected list first."));
-          const expanding = !this.state.nativeEnabled || changes.nativePath !== this.state.nativePath ||
-            target !== (this.state.nativeProject || this.state.defaultProject);
-          const ready = dav(target) ? this.state.davLists?.some(l => l.id === target && l.enabled && this.accounts().connected(l)) : (token ?? this.token());
-          if (expanding && !ready) throw new Error(t("请先连接目标清单，再开启原生任务同步。", "Connect the destination list before enabling checkbox sync."));
-        }
-        const candidate = { ...this.state, ...changes };
+        const { candidate, nativeEdit } = this.preferenceDraft(changes, token);
+        const nativeChanged = candidate.nativeEnabled !== this.state.nativeEnabled ||
+          (!!candidate.nativeEnabled && (candidate.nativePath !== this.state.nativePath ||
+            candidate.nativeProject !== this.state.nativeProject || candidate.folder !== this.state.folder));
+        const prefixChanged = candidate.notePrefix !== this.state.notePrefix;
+        const linkChanged = candidate.autoLinkNotes !== this.state.autoLinkNotes;
+        const timerChanged = candidate.interval !== this.state.interval;
+        const shareBody = this.state.newNoteMode === "property" && candidate.newNoteMode === "body";
+        const needsReview = !!token || (!!candidate.nativeEnabled && nativeEdit) || shareBody || (timerChanged && !!candidate.interval);
         let resumeCount = 0;
         if (DIDA_ENABLED && token) {
           const api = this.api(token);
@@ -692,27 +801,35 @@ export default class DidaPlugin extends Plugin {
           candidate.historyScan = undefined;
         }
         if (!candidate.projects.some(p => p.id === candidate.defaultProject)) candidate.defaultProject = LOCAL_INBOX;
-        if (this.state.newNoteMode === "property" && candidate.newNoteMode === "body") {
-          candidate.uploads = { ...candidate.uploads, body: false };
+        if (shareBody) candidate.uploads = { ...candidate.uploads, body: false };
+        if (!candidate.nativeEnabled && candidate.uploads?.native) candidate.uploads = { body: candidate.uploads.body };
+        let index: NativeTasks | undefined;
+        if (needsReview && (token || this.connected())) {
+          const reviewed = await reviewUploads(this.app, candidate, review => confirmUploads(this.app, review),
+            !!(token ?? this.token()), "settings", resumeCount);
+          candidate.uploads = reviewed.permissions;
+          index = reviewed.index;
         }
-        const reviewed = (token ?? this.token()) || candidate.davLists?.some(l => l.enabled && this.accounts().connected(l))
-          ? await reviewUploads(this.app, candidate, review => confirmUploads(this.app, review), !!(token ?? this.token()), "settings", resumeCount)
-          : undefined;
         if (this.closed) return;
-        candidate.uploads = reviewed?.permissions;
         if (DIDA_ENABLED && token) await this.saveConnection(candidate, token, reuse);
         else {
           await this.persist(candidate);
           Object.assign(this.state, candidate);
         }
-        this.waitingForApproval = false;
-        if (!nativeApproved(this.state)) this.pauseCheckboxes();
-        await this.scanNative(reviewed?.index);
-        if (changes.autoLinkNotes !== undefined) await this.saveLinks();
-        else await this.persist();
-        this.schedule();
-        if (this.connected() && changes.interval) this.sync();
-        new Notice(t("KotaraCal 设置已保存。", "KotaraCal settings saved."));
+        if (this.closed) return;
+        if (needsReview) {
+          this.waitingForApproval = false;
+          this.pauseReason = "";
+        }
+        if (prefixChanged || nativeChanged) this.native = new NativeTasks(this.app, this.state);
+        if (nativeChanged || index || (prefixChanged && nativeApproved(this.state))) {
+          if (!nativeApproved(this.state)) this.pauseCheckboxes();
+          await this.scanNative(index);
+          await this.persist();
+        }
+        if (linkChanged && candidate.autoLinkNotes) await this.saveLinks();
+        if (timerChanged || token) this.schedule();
+        if (needsReview && this.state.interval && this.connected()) this.sync();
       }),
     };
   }
@@ -732,7 +849,7 @@ export default class DidaPlugin extends Plugin {
       await this.native.open(row.id);
       return;
     }
-    const notes = new TaskNotes(this.app);
+    const notes = this.notes();
     await reconcileFile(entry, notes);
     if (entry.noteError) {
       const file = entry.path && this.app.vault.getFileByPath(entry.path);
@@ -750,7 +867,7 @@ export default class DidaPlugin extends Plugin {
 
   private description(entry: Entry) {
     void this.serial(async () => {
-      const notes = new TaskNotes(this.app);
+      const notes = this.notes();
       await reconcileFile(entry, notes);
       if (entry.noteError) throw new Error(entry.noteError);
       const task = entry.task;
@@ -883,7 +1000,7 @@ export default class DidaPlugin extends Plugin {
       cloud, policy: this.state.onDelete, paths: paths.filter((p): p is string => !!p),
       descendants: tasks.slice(1), nativeCount: nativeKeys.filter(Boolean).length,
       run: action => this.serial(async () => {
-        const notes = new TaskNotes(this.app);
+        const notes = this.notes();
         if (nativeKeys.some(Boolean)) await this.scanNative();
         const verify = () => {
           if (members.some((e, i) => !all.includes(e) || unsafe(e) || e.path !== paths[i] ||
@@ -892,7 +1009,7 @@ export default class DidaPlugin extends Plugin {
             members.some(e => !!e.base) !== cloud) throw new Error(t("任务或关联文件已变化，请重新核对删除范围。", "A task or linked file changed. Review what will be deleted."));
         };
         verify();
-        await backupBatch(this.app, "delete", members);
+        await this.backup("delete", members);
         await reconcileFiles(members, notes);
         verify();
         if (members.some(e => hasProblem(e) || (e.base && pending(e)))) {
@@ -903,7 +1020,7 @@ export default class DidaPlugin extends Plugin {
         const plan = [];
         for (const entry of members) {
           const policy = entry.path && !entry.checkbox ? action : "keep";
-          plan.push({ entry, policy, finish: await prepareRemoval(this.app, entry, policy) });
+          plan.push({ entry, policy, finish: await prepareRemoval(this.app, entry, policy, this.state) });
         }
         members.forEach(assertRoute);
         const isDav = dav(root.task.projectId);
@@ -962,14 +1079,14 @@ export default class DidaPlugin extends Plugin {
       }
     }
     this.state.entries.splice(this.state.entries.indexOf(entry), 1);
-    if (action === "keep") await clearLinks(entry, new TaskNotes(this.app)).catch(notice);
+    if (action === "keep") await clearLinks(entry, this.notes()).catch(notice);
     if (deferLinks) await this.persist();
     else await this.saveLinks();
   }
 
   private async applyEdit(entry: Entry, before: Task, after: Task) {
     if (!this.state.entries.includes(entry)) throw new Error(t("任务已移除，请重新打开日历。", "The task was removed. Reopen the calendar."));
-    const files = new TaskNotes(this.app);
+    const files = this.notes();
     if (entry.checkbox) {
       if (!this.state.nativeEnabled || entry.checkbox.paused) throw new Error(t("原生任务同步已暂停。", "Markdown task sync is paused."));
       await this.scanNative();
@@ -1006,7 +1123,7 @@ export default class DidaPlugin extends Plugin {
   private async moveTogether(before: Task, projectId: string, confirmed: Task[]) {
     const entries = this.state.entries;
     const byId = new Map(entries.map(e => [e.task.id, e]));
-    const notes = new TaskNotes(this.app);
+    const notes = this.notes();
     const expected = new Map(confirmed.map(task => [task.id, task]));
     const members = confirmed.map(task => {
       const member = byId.get(task.id);
@@ -1014,7 +1131,7 @@ export default class DidaPlugin extends Plugin {
       return member;
     });
     if (members.some(e => e.checkbox)) await this.scanNative();
-    await backupBatch(this.app, "move", members);
+    await this.backup("move", members);
     await reconcileFiles(members, notes);
     const root = byId.get(before.id);
     if (!root) throw new Error(t("任务已移除，请重新打开日历。", "The task was removed. Reopen the calendar."));
@@ -1063,9 +1180,9 @@ export default class DidaPlugin extends Plugin {
     }
     if (DIDA_ENABLED && entry.problem?.groupMove && (decision === "retry" || decision === "theirs")) {
       const members = this.state.entries.filter(e => e.moveGroup === entry.moveGroup);
-      await backupBatch(this.app, "move", members);
+      await this.backup("move", members);
       resolveMoveGroup(this.state.entries, entry, decision);
-      const notes = new TaskNotes(this.app);
+      const notes = this.notes();
       await reconcileFiles(members, notes);
       await this.saveLinks(notes);
       this.edited();
@@ -1073,8 +1190,8 @@ export default class DidaPlugin extends Plugin {
     }
     if (decision === "keep" || decision === "archive" || decision === "trash") {
       if (!entry.cleanup && !entry.problem?.missing) throw new Error(t("任务状态已变化。", "The task status changed."));
-      await backupBatch(this.app, "delete", [entry]);
-      await this.finishRemoval(entry, decision, await prepareRemoval(this.app, entry, decision));
+      await this.backup("delete", [entry]);
+      await this.finishRemoval(entry, decision, await prepareRemoval(this.app, entry, decision, this.state));
       return;
     } else if (decision === "forget") {
       if (entry.checkbox) {
@@ -1089,9 +1206,9 @@ export default class DidaPlugin extends Plugin {
         }
       }
       this.state.entries.splice(this.state.entries.indexOf(entry), 1);
-      await clearLinks(entry, new TaskNotes(this.app)).catch(notice);
+      await clearLinks(entry, this.notes()).catch(notice);
     } else {
-      const notes = new TaskNotes(this.app);
+      const notes = this.notes();
       if (entry.checkbox) {
         if (decision === "file" || decision === "calendar") {
           const observed = entry.noteConflict!;

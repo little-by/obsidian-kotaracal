@@ -60,6 +60,7 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
   const processed: TFile[] = [], jumps: { file: TFile; line: number }[] = [];
   const commands = new Map<string, () => void>();
   const commandNames = new Map<string, string>();
+  const defaultHotkeys = new Map<string, import("obsidian").Hotkey[]>();
   let calendarActivations = 0;
   let onFileOpen: (file: TFile) => void;
   const notices: string[] = [];
@@ -76,7 +77,7 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     },
     metadataCache: {
       on() {},
-      getFileCache: (file: TFile) => ({ frontmatter: { "kotaracal-id": linkedId(file.body) } }),
+      getFileCache: (file: TFile) => ({ frontmatter: { "k-id": linkedId(file.body) } }),
     },
     vault: {
       configDir: ".obsidian",
@@ -105,6 +106,11 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
       },
       read: async (f: TFile) => f.body,
       cachedRead: async (f: TFile) => f.body,
+      trash: async (file: TFile, system: boolean) => {
+        assert.equal(system, false);
+        assert.ok(files.includes(file));
+        files.splice(files.indexOf(file), 1);
+      },
     },
     workspace: {
       on(event: string, cb: (file: TFile) => void) { if (event === "file-open") onFileOpen = cb; },
@@ -126,8 +132,9 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
   class Plugin {
     app = app;
     addSettingTab() {} registerEvent() {} addRibbonIcon() {}
-    addCommand(command: { id: string; name: string; callback?: () => void }) {
+    addCommand(command: import("obsidian").Command) {
       commandNames.set(command.id, command.name);
+      if (command.hotkeys?.length) defaultHotkeys.set(command.id, command.hotkeys);
       if (command.callback) commands.set(command.id, command.callback);
     }
     registerView(_name: string, create: (leaf: object) => typeof pane) { pane = create({}); }
@@ -142,7 +149,11 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     setTitle() {}
     onOpen() {}
     onClose() {}
-    open() { doc.body.append(this.contentEl); this.onOpen(); }
+    open() {
+      this.contentEl.addEventListener("host-close", () => this.close(), { once: true });
+      doc.body.append(this.contentEl);
+      this.onOpen();
+    }
     close() { this.onClose(); this.contentEl.remove(); }
   }
   class ItemView { contentEl = doc.querySelector("main"); }
@@ -150,23 +161,40 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
   class Setting {
     name = "";
     inputEl = doc.createElement("input");
+    selectEl = doc.createElement("select");
+    buttonEl = doc.createElement("button");
+    settingEl: HTMLElement;
+    constructor(parent: HTMLElement) {
+      this.settingEl = parent.createDiv("setting-item");
+    }
     setName(name: string) { this.name = name; return this; }
     setHeading() { return this; }
     setDesc() { return this; }
-    addText(configure: (control: Setting) => void) { configure(this); return this; }
-    addDropdown = this.addText;
+    addText(configure: (control: Setting) => void) { this.settingEl.append(this.inputEl); configure(this); return this; }
+    addDropdown(configure: (control: Setting) => void) { this.settingEl.append(this.selectEl); configure(this); return this; }
     addSlider = this.addText;
     addToggle = this.addText;
-    addButton = this.addText;
-    addOptions() { return this; }
-    addOption() { return this; }
-    setValue() { return this; }
+    addButton(configure: (control: Setting) => void) { this.settingEl.append(this.buttonEl); configure(this); return this; }
+    addOptions(options: Record<string, string>) {
+      for (const [value, label] of Object.entries(options)) this.addOption(value, label);
+      return this;
+    }
+    addOption(value: string, label: string) { this.selectEl.add(new window.Option(label, value)); return this; }
+    setValue(value: unknown) {
+      if (this.selectEl.parentElement) this.selectEl.value = String(value);
+      else if (typeof value === "boolean") this.inputEl.checked = value;
+      else this.inputEl.value = String(value);
+      return this;
+    }
     setPlaceholder() { return this; }
-    setButtonText() { return this; }
+    setButtonText(label: string) { this.buttonEl.textContent = label; return this; }
     setLimits() { return this; }
     setDynamicTooltip() { return this; }
-    onClick() { return this; }
-    onChange(change: (value: unknown) => void) { controls.set(this.name, change); return this; }
+    onClick(action: () => void) { this.buttonEl.onclick = action; return this; }
+    onChange(change: (value: unknown) => void) {
+      controls.set(this.name, value => { this.setValue(value); change(value); });
+      return this;
+    }
   }
   let pane!: { onOpen(): Promise<void>; onClose(): Promise<void> };
   const secret = "fake-token-test-only";
@@ -252,9 +280,165 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     assert.equal(payloads.length, 0);
     assert.equal(files.length, 0);
   });
+  await t.test("遗留笔记弹窗区分无日期任务，按筛选结果勾选，跳过后可重查，失败项留在原处", async () => {
+    const notes = Array.from({ length: 8 }, (_, i) => new TFile(
+      (i < 3 ? "项目/" : "其他/") + i + ".md", "---\nk-id: task-" + i + "\n---\n正文"));
+    files.push(...notes, new TFile("普通笔记.md", "只是一篇普通笔记"));
+    const rows = () => doc.querySelectorAll(".kc-review-row");
+    const all = ".kc-review-toolbar input";
+    const run = ".kc-leftovers .dida-controls button:last-child";
+    const filter = () => {
+      const search = read(".kc-review-notes input[type=search]");
+      search.value = "项目/";
+      search.dispatchEvent(new window.Event("input"));
+    };
+    commands.get("leftovers")!();
+    await idle();
+    const text = read(".kc-leftovers").textContent!;
+    assert.match(text, /无日期/);
+    assert.match(text, /本次跳过.*下次检查/);
+    assert.match(text, /已归档.*跳过这个文件夹/);
+    assert.match(text, /回收站.*手动恢复/);
+    assert.doesNotMatch(text, /保留原文件|普通笔记/);
+    assert.equal(rows().length, 8);
+    assert.equal(read(run).disabled, true);
+    click(".kc-review-row input");
+    assert.equal(read(all).indeterminate, true);
+    assert.equal(read(run).disabled, true, "必须主动选择处理方式");
+    click(all);
+    filter();
+    assert.equal(doc.querySelectorAll(".kc-review-row input:checked").length, 3);
+    click('.kc-review-choices [value="keep"]');
+    assert.match(read(run).textContent!, /本次跳过（3 篇）/);
+    click(run);
+    await idle();
+    assert.equal(rows().length, 5);
+    assert.equal(files.length, 9);
+    assert.equal(backups.size, 0);
+    clickButton("关闭");
+    plugin.preferences().leftovers();
+    await idle();
+    assert.equal(rows().length, 8);
+    filter();
+    click(all);
+    click('.kc-review-choices [value="trash"]');
+    assert.match(read(run).textContent!, /确认移到回收站（3 篇）/);
+    notes[0].body = "文件已改为普通笔记";
+    click(run);
+    assert.equal(read(run).disabled, true);
+    await idle();
+    assert.equal(rows().length, 6);
+    assert.match(read(".kc-review-row .dida-error").textContent!, /变化/);
+    assert.match(read(".kc-leftovers [role=status]").textContent!, /2 篇.*1 篇未处理/);
+    assert.deepEqual(files.slice(0, -1), [notes[0], ...notes.slice(3)]);
+    assert.equal(backups.size, 1);
+    assert.deepEqual(JSON.parse([...backups.values()][0]).files.map((f: TFile) => f.path), ["项目/1.md", "项目/2.md"]);
+    assert.equal(plugin.snapshot().tasks.length, 0);
+    assert.equal(payloads.length, 0);
+    clickButton("关闭");
+    files.length = 0;
+    backups.clear();
+  });
   assert.ok(doc.querySelectorAll(".dc-cell").length >= 28);
   const { configure } = plugin.preferences();
   const connect = () => configure({ folder: "滴答任务", interval: 0, defaultProject: "inbox" }, secret);
+  await t.test("设置按用途分组，所有服务共用同步间隔，复选框范围与任务笔记目录分开配置", async () => {
+    plugin.actions.settings();
+    const groups = [...doc.querySelectorAll<HTMLElement>(".kc-settings-group")];
+    assert.deepEqual(groups.map(group => group.getAttribute("aria-label")),
+      ["常规", "连接与同步", "任务笔记", "原生复选框任务", "视图与快捷键"]);
+    const fields = (group: string) => [...doc.querySelectorAll<HTMLElement>(`[data-kc-group="${group}"] [data-kc-field]`)]
+      .map(row => row.dataset.kcField);
+    assert.deepEqual(fields("sync"), ["syncMethod", "interval", "token", "historyDays"]);
+    assert.ok(fields("general").includes("defaultProject"));
+    assert.ok(fields("notes").includes("folder"));
+    assert.deepEqual(fields("checkboxes"), ["nativePath", "nativeProject", "nativeEnabled"]);
+    assert.ok(fields("views").includes("theme"));
+    assert.equal(read('[data-kc-field="syncMethod"]').nextElementSibling, read('[data-kc-field="interval"]'));
+    const interval = plugin.preferences().state.interval;
+    for (const service of ["webdav", "caldav", "dida"]) {
+      controls.get("双向同步方式")!(service);
+      assert.equal(read('[data-kc-field="interval"]').closest("[hidden]"), null);
+      assert.equal(!!read('[data-kc-field="historyDays"]').closest("[hidden]"), service !== "dida");
+    }
+    controls.get("自动同步间隔")!("30");
+    await idle();
+    assert.equal(plugin.preferences().state.interval, 30);
+    controls.get("自动同步间隔")!(String(interval));
+    clickButton("关闭");
+    await idle();
+    assert.equal(plugin.preferences().state.interval, interval);
+    assert.equal(payloads.length, 0);
+  });
+  await t.test("逐项保存，缺少复选框清单和路径时在对应行解释，不影响其他设置或自动提交口令", async () => {
+    plugin.actions.settings();
+    const field = (name: string) => read(`[data-kc-field="${name}"]`);
+    const error = (name: string) => field(name).querySelector(".dida-error")?.textContent;
+    const change = (name: string, value: unknown) => controls.get(name)!(value);
+    assert.doesNotMatch(read(".dida-settings").textContent!, /保存设置/);
+    clickButton("验证并连接");
+    assert.match(error("token")!, /粘贴个人 API 口令/);
+    change("API 口令", secret);
+    assert.equal(error("token"), "");
+    change("与目标清单双向同步", true);
+    assert.match(error("nativeProject")!, /目标清单/);
+    assert.match(error("nativePath")!, /Markdown/);
+    assert.equal(field("nativeEnabled").querySelector("input")!.checked, false);
+    change("自定义背景", "bad.txt");
+    assert.match(error("background")!, /SVG/);
+    change("任务笔记目录", "/invalid");
+    field("folder").querySelector("input")!.dispatchEvent(new window.Event("blur"));
+    change("复选框扫描范围", "没有这篇笔记.md");
+    field("nativePath").querySelector("input")!.dispatchEvent(new window.Event("blur"));
+    change("默认显示层级", "4");
+    await idle();
+    assert.match(error("folder")!, /文件夹/);
+    assert.match(error("nativePath")!, /实际存在/);
+    assert.match(error("nativeProject")!, /目标清单/);
+    assert.equal(saved?.levels, 4);
+    assert.equal(plugin.preferences().state.nativeEnabled, false);
+    assert.equal(plugin.preferences().state.folder, "KotaraCal");
+    change("任务笔记目录", "KotaraCal");
+    change("自定义背景", "");
+    change("默认显示层级", "2");
+    assert.equal(error("background"), "");
+    assert.equal(error("folder"), "");
+    clickButton("关闭");
+    await idle();
+    assert.equal(payloads.length, 0);
+    assert.equal(secrets.size, 0);
+    assert.equal(JSON.stringify(saved).includes(secret), false);
+  });
+  await t.test("属性前缀校验、补齐、显示关联字段，关闭时保存，输入过程不生成临时前缀", async () => {
+    plugin.actions.settings();
+    const prefix = controls.get("笔记属性前缀")!;
+    const input = read('[data-kc-field="notePrefix"] input');
+    const help = read('[data-kc-field="notePrefix"] .kc-prefix-help');
+    assert.match(help.textContent!, /当前库.*Markdown.*新库.*todo-id.*todo-.*k-/);
+    const property = read('[data-kc-field="newNoteMode"] option[value=property]');
+    assert.equal(input.value, "k-");
+    assert.match(property.textContent!, /k-content/);
+    prefix("x");
+    prefix("a b");
+    assert.equal(input.getAttribute("aria-invalid"), "true");
+    input.dispatchEvent(new window.Event("blur"));
+    await idle();
+    assert.equal(saved?.notePrefix, "k-");
+    prefix("t");
+    prefix("todo");
+    input.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter" }));
+    await idle();
+    assert.equal(input.hasAttribute("aria-invalid"), false);
+    assert.equal(input.value, "todo-");
+    assert.match(property.textContent!, /todo-content/);
+    assert.equal(saved?.notePrefix, "todo-");
+    prefix("k-");
+    clickButton("关闭");
+    await idle();
+    assert.equal(plugin.preferences().state.notePrefix, "k-");
+    assert.deepEqual(saved?.notePrefixHistory, ["todo-"]);
+    assert.equal(payloads.length, 0);
+  });
   await t.test("未连接时离线创建，连接后的本地清单不进入滴答上传队列", async () => {
     assert.equal(plugin.preferences().state.defaultProject, "local:inbox");
     assert.equal(plugin.preferences().state.folder, "KotaraCal");
@@ -312,9 +496,9 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
   assert.equal(opened.length, 1);
   const file = files[0];
   assert.ok(linkedId(file.body)?.startsWith("local-"));
-  assert.match(file.body, /kotaracal-description-mode: "body"/);
+  assert.match(file.body, /k-description-mode: "body"/);
   assert.ok(file.body.endsWith("---\n摘要"));
-  assert.doesNotMatch(file.body, /kotaracal-content:/);
+  assert.doesNotMatch(file.body, /k-content:/);
   file.body = file.body.replace("---\n", "---\nprivate-property: 其他字段不得上传\n");
   await sync();
   assert.equal(linkedId(file.body), "server1");
@@ -329,7 +513,7 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
   assert.equal(remote!.title, "整理手稿终版");
   assert.equal(remote!.content, "摘要\n\n- 补充手稿\n- 核对数据");
   assert.ok(payloads.every(s => !s.includes("其他字段不得上传")));
-  assert.match(file.body, /kotaracal-priority: 5/);
+  assert.match(file.body, /k-priority: 5/);
   remote!.content = "滴答端修改\n\n新的描述";
   await sync();
   assert.ok(file.body.endsWith("---\n滴答端修改\n\n新的描述"));
@@ -339,17 +523,17 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
   assert.equal(files.length, 1);
 
   // The same note can opt out. Future body edits then stay private, while
-  // changes to the remote description update only the kotaracal-content property.
+  // changes to the remote description update only the k-content property.
   click(".dc-open");
   click('[aria-label="配置笔记正文同步"]');
   await idle();
   clickButton("切换为属性同步");
   await idle();
-  assert.match(file.body, /kotaracal-content:/);
+  assert.match(file.body, /k-content:/);
   file.body += "\n个人笔记不得上传";
   remote!.content = "属性模式描述";
   await sync();
-  assert.match(file.body, /kotaracal-content: .*属性模式描述/);
+  assert.match(file.body, /k-content: .*属性模式描述/);
   assert.ok(file.body.endsWith("个人笔记不得上传"));
   assert.ok(payloads.every(s => !s.includes("个人笔记不得上传")));
   click('[aria-label="关闭详情"]');
@@ -358,7 +542,7 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
   await idle();
   await sync();
   assert.equal(remote!.status, 2);
-  assert.match(file.body, /kotaracal-status: 2/);
+  assert.match(file.body, /k-status: 2/);
   assert.equal(doc.querySelector(".dc-task"), null);
   await pane.onClose();
   plugin.onunload();
@@ -406,6 +590,15 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
   assert.ok(file.body.endsWith("个人笔记不得上传"));
   assert.equal(files.length, 1);
 
+  await t.test("仅打开日历默认注册 Alt+K，执行时聚焦已有日历并保留当前视图", async () => {
+    assert.deepEqual([...defaultHotkeys], [["open", [{ modifiers: ["Alt"], key: "K" }]]]);
+    const before = calendarActivations;
+    const mode = read(".dc-board").dataset.mode;
+    commands.get("open")!();
+    await idle();
+    assert.equal(calendarActivations, before + 1);
+    assert.equal(read(".dc-board").dataset.mode, mode);
+  });
   await t.test("快捷键命令聚焦指定视图，连续滚动偏好跨视图和插件重载保留", async () => {
     const activate = async (mode: string) => {
       const command = commands.get("open-" + mode);
@@ -446,7 +639,7 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     await activate("month");
   });
 
-  await t.test("设置即时预览主题和 SVG，保存后只持久化相对路径，日历同步更新", async () => {
+  await t.test("设置即时预览主题和 SVG，自动保存相对路径，关闭时刷新未提交的修改", async () => {
     const picture = new TFile("背景/星空.svg", "");
     picture.extension = "svg";
     files.push(picture);
@@ -461,10 +654,14 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     assert.equal(sample.dataset.dcWallpaper, "true");
     assert.equal(sample.style.getPropertyValue("--dc-visibility"), "45%");
     assert.notEqual(read("main .dida-cal").dataset.dcTheme, "midnight");
-    clickButton("保存设置");
+    await idle();
+    assert.equal(saved?.historyDays, 180);
+    assert.equal(saved?.theme, "midnight");
+    assert.equal(sample.isConnected, true);
+    clickButton("关闭");
     await idle();
     assert.equal(saved?.background, picture.path);
-    assert.equal(saved?.historyDays, 180);
+    assert.equal(saved?.backgroundOpacity, 45);
     assert.doesNotMatch(JSON.stringify(saved), /app:\/\/local/);
     assert.equal(read("main .dida-cal").dataset.dcTheme, "midnight");
     assert.equal(read("main .dida-cal").dataset.dcWallpaper, "true");
@@ -484,12 +681,26 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     const before = { writes: processed.length, calls: payloads.length, opens: opened.length, files: files.length };
     assert.equal(prefs.connected, true);
     assert.equal(prefs.state.nativeEnabled, false);
+    const conflict = /请选择其他目录或\[任务笔记目录\]的父目录亦可（为防止重复任务，复选框扫描会跳过\[任务笔记目录\]）$/;
+    await assert.rejects(prefs.configure({ folder: "日记", nativePath: target.path }), conflict);
+    await assert.rejects(prefs.countNative(target.path, "日记"), conflict);
     assert.match(await prefs.countNative(target.path, settings.folder), /1 篇笔记.*1 条任务.*0 条已完成/);
     assert.equal(processed.length, before.writes);
     assert.equal(payloads.length, before.calls);
     assert.equal(target.body, body);
     assert.equal(plugin.snapshot().tasks.length, 0);
     const enable = () => prefs.configure({ ...settings, nativeEnabled: true });
+    plugin.actions.settings();
+    controls.get("复选框扫描范围")!(target.path);
+    controls.get("原生任务的目标清单")!("inbox");
+    controls.get("与目标清单双向同步")!(true);
+    await review("native", false);
+    await idle();
+    assert.equal(read('[data-kc-field="nativeEnabled"] input').checked, false);
+    assert.match(read('[data-kc-field="nativeEnabled"] .kc-setting-feedback').textContent!, /保留原设置/);
+    assert.equal(prefs.state.nativeEnabled, false);
+    assert.equal(target.body, body);
+    clickButton("关闭");
     const canceled = assert.rejects(enable(), /已保留原设置/);
     assert.match(await review("native", false), /预计新上传 1 条/);
     await canceled;
@@ -561,8 +772,13 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     await sync();
     assert.equal(remote?.status, 2);
     assert.equal(plugin.snapshot().pending, 0);
-    await prefs.configure({ ...settings, nativeEnabled: false });
+    plugin.actions.settings();
+    controls.get("复选框扫描范围")!(other.path);
+    controls.get("与目标清单双向同步")!(false);
+    clickButton("关闭");
     await idle();
+    assert.equal(prefs.state.nativeEnabled, false);
+    assert.equal(prefs.state.nativePath, target.path, "关闭设置时未完成的路径编辑不会重新启用同步");
     assert.equal(plugin.snapshot().tasks.length, 0);
     await sync();
     assert.equal(plugin.snapshot().tasks.length, 0);
@@ -688,7 +904,7 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     await idle();
     for (const { before, markdown } of tree) {
       assert.equal(task(before.title).projectId, "p1", "取消后不可移动");
-      assert.match(markdown, /kotaracal-project: "p1"/);
+      assert.match(markdown, /k-project: "p1"/);
       assert.equal(note(before.title).body, markdown);
     }
     detail("规划行程");
@@ -699,10 +915,10 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     await idle();
     for (const { before, markdown } of tree) {
       assert.deepEqual(task(before.title), { ...before, projectId: "inbox" });
-      assert.equal(note(before.title).body, markdown.replace('kotaracal-project: "p1"', 'kotaracal-project: "inbox"'));
+      assert.equal(note(before.title).body, markdown.replace('k-project: "p1"', 'k-project: "inbox"'));
     }
     assert.equal(task(single).projectId, "p1", "同一清单的独立任务不随整组移动");
-    assert.match(note(single).body, /kotaracal-project: "p1"/);
+    assert.match(note(single).body, /k-project: "p1"/);
 
     detail(single);
     quick("修改日期");
@@ -712,20 +928,20 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     await idle();
     assert.equal(task(single).startDate, "2030-04-09");
     assert.equal(task(single).dueDate, "2030-04-12", "全天结束日按滴答约定不包含当天");
-    assert.match(note(single).body, /kotaracal-start: "2030-04-09"/);
-    assert.match(note(single).body, /kotaracal-due: "2030-04-12"/);
+    assert.match(note(single).body, /k-start: "2030-04-09"/);
+    assert.match(note(single).body, /k-due: "2030-04-12"/);
     detail(single);
     quick("修改优先级");
     quick("高优先级");
     await idle();
     assert.equal(task(single).priority, 5);
-    assert.match(note(single).body, /kotaracal-priority: 5/);
+    assert.match(note(single).body, /k-priority: 5/);
     detail(single);
     quick("修改清单");
     quick("移至 收集箱");
     await idle();
     assert.equal(task(single).projectId, "inbox");
-    assert.match(note(single).body, /kotaracal-project: "inbox"/);
+    assert.match(note(single).body, /k-project: "inbox"/);
     assert.equal(payloads.length, calls, "手动同步下本地草稿的快捷编辑不发起网络请求");
   });
   await t.test("详情删除子任务只处理确认范围，保留父项、其他任务和原文件，回收多余双链", async () => {
@@ -796,9 +1012,9 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     };
     plugin.actions.settings();
     controls.get("界面语言")!("en");
-    clickButton("保存设置");
     await idle();
     assert.equal(saved?.language, "en");
+    clickButton("关闭");
     await reload();
     assert.equal(commandNames.get("open-month"), "Open month view");
     assert.equal(commandNames.get("guide"), "Open user guide");
@@ -807,9 +1023,12 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     assert.equal(plugin.snapshot().projects.find(project => project.id === "inbox")?.name, "Inbox");
     assert.equal(plugin.preferences().connected, true);
     plugin.actions.settings();
+    assert.match(read('[data-kc-field="notePrefix"] .kc-prefix-help').textContent!,
+      /Markdown files.*new vault.*todo-id.*todo-.*k-/);
     controls.get("Interface language")!("auto");
-    clickButton("Save settings");
     await idle();
+    assert.equal(saved?.language, "auto");
+    clickButton("Close");
     await reload();
     assert.equal(read("main .dida-cal").lang, "zh-CN");
     assert.equal(commandNames.get("open-month"), "打开月视图");
@@ -827,7 +1046,7 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     previous.newNoteMode = "property";
     previous.nativeEnabled = false;
     assert.ok(previous.entries.some(entry => files.some(file => file.path === entry.path &&
-      file.body.includes('kotaracal-description-mode: "body"'))));
+      file.body.includes('k-description-mode: "body"'))));
     const calls = payloads.length;
     const originals = files.map(file => file.body);
     plugin = new Constructor();
@@ -897,8 +1116,8 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     assert.ok(!panels[0].hidden && panels[1].hidden);
     selectMethod("webdav");
     controls.get("默认清单")!(list.id);
-    clickButton("保存设置");
     await idle();
+    clickButton("关闭");
     assert.equal(plugin.preferences().connected, false);
     assert.equal(plugin.snapshot().connected, true);
     assert.equal(plugin.preferences().state.syncMethod, "webdav");
@@ -962,6 +1181,30 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     await sync();
     assert.equal(payloads.length, beforeDisconnect);
     assert.equal(plugin.snapshot().tasks[0].id, task.id);
+    // The post-disconnect destination must be explicit in the still-open
+    // settings view, rather than showing a stale target or picking another.
+    const prefs = plugin.preferences();
+    const scope = new TFile("DAV scope.md", "No checkboxes in this test");
+    files.push(scope);
+    const enable = prefs.configure({ nativeEnabled: true, nativePath: scope.path, nativeProject: list.id });
+    await review("native");
+    await enable;
+    plugin.actions.settings();
+    const destination = read('[data-kc-field="nativeProject"] select');
+    assert.equal(destination.value, list.id);
+    clickButton("管理清单");
+    clickButton("断开连接");
+    clickButton("断开连接");
+    await idle();
+    read(".dida-dav").parentElement!.dispatchEvent(new window.Event("host-close"));
+    assert.equal(destination.value, "");
+    assert.equal(destination.querySelectorAll("option").length, 1);
+    assert.match(read('[data-kc-field="nativeProject"] .dida-error').textContent!, /目标清单不可用/);
+    assert.equal(prefs.state.nativeProject, list.id);
+    controls.get("与目标清单双向同步")!(false);
+    await idle();
+    assert.equal(prefs.state.nativeEnabled, false);
+    clickButton("关闭");
     await pane.onClose();
     plugin.onunload();
     Reflect.deleteProperty(globalThis, "DOMParser");
@@ -1009,6 +1252,7 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     assert.deepEqual(plugin.snapshot().tasks.map(item => item.title), ["本地任务", "原账号待传"]);
     assert.equal(plugin.snapshot().pending, 1);
     assert.ok(!JSON.stringify(saved).includes(secret));
+    clickButton("关闭");
     const count = payloads.length;
     plugin.actions.createProject!();
     assert.equal(read("[name=project-location]").value,"local");
@@ -1050,9 +1294,10 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     assert.equal(plugin.preferences().connected, true);
     await plugin.preferences().configure(settings);
     plugin.actions.settings();
-    controls.get("笔记目录")!("/invalid");
+    controls.get("任务笔记目录")!("/invalid");
     clickButton("断开滴答清单");
     await idle();
+    clickButton("关闭");
     assert.equal(plugin.preferences().connected, false);
     assert.equal(plugin.preferences().state.defaultProject,"local:inbox");
     assert.equal(secrets.get(id), "");

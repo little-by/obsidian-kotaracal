@@ -6,8 +6,9 @@ import { normalizeNativePath, taskMarker } from "./native-tasks";
 import { TaskNotes } from "./notes";
 import { linkedId } from "./notes-format";
 import type { Entry } from "./sync";
+import type { NotePrefixOptions } from "./note-keys";
 
-type Reason = "sync" | "native" | "move" | "delete" | "links";
+type Reason = "sync" | "native" | "move" | "delete" | "links" | "prefix";
 const keep = 5;
 const schema = "kotaracal.backup.v1";
 
@@ -22,9 +23,9 @@ function copyTask(task: Task): Task {
     timeZone, priority, tags, repeatFlag, status };
 }
 
-async function capture(app: App, entries: readonly Entry[], extraPaths: Iterable<string>) {
+async function capture(app: App, entries: readonly Entry[], extraPaths: Iterable<string>, options?: NotePrefixOptions) {
   const { vault } = app;
-  const notes = new TaskNotes(app);
+  const notes = new TaskNotes(app, options);
   const linked = new Map<string, { file: TFile; id: string }>();
   const requested = new Set(extraPaths);
   const bindings = new Map<string, Set<string>>();
@@ -69,7 +70,7 @@ async function capture(app: App, entries: readonly Entry[], extraPaths: Iterable
     if (!file || file.extension.toLowerCase() !== "md" || (match && match.file !== file)) throw new Error();
     const source = await vault.read(file);
     if (file.path !== path || vault.getFileByPath(path) !== file ||
-        (match && linkedId(source) !== match.id)) throw new Error();
+        (match && linkedId(source, options) !== match.id)) throw new Error();
     // A checkbox note can move between scans. Its old path alone is not
     // sufficient reason to copy an unrelated replacement into the snapshot.
     if (!match && !requested.has(path)) {
@@ -89,9 +90,22 @@ async function capture(app: App, entries: readonly Entry[], extraPaths: Iterable
  */
 export async function backupBatch(
   app: App, reason: Reason, entries: readonly Entry[], extraPaths: Iterable<string> = [],
+  options?: NotePrefixOptions,
 ): Promise<void> {
+  await saveSnapshot(app, reason, capture(app, entries, extraPaths, options));
+}
+
+// Back up the exact revisions approved for conversion, not a second unverified
+// read by path. File contents are checked against these revisions on write.
+export async function backupNotePrefixes(app: App, notes: readonly { path: string; source: string }[]) {
+  const files = notes.map(({ path, source }) => ({ path, source }));
+  await saveSnapshot(app, "prefix", { entries: [], files });
+}
+
+type Snapshot = Awaited<ReturnType<typeof capture>>;
+async function saveSnapshot(app: App, reason: Reason, pending: Snapshot | Promise<Snapshot>) {
   try {
-    const snapshot = await capture(app, entries, extraPaths);
+    const snapshot = await pending;
     if (!snapshot.entries.length && !snapshot.files.length) return;
     const { adapter, configDir } = app.vault;
     if (!configDir || hasControlChars(configDir) || configDir.split("/").some(s => !s || s === "." || s === ".." || /[:\\]/.test(s))) {

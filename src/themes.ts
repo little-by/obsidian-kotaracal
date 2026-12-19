@@ -4,11 +4,11 @@ import { hasControlChars } from "./text-safety";
 
 export const themeNames: Record<string, string> = {
   get default() { return t("跟随 Obsidian", "Match Obsidian"); },
-  get silver() { return t("银灰", "Silver"); },
   get lagoon() { return t("青屿", "Lagoon"); },
   get iris() { return t("紫藤", "Wisteria"); },
   get sand() { return t("暖砂", "Warm sand"); },
   get midnight() { return t("午夜", "Midnight"); },
+  get silver() { return t("银灰", "Silver"); },
 };
 
 export interface ThemeOptions {

@@ -24,7 +24,7 @@ export function nativeApproved(state: State) {
 // Snapshot only in memory. Comparing counts alone would miss someone replacing a
 // row with a different task while the consent dialog was open.
 export async function previewCheckboxes(app: App, state: State, path: string, folder: string) {
-  const index = new NativeTasks(app);
+  const index = new NativeTasks(app, state);
   await index.scan(true, path, folder);
   const ignored = new Set(state.ignoredCheckboxes);
   const cloud = new Set(state.entries.filter(e => e.base && e.checkbox).map(e => e.checkbox!.key));
@@ -50,13 +50,13 @@ export async function previewCheckboxes(app: App, state: State, path: string, fo
 async function bodyScope(app: App, state: State) {
   const future = state.newNoteMode !== "property";
   let count = 0, pending = 0;
-  const notes = new TaskNotes(app);
+  const notes = new TaskNotes(app, state);
   for (const entry of state.entries) {
     if (entry.checkbox || entry.cleanup || !didaList(entry.task.projectId)) continue;
     const task = entry.written ?? entry.task;
     const file = await notes.locate(task.id, entry.path) ??
       (task.id !== entry.task.id ? await notes.locate(entry.task.id, entry.path) : null);
-    if (file && usesNoteBody(await app.vault.read(file))) count++;
+    if (file && usesNoteBody(await app.vault.read(file), state)) count++;
     // A removed file can still have a pending local description.
     if (!file && entry.noteRemoved && entry.task.content && entry.task.content !== entry.base?.content) pending++;
   }
@@ -70,7 +70,7 @@ export async function reviewUploads(app: App, candidate: State, confirm: (review
   const checkboxes = candidate.nativeEnabled && !nativeApproved(candidate);
   if (!candidate.nativeEnabled) delete permissions.native;
   if (!notes && !checkboxes && !resumeCount) return { permissions };
-  const review: UploadReview = { body: !!notes, notes,
+  const review: UploadReview = { body: !!notes, notes, notePrefix: candidate.notePrefix,
     when: context === "sync" ? "sync" : candidate.interval ? "auto" : "manual" };
   const path = candidate.nativePath || "";
   if (resumeCount) review.resumeCount = resumeCount;
