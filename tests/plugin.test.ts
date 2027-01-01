@@ -2639,24 +2639,34 @@ test("插件完整流程：保留本地任务 → 连接滴答 → 双击笔记 
     click(".kc-ccf-follow-confirm");
     await idle();
     await idle();
-    assert.equal(plugin.snapshot().tasks.length, 1);
-    assert.equal(plugin.snapshot().defaultProject, original);
-    const entry = plugin.snapshot().tasks[0];
-    assert.equal(plugin.snapshot().projects.find(p => p.id === entry.projectId)?.name, "CCF");
+    const snapshot = plugin.snapshot();
+    assert.equal(snapshot.tasks.length, 1);
+    assert.equal(snapshot.defaultProject, original);
+    const entry = snapshot.tasks[0];
+    assert.equal(snapshot.projects.find(p => p.id === entry.projectId)?.name, "CCF");
     assert.match(entry.projectId, /^local:/);
     assert.equal(doc.querySelectorAll(".kc-ccf-followed-item").length, 1);
     assert.equal(read(".kc-ccf-follow").getAttribute("aria-pressed"), "true");
     clickButton("定位日期");
-    assert.equal(doc.querySelectorAll(".dc-followed-title").length, 1);
-    assert.equal(doc.querySelectorAll(".dc-ccf").length, 0, "同一轮次不会和只读图层重叠");
-    click(".dc-open");
+    const followed = snapshot.ccfFollowing?.find(item => item.taskId === entry.id);
+    assert.ok(followed?.key && snapshot.ccf);
+    const event = snapshot.ccf.get(followed.key);
+    assert.ok(event && event.record.venue.id === "conf/eccv");
+    assert.equal(event.slot.day, entry.startDate.slice(0, 10));
+    // Other deadlines can share this local day (e.g. COCOON and ECCV in UTC).
+    const otherCalls = [...snapshot.ccf.values()]
+      .filter(call => call.slot.day === event.slot.day && call.task.id !== followed.key)
+      .map(call => call.task.id);
+    const visibleCalls = [...doc.querySelectorAll<HTMLElement>(".dc-ccf")].map(row => row.dataset.task);
+    assert.deepEqual(visibleCalls.sort(), otherCalls.sort(), "只隐藏已关注的轮次，保留同日的其他截稿");
+    const row = `.dc-task[data-task="${entry.id}"]`;
+    assert.equal(doc.querySelectorAll(row + " .dc-followed-title").length, 1);
+    click(row + " .dc-open");
     click(".dc-ccf-follow");
     click(".kc-ccf-follow-confirm");
     await idle();
     assert.equal(plugin.snapshot().ccfFollowing?.length, 0);
     assert.equal(plugin.snapshot().tasks[0].id, entry.id);
-    const event = [...plugin.snapshot().ccf!.values()].find(e =>
-      e.record.venue.id === "conf/eccv" && e.slot.day === entry.startDate.slice(0, 10))!;
     plugin.actions.followCcf!(event);
     click(".kc-ccf-follow-confirm");
     await idle();
