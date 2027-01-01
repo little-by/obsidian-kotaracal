@@ -72,6 +72,27 @@ function harness(remote: Task[], ...entries: Entry[]) {
   return { state, saved, api, cloud, writes, sync: () => engine.sync(now) };
 }
 
+test("迁移中返回的 ID 已绑定暂停清单时保留两端关联，重连不会重复上传", async () => {
+  for (const partial of [false, true]) {
+    const paused = task({ id: "from-server", projectId: "p2" });
+    const local: Entry = { task: task({ id: "local-a" }), migratingFrom: "local:inbox" };
+    const h = harness([paused], { task: paused, base: paused }, local);
+    h.state.didaProjectIds = ["inbox"];
+    if (partial) h.api.create = async () => {
+      h.writes.push("create");
+      throw Object.assign(new Error("Interrupted"), { createdId: paused.id });
+    };
+    await h.sync();
+    assert.equal(local.task.id, "local-a");
+    assert.equal(local.base, undefined);
+    assert.equal(local.sending, "create");
+    assert.ok(local.problem);
+    await h.sync();
+    assert.deepEqual(h.writes, ["create"]);
+    assert.equal(h.state.entries[0].task, paused);
+  }
+});
+
 function family() {
   const parent = task();
   const child = task({ id: "child", parentId: parent.id, title: "整理" });
@@ -80,6 +101,161 @@ function family() {
   const h = harness([parent, child], leaf, root);
   return { ...h, root, leaf, group };
 }
+
+test("仅同步勾选清单，暂停清单保留默认位置、未上传编辑和草稿，恢复后接着同步", async () => {
+  const base = task();
+  const open = task({ id: "work", projectId: "p2" });
+  const paused: Entry[] = [
+    { base, task: { ...base, title: "稍后上传" } },
+    { task: task({ id: "local-draft" }) },
+    { base: task({ id: "missing" }), task: task({ id: "missing" }) },
+  ];
+  const original = structuredClone(paused);
+  const h = harness([
+    base, open, task({ id: "done", status: 2 }), task({ id: "work-done", projectId: "p2", status: 2 }),
+  ], ...paused, { base: open, task: { ...open, title: "这次上传" } });
+  h.state.didaProjectIds = ["p2"];
+  h.state.defaultProject = "inbox";
+  const reads: string[] = [];
+  const { tasks, get } = h.api;
+  h.api.tasks = async id => { reads.push(id); return [...await tasks(id), task({ id: "spill" })]; };
+  h.api.get = async (project, id) => { reads.push(project + "/" + id); return get(project, id); };
+  await h.sync();
+  assert.deepEqual(reads, ["p2", "p2/work"]);
+  assert.deepEqual(h.writes, ["update"]);
+  assert.equal(h.cloud.get("work")?.title, "这次上传");
+  assert.deepEqual(paused, original);
+  assert.equal(h.state.defaultProject, "inbox");
+  assert.deepEqual(h.state.projects, await h.api.projects());
+  assert.deepEqual(h.state.entries.map(e => e.task.id), ["t1", "local-draft", "missing", "work", "work-done"]);
+
+  h.api.tasks = tasks;
+  delete h.state.didaProjectIds;
+  await h.sync();
+  assert.deepEqual(h.writes, ["update", "update", "create"]);
+  assert.equal(h.cloud.get("t1")?.title, "稍后上传");
+  assert.equal(paused[2].problem?.missing, true);
+  assert.deepEqual(h.state.entries.map(e => e.task.id), ["t1", "from-server", "missing", "work", "work-done", "done"]);
+});
+
+test("全部暂停仅刷新目录，保留暂停的旧清单名、任务和同步时间", async () => {
+  const old = { id: "p3", name: "私人" };
+  const h = harness([], { task: task({ id: "local-draft", projectId: old.id }) });
+  h.state.didaInbox = "inbox42";
+  h.state.didaProjectIds = [];
+  h.state.defaultProject = old.id;
+  h.state.projects.push(old);
+  h.state.lastSync = "2026-11-01T00:00:00Z";
+  h.state.historyScan = { at: h.state.lastSync, days: 90 };
+  const before = structuredClone(h.state);
+  const unexpected = async () => assert.fail("全部暂停时不读取任务、历史或收集箱");
+  h.api.tasks = h.api.get = h.api.completed = unexpected;
+  Object.assign(h.api, { identifyInbox: unexpected });
+  await h.sync();
+  assert.deepEqual(h.writes, []);
+  assert.deepEqual(h.saved, [{ ...before, projects: [...await h.api.projects(), old] }]);
+});
+
+test("全选包括后来新增的清单，显式选择只更新目录，默认清单失效不擅自更换上传位置", async () => {
+  for (const selection of [undefined, ["p2"]]) {
+    const h = harness([task({ projectId: "new" })]);
+    h.state.didaProjectIds = selection;
+    h.state.defaultProject = "deleted";
+    const { projects } = h.api;
+    h.api.projects = async () => [...await projects(), { id: "new", name: "新增" }];
+    await h.sync();
+    assert.deepEqual(h.state.projects, await h.api.projects());
+    assert.equal(h.state.defaultProject, "deleted");
+    assert.equal(h.state.entries.length, selection ? 0 : 1);
+  }
+});
+
+test("暂停收集箱仍须验证绑定的账号，验证失败时不读取历史或写入其他清单", async () => {
+  const h = harness([], { task: task({ id: "local-draft", projectId: "p2" }) });
+  h.state.didaProjectIds = ["p2"];
+  h.state.didaInbox = "inbox42";
+  Object.assign(h.api, { async identifyInbox() { throw new Error("账号不符"); } });
+  h.api.completed = async () => assert.fail("账号异常时不能读取历史");
+  await assert.rejects(h.sync(), /账号不符/);
+  assert.deepEqual(h.writes, []);
+  assert.deepEqual(h.saved, []);
+});
+
+test("本地跨清单移动须两端均开启，整组含目标清单草稿时也不可拆开同步", async () => {
+  for (const id of ["inbox", "p2"]) {
+    const h = family();
+    h.state.didaProjectIds = [id];
+    h.state.entries.push(
+      { moveGroup: "move-1", task: task({ id: "local-child", projectId: "p2", parentId: "child" }) },
+      { base: task({ id: "single" }), task: task({ id: "single", projectId: "p2" }) },
+    );
+    h.cloud.set("single", task({ id: "single" }));
+    const before = structuredClone(h.state.entries);
+    h.api.get = async () => assert.fail("暂停中的移动不可回读");
+    await h.sync();
+    assert.deepEqual(h.state.entries, before);
+    assert.deepEqual(h.writes, []);
+  }
+});
+
+test("云端移动跨越暂停清单时不重复导入、不更新或标缺失，恢复后能合并移动", async () => {
+  const cached = task();
+  const active = task({ id: "active", projectId: "p2" });
+  const moved = task({ id: "other", projectId: "p2" });
+  const h = harness([
+    { ...cached, projectId: "p2" }, { ...active, projectId: "inbox", status: 2 }, moved,
+  ], { task: cached, base: cached }, { task: active, base: active }, { task: { ...moved, status: 2 }, base: moved });
+  h.state.didaProjectIds = ["p2"];
+  const before = structuredClone(h.state.entries);
+  const { get } = h.api;
+  h.api.get = async (_project, id) => {
+    assert.equal(id, moved.id);
+    return { ...moved, projectId: "inbox" };
+  };
+  await h.sync();
+  assert.deepEqual(h.state.entries, before);
+  assert.deepEqual(h.writes, []);
+  h.api.get = get;
+  h.state.didaProjectIds = ["inbox", "p2"];
+  await h.sync();
+  assert.deepEqual(h.state.entries.map(e => e.task.projectId), ["p2", "inbox", "p2"]);
+  assert.deepEqual(h.writes, ["complete"]);
+});
+
+test("新建或更新回读发现任务已移到未勾选清单，不追加完成操作或引入该清单描述", async () => {
+  for (const creating of [true, false]) {
+    const base = task({ projectId: "p2" });
+    const local = { ...base, id: creating ? "local-task" : base.id, title: "修改", status: 2 };
+    const entry: Entry = creating ? { task: local } : { base, task: local };
+    const h = harness(creating ? [] : [base], entry);
+    h.state.didaProjectIds = ["p2"];
+    const method = creating ? "create" : "update";
+    const original = h.api[method];
+    h.api[method] = async input => ({ ...await original(input), projectId: "inbox", content: "范围外" });
+    await h.sync();
+    assert.deepEqual(h.writes, [method]);
+    assert.equal(entry.task.id, creating ? "from-server" : base.id);
+    assert.equal(entry.task.status, 2);
+    assert.equal(entry.task.projectId, "p2");
+    assert.ok(entry.problem);
+    assert.ok(!JSON.stringify(h.saved).includes("范围外"));
+  }
+});
+
+test("原清单查不到任务时提醒核对同步范围，重新勾选后识别云端移动", async () => {
+  const base = task();
+  const moved = { ...base, projectId: "p2" };
+  const entry: Entry = { task: base, base, path: "周报.md" };
+  const h = harness([moved], entry);
+  h.state.didaProjectIds = ["inbox"];
+  await h.sync();
+  assert.match(entry.problem?.message ?? "", /同步范围|sync selection/);
+  assert.equal(entry.path, "周报.md");
+  delete h.state.didaProjectIds;
+  await h.sync();
+  assert.deepEqual(h.state.entries, [{ task: moved, base: moved, path: "周报.md" }]);
+  assert.deepEqual(h.writes, []);
+});
 
 test("已完成历史默认 90 天，只接受设置列出的天数，旧库升级后首次完整查询", async () => {
   assert.equal(emptyState().historyDays, 90);

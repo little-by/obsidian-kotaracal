@@ -625,6 +625,100 @@ test("Both month layouts share date selection, task order, edits and completion 
   assert.deepEqual(calls.sync,[]);
 });
 
+test("The local calendar filter covers strips, +N, day sheets and weeks without changing lists or Agenda", t=>{
+  const {click,doc,el,host,state,calls}=boot(t,{setup(T){
+    const s=T.fresh("CCF"), l=s.lists[0];
+    l.tasks=[0,0,0,2,-1].map((status,i)=>{
+      const r=T.doc("Paper "+i,today);
+      r.task.status=status;
+      return r;
+    });
+    return s;
+  }});
+  const lists=state().lists;
+  click("tab","calendar");
+  assert.equal(el('[data-act=showDone][role=switch]').getAttribute("aria-label"),"Show completed");
+  assert.equal(el("[data-act=showDone]").getAttribute("aria-checked"),"true");
+  assert.equal(el(".is-today .more-tasks").textContent,"+3");
+  assert.equal(calls.writes,0);
+  click("showDone");
+  assert.equal(state().calendarDone,false);
+  assert.equal(el(".is-today .more-tasks").textContent,"+1");
+  el(".is-today .more-tasks").click();
+  assert.equal(doc.querySelectorAll(".calendar-day .task").length,3);
+  assert.equal(doc.querySelector(".calendar-day .done"),null);
+  click("close");
+  click("flow");
+  assert.equal(el(".is-today .more-tasks").textContent,"+1");
+  click("view","week");
+  assert.equal(el(".grid .active").getAttribute("aria-label"),today+" · 3");
+  assert.equal(doc.querySelectorAll(".row").length,3);
+  click("tab","agenda");
+  click("mode","done");
+  assert.equal(doc.querySelectorAll(".row").length,2);
+  click("tab","lists");
+  click("pick",lists[0].id);
+  assert.equal(doc.querySelectorAll(".row").length,5);
+  assert.deepEqual(state().lists,lists);
+  assert.deepEqual(calls.sync,[]);
+  const next=boot(t,{raw:host.raw});
+  next.click("tab","calendar");
+  assert.equal(next.el("[data-act=showDone]").getAttribute("aria-checked"),"false");
+  next.click("showDone");
+  assert.equal(next.el(".grid .active").getAttribute("aria-label"),today+" · 5");
+  assert.equal(next.doc.querySelectorAll(".row.done").length,2);
+  next.click("view","month");
+  assert.ok(next.el(".week-scroll.flow"));
+  assert.equal(next.el(".is-today .more-tasks").textContent,"+3");
+});
+
+test("Calendar switches support directional swipes, cancelled drags, keyboard activation and failed writes", t=>{
+  const {w,doc,el,click,state,calls,host}=boot(t,{language:"zh-CN"});
+  const button=act=>el('[data-act="'+act+'"]');
+  const swipe=(act,end,cancel=false)=>{
+    const target=button(act);
+    const fire=(node,type,x)=>node.dispatchEvent(new w.MouseEvent(type,
+      {bubbles:true,cancelable:true,clientX:x,detail:1}));
+    fire(target,"pointerdown",40);
+    fire(target,"pointermove",end);
+    assert.equal(target.dataset.preview,String(end>40));
+    fire(target,cancel?"pointercancel":"pointerup",end);
+    assert.equal(target.dataset.preview,undefined);
+    if(!cancel)fire(button(act),"click",end);
+  };
+  const {anchor}=calendarViewport(w,600);
+  click("tab","calendar");
+  assert.equal(button("flow").getAttribute("aria-label"),"连续滚动");
+  assert.equal(button("showDone").getAttribute("aria-label"),"显示已完成");
+  const initial=calls.writes;
+  swipe("flow",60,true);
+  swipe("flow",20);
+  assert.equal(calls.writes,initial);
+  swipe("flow",60);
+  assert.equal(calls.writes,initial+1);
+  assert.equal(state().calendarMode,"scroll");
+  const root=el(".week-scroll");
+  root.scrollTop+=64;
+  const saved=anchor(root);
+  swipe("showDone",20);
+  assert.equal(state().calendarDone,false);
+  assert.deepEqual(anchor(el(".week-scroll")),saved);
+  swipe("showDone",20);
+  assert.equal(calls.writes,initial+2);
+  button("showDone").focus();
+  click("showDone");
+  assert.equal(doc.activeElement,button("showDone"));
+  assert.equal(state().calendarDone,true);
+  host.writable=false;
+  const snapshot=host.raw;
+  swipe("showDone",20);
+  swipe("flow",20);
+  assert.equal(host.raw,snapshot);
+  assert.equal(button("showDone").getAttribute("aria-checked"),"true");
+  assert.equal(button("flow").getAttribute("aria-checked"),"true");
+  assert.match(el("#toast").textContent,/保存失败/);
+});
+
 test("Horizontal swipes change month pages but leave continuous weeks to native scrolling", t=>{
   const {click,el,w,doc}=boot(t);
   function swipe(x,y){

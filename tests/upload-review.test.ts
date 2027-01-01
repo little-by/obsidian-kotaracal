@@ -75,6 +75,24 @@ test("Checkbox approval is specific to the folder, excluded notes directory and 
     async () => assert.fail("Local lists are never checkbox upload targets")), /目标清单/);
 });
 
+test("Switching providers defers checkbox approval for the inactive destination and keeps its scope", async () => {
+  const state = emptyState();
+  state.nativeEnabled = true;
+  state.nativePath = "Work";
+  state.newNoteMode = "property";
+  state.uploads = { native: "older scope" };
+  const app = { vault: { getMarkdownFiles: () => [] } } as unknown as App;
+  for (const mode of ["local", "caldav", "webdav"] as const) {
+    state.syncMethod = mode;
+    const result = await reviewUploads(app, state, async () => assert.fail("Inactive list"), false);
+    assert.deepEqual(result.permissions, state.uploads);
+    assert.equal(result.index, undefined);
+  }
+  state.syncMethod = "dida";
+  const result = await reviewUploads(app, state, async review => !!review.native);
+  assert.ok(nativeApproved({ ...state, uploads: result.permissions }));
+});
+
 const source = buildSync({
   stdin: {
     contents: 'export { confirmUploads } from "./src/dialogs"; export { setLanguage } from "./src/i18n";',

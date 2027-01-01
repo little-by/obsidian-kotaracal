@@ -70,21 +70,46 @@ async function reconcileRow(
   entry.task = next;
 }
 
-export async function reconcileCheckboxes(state: State, index: Index, choice?: Choice, dormant: readonly Entry[] = []): Promise<boolean> {
+// The upload preview and the write pass must agree on which rows belong
+// to other lists, including new children beneath an inactive parent.
+export function checkboxPlan(
+  state: State, index: Index, dormant: readonly Entry[], accepts?: (id: string) => boolean,
+) {
   const bindings = new Map<string, Entry>();
   for (const entry of state.entries) {
-    if (!entry.checkbox) continue;
-    entry.checkbox.paused = true;
-    bindings.set(entry.checkbox.key, entry);
+    if (entry.checkbox) bindings.set(entry.checkbox.key, entry);
   }
-  if (!state.nativeEnabled || !state.nativePath) return false;
+  // A binding owns its marker even while its service is off. Never let a
+  // scan for another service claim it, edit its line or clear its conflicts.
+  const allowed = new Map<string, boolean>();
+  function enabled(id: string) {
+    if (!accepts) return true;
+    if (!allowed.has(id)) allowed.set(id, accepts(id));
+    return allowed.get(id)!;
+  }
+  const target = state.nativeProject || (accepts ? "" : state.defaultProject);
+  const canAdd = !!target && enabled(target);
+  const inactive = new Set(state.ignoredCheckboxes);
+  for (const { checkbox } of dormant) if (checkbox) inactive.add(checkbox.key);
+  for (const [key, entry] of bindings) {
+    if (!enabled(entry.task.projectId) || (entry.base && !enabled(entry.base.projectId))) inactive.add(key);
+  }
   // Removing a marker and adding a new checkbox in the same edit can be
   // indistinguishable. Do not guess by title or send a possible duplicate.
   const present = new Set<string>(), unstamped = new Set<string>(), hold = new Set<string>();
+  const skipIds = new Set<string>();
   for (const task of index.tasks) {
     const source = index.source(task.id);
     if (source?.key) present.add(source.key);
     else if (source) unstamped.add(source.path);
+    // NativeTasks visits each note in document order, parents first. Include
+    // rows without markers so an entire new branch waits for its parent.
+    const unbound = !source?.key || !bindings.has(source.key);
+    if (accepts && ((!canAdd && unbound) || (source?.key && inactive.has(source.key)) ||
+        (task.parentId && skipIds.has(task.parentId)))) {
+      skipIds.add(task.id);
+      if (source?.key) inactive.add(source.key);
+    }
   }
   for (const [key, entry] of bindings) {
     const path = entry.checkbox!.path;
@@ -95,12 +120,20 @@ export async function reconcileCheckboxes(state: State, index: Index, choice?: C
   for (const { checkbox } of dormant) {
     if (checkbox && !present.has(checkbox.key) && unstamped.has(checkbox.path)) hold.add(checkbox.path);
   }
-  await index.stampMissing(hold);
-  const ignored = new Set(state.ignoredCheckboxes);
+  return { bindings, target, canAdd, hold, inactive, skipIds };
+}
+
+export async function reconcileCheckboxes(
+  state: State, index: Index, choice?: Choice, dormant: readonly Entry[] = [], accepts?: (id: string) => boolean,
+): Promise<boolean> {
+  for (const entry of state.entries) if (entry.checkbox) entry.checkbox.paused = true;
+  if (!state.nativeEnabled || !state.nativePath) return false;
+  const { bindings, target, canAdd, hold, inactive, skipIds } = checkboxPlan(state, index, dormant, accepts);
+  if (canAdd) await index.stampMissing(hold, skipIds);
   const byKey = new Map<string, Row[]>();
   for (const task of index.tasks) {
     const source = index.source(task.id);
-    if (!source?.key || ignored.has(source.key)) continue;
+    if (!source?.key || inactive.has(source.key) || skipIds.has(task.id)) continue;
     const rows = byKey.get(source.key) ?? [];
     rows.push({ task, source });
     byKey.set(source.key, rows);
@@ -109,8 +142,11 @@ export async function reconcileCheckboxes(state: State, index: Index, choice?: C
   let changed = false;
   for (const [key, rows] of byKey) {
     const { task, source } = rows[0];
-    if (bindings.has(key)) continue;
-    const project = state.nativeProject || state.defaultProject;
+    if (bindings.has(key) || !canAdd) continue;
+    const parentKey = task.parentId ? index.source(task.parentId)?.key : undefined;
+    const parent = parentKey ? bindings.get(parentKey) : undefined;
+    if (accepts && task.parentId && !parent) continue;
+    const project = accepts && parent ? parent.task.projectId : target;
     const entry: Entry = {
       task: { ...newTaskIn(draft(project, task.startDate), project), title: task.title, status: task.status },
       checkbox: { key, path: source.path, line: source.line, last: fields(task) },
@@ -121,6 +157,7 @@ export async function reconcileCheckboxes(state: State, index: Index, choice?: C
   }
 
   for (const [key, entry] of bindings) {
+    if (inactive.has(key)) continue;
     const binding = entry.checkbox!;
     const rows = byKey.get(key);
     if (!rows && binding.path !== state.nativePath && !binding.path.startsWith(state.nativePath + "/")) continue;

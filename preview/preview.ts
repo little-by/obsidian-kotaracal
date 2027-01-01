@@ -191,7 +191,8 @@ const notes = new Map<string, { path: string; source: string }>();
 const roots = new Set<string>();
 const find = (id: string) => tasks.find(entry => entry.id === id)!;
 function render() {
-  calendar.render({ tasks, projects, appearance, levels: Number(displayLevels.value), continuous,
+  calendar.render({ tasks, projects, appearance, levels: Number(displayLevels.value), continuous, defaultProject: defaultId,
+    listStatus: Object.fromEntries(projects.map(p => [p.id, tr("离线演示", "Offline demo")])),
     connected: false, pending: 0, issues: 0, error: "", lastSync: "", syncing: false });
 }
 function commit(next: Task, markdown?: string) {

@@ -1,0 +1,2856 @@
+{
+  "asOf": "2027-01-01",
+  "source": "Journal and publisher calls, guest editors, author guidelines and review statistics. See each link. SI = special issue or section. Some calls are invitation only.",
+  "events": [
+    {
+      "id": "journals/aamas",
+      "year": 2027,
+      "deadline": "2027-09-30",
+      "zone": "",
+      "link": "https://link.springer.com/collections/abcegacgha",
+      "round": "SI · AI and theory of mind"
+    },
+    {
+      "id": "journals/acta",
+      "year": 2027,
+      "deadline": "2027-06-15",
+      "zone": "",
+      "link": "https://link.springer.com/collections/dbjhdbfcce",
+      "round": "SI · Text processing algorithms"
+    },
+    {
+      "id": "journals/adhoc",
+      "year": 2026,
+      "deadline": "2026-10-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/ad-hoc-networks/",
+      "round": "SI · Agents for mobile ad hoc networks"
+    },
+    {
+      "id": "journals/adhoc",
+      "year": 2027,
+      "deadline": "2027-03-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/15708705",
+      "round": "SI · Wireless network performance"
+    },
+    {
+      "id": "journals/aei",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/331510/advanced-theories-and-practices-for-trustworthy-hybrid-human-agentic-ai-empowered-engineering-systems-risk-reliability-explainability-and-accountability-in-a-global-vuca-world",
+      "round": "SI · Trustworthy human–agent engineering"
+    },
+    {
+      "id": "journals/aei",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/336951/physical-ai-and-embodied-robotics-for-construction-automation",
+      "round": "SI · Embodied robotics in construction"
+    },
+    {
+      "id": "journals/aei",
+      "year": 2027,
+      "deadline": "2027-05-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/336243/ai-enabled-smart-manufacturing-with-agentic-ai-and-physics-informed-intelligence",
+      "round": "SI · Physics-informed smart manufacturing"
+    },
+    {
+      "id": "journals/apin",
+      "year": 2028,
+      "deadline": "2028-06-30",
+      "zone": "",
+      "link": "https://link.springer.com/collections/ehajafifjc",
+      "round": "SI · Graph machine learning"
+    },
+    {
+      "id": "journals/ase",
+      "year": 2027,
+      "deadline": "2027-02-28",
+      "zone": "",
+      "link": "https://link.springer.com/collections/fhhfbbfjdf",
+      "round": "SI · LLM supply chains (LLMSC)"
+    },
+    {
+      "id": "journals/ase",
+      "year": 2027,
+      "deadline": "2027-03-12",
+      "zone": "",
+      "link": "https://link.springer.com/collections/bhffibbfhh",
+      "round": "SI · APSEC"
+    },
+    {
+      "id": "journals/bmcbi",
+      "year": 2027,
+      "deadline": "2027-03-30",
+      "zone": "",
+      "link": "https://link.springer.com/collections/jciijbifbe",
+      "round": "SI · Disordered protein modelling"
+    },
+    {
+      "id": "journals/bmcbi",
+      "year": 2027,
+      "deadline": "2027-04-30",
+      "zone": "",
+      "link": "https://link.springer.com/collections/bfcadhggec",
+      "round": "SI · Ecology and bioinformatics"
+    },
+    {
+      "id": "journals/bmcbi",
+      "year": 2027,
+      "deadline": "2027-07-26",
+      "zone": "",
+      "link": "https://link.springer.com/collections/ghhcfhideh",
+      "round": "SI · Population genomics"
+    },
+    {
+      "id": "journals/ccfthpc",
+      "year": 2027,
+      "deadline": "2027-02-01",
+      "zone": "",
+      "link": "https://link.springer.com/collections/hadhfhchdc",
+      "round": "SI · PDCAT 2026 (selected papers)"
+    },
+    {
+      "id": "journals/cg",
+      "year": 2027,
+      "deadline": "2027-04-16",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/337045/virtual-special-issue-on-smart-tools-and-applications-in-graphics-2026-computers-graphics",
+      "round": "SI · STAG 2026"
+    },
+    {
+      "id": "journals/clsr",
+      "year": 2026,
+      "deadline": "2026-11-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/computer-law-and-security-review",
+      "round": "SI · AI bias in labour markets"
+    },
+    {
+      "id": "journals/clsr",
+      "year": 2026,
+      "deadline": "2026-12-11",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/338286/the-battle-for-data-availability-under-european-digital-rulebooks-anonymisation-reuse-and-the-future-of-personal-data",
+      "round": "SI · EU data availability"
+    },
+    {
+      "id": "journals/clsr",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/329345/ai-regulation-in-asia-emerging-pathways-divergent-models-and-global-implications",
+      "round": "SI · AI regulation in Asia"
+    },
+    {
+      "id": "journals/clsr",
+      "year": 2027,
+      "deadline": "2027-02-26",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/computer-law-and-security-review",
+      "round": "SI · Youth digital futures"
+    },
+    {
+      "id": "journals/cn",
+      "year": 2027,
+      "deadline": "2027-01-17",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/13891286/",
+      "round": "SI · Agentic AI networking (AgenNet)"
+    },
+    {
+      "id": "journals/cn",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/13891286/",
+      "round": "SI · 6G, AI and quantum wireless"
+    },
+    {
+      "id": "journals/cn",
+      "year": 2027,
+      "deadline": "2027-02-28",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/13891286/",
+      "round": "SI · Explainable AI in network security"
+    },
+    {
+      "id": "journals/comcom",
+      "year": 2026,
+      "deadline": "2026-09-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/computer-communications/about/call-for-papers",
+      "round": "SI · Sustainable digital research infrastructure"
+    },
+    {
+      "id": "journals/comcom",
+      "year": 2027,
+      "deadline": "2027-01-29",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/334598/special-issue-of-ifip-networking-2026",
+      "round": "SI · IFIP Networking 2026"
+    },
+    {
+      "id": "journals/concurrency",
+      "year": 2027,
+      "deadline": "2027-02-01",
+      "zone": "",
+      "link": "https://www.onlinelibrary.wiley.com/page/journal/15320634/homepage/call-for-papers/si-2026-000724",
+      "round": "SI · BAŞARIM 2026"
+    },
+    {
+      "id": "journals/concurrency",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://onlinelibrary.wiley.com/page/journal/15320634/homepage/call-for-papers/si-2026-001048",
+      "round": "SI · Near-data computing and edge storage"
+    },
+    {
+      "id": "journals/concurrency",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://www.onlinelibrary.wiley.com/page/journal/15320634/homepage/call-for-papers/si-2026-000459",
+      "round": "SI · SSCAD 2026"
+    },
+    {
+      "id": "journals/concurrency",
+      "year": 2027,
+      "deadline": "2027-04-30",
+      "zone": "",
+      "link": "https://onlinelibrary.wiley.com/page/journal/15320634/call-for-papers/si-2026-001182",
+      "round": "SI · CANDAR 2026"
+    },
+    {
+      "id": "journals/csl",
+      "year": 2026,
+      "deadline": "2026-12-01",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/computer-speech-and-language",
+      "round": "SI · Wearable speech processing"
+    },
+    {
+      "id": "journals/csl",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/computer-speech-and-language",
+      "round": "SI · Spoken language generation"
+    },
+    {
+      "id": "journals/csl",
+      "year": 2027,
+      "deadline": "2027-05-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/computer-speech-and-language",
+      "round": "SI · Learner speech processing"
+    },
+    {
+      "id": "journals/cvgip",
+      "year": 2027,
+      "deadline": "2027-04-16",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/graphical-models",
+      "round": "SI · STAG (selected papers)"
+    },
+    {
+      "id": "journals/cvgip",
+      "year": 2027,
+      "deadline": "2027-06-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/graphical-models",
+      "round": "SI · AI-based reconstruction"
+    },
+    {
+      "id": "journals/dam",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/discrete-applied-mathematics",
+      "round": "SI · ISCO 2026"
+    },
+    {
+      "id": "journals/dam",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/331751/siberian-international-conference-on-graph-theory-and-combinatorics",
+      "round": "SI · Siberian graph theory conference"
+    },
+    {
+      "id": "journals/dam",
+      "year": 2027,
+      "deadline": "2027-05-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/discrete-applied-mathematics",
+      "round": "SI · Graph classes and optimization"
+    },
+    {
+      "id": "journals/datamine",
+      "year": 2027,
+      "deadline": "2027-01-31 23:59:00",
+      "zone": "AoE",
+      "link": "https://ecmlpkdd.org/2027/submissions-journal-track/",
+      "round": "ECML PKDD · Journal track (capped)"
+    },
+    {
+      "id": "journals/dc",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/ggeedhejeh",
+      "round": "SI · DISC 2026 (selected papers)"
+    },
+    {
+      "id": "journals/dc",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/fgcieccfaf",
+      "round": "SI · PODC 2026 (selected papers)"
+    },
+    {
+      "id": "journals/dcc",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/fdhecdaaeh",
+      "round": "SI · Rank-metric codes"
+    },
+    {
+      "id": "journals/dss",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/decision-support-systems/about/call-for-papers",
+      "round": "SI · XR for decision making"
+    },
+    {
+      "id": "journals/dss",
+      "year": 2027,
+      "deadline": "2027-09-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/decision-support-systems/about/call-for-papers",
+      "round": "SI · AI decision accountability"
+    },
+    {
+      "id": "journals/eaai",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/engineering-applications-of-artificial-intelligence",
+      "round": "SI · Robotic systems and control"
+    },
+    {
+      "id": "journals/eaai",
+      "year": 2027,
+      "deadline": "2027-06-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/engineering-applications-of-artificial-intelligence",
+      "round": "SI · Disaster management IoT"
+    },
+    {
+      "id": "journals/eaai",
+      "year": 2027,
+      "deadline": "2027-06-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/engineering-applications-of-artificial-intelligence",
+      "round": "SI · Digital twins for energy"
+    },
+    {
+      "id": "journals/ejisec",
+      "year": 2027,
+      "deadline": "2027-02-26",
+      "zone": "",
+      "link": "https://link.springer.com/collections/fdgfgfjcih",
+      "round": "SI · Deepfake defence and digital trust"
+    },
+    {
+      "id": "journals/ejisec",
+      "year": 2027,
+      "deadline": "2027-02-26",
+      "zone": "",
+      "link": "https://link.springer.com/collections/fdjbaifjbh",
+      "round": "SI · Post-quantum security"
+    },
+    {
+      "id": "journals/ejisec",
+      "year": 2027,
+      "deadline": "2027-09-30",
+      "zone": "",
+      "link": "https://link.springer.com/journal/13635",
+      "round": "SI · Cryptography for digital finance"
+    },
+    {
+      "id": "journals/es",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://onlinelibrary.wiley.com/page/journal/14680394/call-for-papers/si-2026-001295",
+      "round": "SI · Multimodal embodied intelligence"
+    },
+    {
+      "id": "journals/es",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://onlinelibrary.wiley.com/page/journal/14680394/call-for-papers/si-2026-001238",
+      "round": "SI · Physics-informed AI for engineering"
+    },
+    {
+      "id": "journals/es",
+      "year": 2027,
+      "deadline": "2027-04-30",
+      "zone": "",
+      "link": "https://onlinelibrary.wiley.com/page/journal/14680394/homepage/call-for-papers/si-2026-001060",
+      "round": "SI · Clinical AI agents and LLMs"
+    },
+    {
+      "id": "journals/es",
+      "year": 2027,
+      "deadline": "2027-05-31",
+      "zone": "",
+      "link": "https://onlinelibrary.wiley.com/page/journal/14680394/call-for-papers/si-2026-001331",
+      "round": "SI · Transport AI agents and multimodal LLMs"
+    },
+    {
+      "id": "journals/ese",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/jicahjcieb",
+      "round": "SI · Human-centered AI in software engineering"
+    },
+    {
+      "id": "journals/ese",
+      "year": 2027,
+      "deadline": "2027-03-01",
+      "zone": "",
+      "link": "https://link.springer.com/collections/bddiejbihe",
+      "round": "SI · Prompt engineering in SE (PROMPT-SE)",
+      "notification": "2027-04-30"
+    },
+    {
+      "id": "journals/fcsc",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://link.springer.com/journal/11704",
+      "round": "SI · LLM agents and trustworthy evolution"
+    },
+    {
+      "id": "journals/fcsc",
+      "year": 2027,
+      "deadline": "2027-04-30",
+      "zone": "",
+      "link": "https://link.springer.com/collections/aigcjbhgia",
+      "round": "SI · AI agent security",
+      "notification": "2027-06-30"
+    },
+    {
+      "id": "journals/fgcs",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/future-generation-computer-systems/about/call-for-papers",
+      "round": "SI · Responsible data-driven innovation"
+    },
+    {
+      "id": "journals/fgcs",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/337966/agentic-federated-learning-for-the-edge-intelligence",
+      "round": "SI · Agentic federated learning at the edge"
+    },
+    {
+      "id": "journals/fgcs",
+      "year": 2027,
+      "deadline": "2027-02-01",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/future-generation-computer-systems/about/call-for-papers",
+      "round": "SI · Scalable computing for biomedicine"
+    },
+    {
+      "id": "journals/fgcs",
+      "year": 2027,
+      "deadline": "2027-02-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/future-generation-computer-systems/about/call-for-papers",
+      "round": "SI · HPC (PPAM 2026, invited)"
+    },
+    {
+      "id": "journals/fgcs",
+      "year": 2027,
+      "deadline": "2027-02-26",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/future-generation-computer-systems/about/call-for-papers",
+      "round": "SI · Research software in the AI era"
+    },
+    {
+      "id": "journals/fgcs",
+      "year": 2027,
+      "deadline": "2027-02-28",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/future-generation-computer-systems/about/call-for-papers",
+      "round": "SI · IT for social good"
+    },
+    {
+      "id": "journals/fgcs",
+      "year": 2027,
+      "deadline": "2027-04-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/future-generation-computer-systems/about/call-for-papers",
+      "round": "SI · Quantum computing IV"
+    },
+    {
+      "id": "journals/fgcs",
+      "year": 2027,
+      "deadline": "2027-05-17",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/future-generation-computer-systems/about/call-for-papers",
+      "round": "SI · Advanced networked computing"
+    },
+    {
+      "id": "journals/health",
+      "year": 2027,
+      "deadline": "2027-02-01",
+      "zone": "",
+      "link": "https://www.linkedin.com/posts/gzhouwm_hci-humancenteredcomputing-digitalhealth-activity-7511427438946746368-NzYD",
+      "round": "SI · Human-centered computing in healthcare"
+    },
+    {
+      "id": "journals/iam",
+      "year": 2027,
+      "deadline": "2027-04-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/information-and-management/about/call-for-papers",
+      "round": "SI · Emerging IS methods"
+    },
+    {
+      "id": "journals/iam",
+      "year": 2027,
+      "deadline": "2027-06-01",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/334077/special-issue-for-the-pacific-asia-conference-on-information-systems-pacis-2026",
+      "round": "SI · PACIS"
+    },
+    {
+      "id": "journals/iet-com",
+      "year": 2026,
+      "deadline": "2026-11-30",
+      "zone": "",
+      "link": "https://ietresearch.onlinelibrary.wiley.com/hub/journal/17518636/homepage/call-for-papers/si-2025-001470",
+      "round": "SI · Free-space optics for non-terrestrial networks"
+    },
+    {
+      "id": "journals/iet-com",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://ietresearch.onlinelibrary.wiley.com/hub/journal/17518636/homepage/call-for-papers/si-2026-000753",
+      "round": "SI · AI and sensing in 5G/6G"
+    },
+    {
+      "id": "journals/iet-ipr",
+      "year": 2026,
+      "deadline": "2026-09-01",
+      "zone": "",
+      "link": "https://ietresearch.onlinelibrary.wiley.com/hub/journal/17519667/homepage/call-for-papers/si-2025-000252",
+      "round": "SI · Vision for Earth observation"
+    },
+    {
+      "id": "journals/iet-its",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://ietresearch.onlinelibrary.wiley.com/hub/journal/17519578/homepage/call-for-papers/si-2025-000951",
+      "round": "SI · EV charging and operations"
+    },
+    {
+      "id": "journals/ijar",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/333213/papers-in-memory-of-thomas-augustin",
+      "round": "SI · In memory of Thomas Augustin"
+    },
+    {
+      "id": "journals/ijar",
+      "year": 2027,
+      "deadline": "2027-02-28",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/332494/numbers-of-the-future-dealing-with-uncertain-data-for-quantitative-risk-analysis",
+      "round": "SI · Uncertainty and quantitative risk"
+    },
+    {
+      "id": "journals/ijcv",
+      "year": 2027,
+      "deadline": "2027-01-01",
+      "zone": "",
+      "link": "https://link.springer.com/collections/haeajgifcb",
+      "round": "SI · Multimodal LLMs for understanding and generation"
+    },
+    {
+      "id": "journals/ijcv",
+      "year": 2027,
+      "deadline": "2027-02-01",
+      "zone": "",
+      "link": "https://link.springer.com/collections/iehbibaiea",
+      "round": "SI · Audio-visual generation"
+    },
+    {
+      "id": "journals/ijcv",
+      "year": 2027,
+      "deadline": "2027-05-01",
+      "zone": "",
+      "link": "https://link.springer.com/collections/dahdaeecji",
+      "round": "SI · Generative AI fairness, privacy and safety"
+    },
+    {
+      "id": "journals/ijon",
+      "year": 2026,
+      "deadline": "2026-06-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/neurocomputing",
+      "round": "SI · Positive noise learning"
+    },
+    {
+      "id": "journals/ijon",
+      "year": 2026,
+      "deadline": "2026-10-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/09252312",
+      "round": "SI · Neural dynamics"
+    },
+    {
+      "id": "journals/ijon",
+      "year": 2026,
+      "deadline": "2026-12-01",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/09252312",
+      "round": "SI · Foundation models"
+    },
+    {
+      "id": "journals/ijon",
+      "year": 2027,
+      "deadline": "2027-06-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/neurocomputing",
+      "round": "SI · NLP for cybersecurity"
+    },
+    {
+      "id": "journals/infsof",
+      "year": 2027,
+      "deadline": "2027-01-13",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/336952/evaluation-of-qualitative-aspects-of-intelligent-software-assistants",
+      "round": "SI · Evaluating software assistants"
+    },
+    {
+      "id": "journals/infsof",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/339796/innovations-in-software-architecture-using-agentic-ai-design-evaluation-and-runtime-solutions",
+      "round": "SI · Agentic AI in software architecture"
+    },
+    {
+      "id": "journals/integration",
+      "year": 2027,
+      "deadline": "2027-01-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/integration/about/call-for-papers",
+      "round": "SI · EDIESCA 2026"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-01-15",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/07/Causal_AI_Counterfactual.pdf",
+      "round": "SI · Causal AI for autonomous IoT",
+      "notification": "2027-03-01"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/08/Embodied_Active_Sensing.pdf",
+      "round": "SI · Embodied sensing in 6G",
+      "notification": "2027-03-15"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-02-15",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/08/Ambient_Intelligence_AI.pdf",
+      "round": "SI · Ambient AI for IoT",
+      "notification": "2027-04-30"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-02-28",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/08/Distributed_Communication_Aware.pdf",
+      "round": "SI · Communication-aware agentic IoT",
+      "notification": "2027-04-30"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-03-15",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/09/Federated_Unlearning_Model.pdf",
+      "round": "SI · Trust and federated unlearning in IoT",
+      "notification": "2027-05-31"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/09/Industrial_Internet_Things.pdf",
+      "round": "SI · Industrial IoT networks",
+      "notification": "2027-05-31"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-04-15",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/10/Living_Internet_Things.pdf",
+      "round": "SI · Lifelong learning in living IoT",
+      "notification": "2027-06-15"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-04-30",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/10/From_Sensing_Collaborative.pdf",
+      "round": "SI · Intelligent IoT collaboration",
+      "notification": "2027-08-15"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-05-15",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/10/Kind_Computing_IoT.pdf",
+      "round": "SI · IoT and kind computing",
+      "notification": "2027-07-15"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-05-31",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/10/Energy_Self_Sustainable.pdf",
+      "round": "SI · Energy autonomy in 6G IoE",
+      "notification": "2027-07-31"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-06-15",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/11/In_Orbit_IoT.pdf",
+      "round": "SI · IoT for satellite autonomy",
+      "notification": "2027-08-15"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-06-30",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/12/Human_Centric_IoT.pdf",
+      "round": "SI · Human-centered wearable IoT",
+      "notification": "2027-08-15"
+    },
+    {
+      "id": "journals/iotj",
+      "year": 2027,
+      "deadline": "2027-07-15",
+      "zone": "",
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/12/Sovereign_AIoT_Architectures.pdf",
+      "round": "SI · Sovereign AIoT",
+      "notification": "2027-09-15"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/337409/trustworthy-content-governance-and-safe-generative-ai-in-the-age-of-large-language-models",
+      "round": "SI · AI governance and trustworthy content"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/337985/from-posts-to-dialogues-conversational-and-contextual-ai-for-mental-health",
+      "round": "SI · Conversational AI and mental health"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/338472/data-elements-and-data-intelligence-empowerment",
+      "round": "SI · Data intelligence"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/337979/data-centric-ai-for-social-science",
+      "round": "SI · Data-centric AI in social science"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/338378/academic-search-and-learning-with-genai-new-agency-new-behavior-and-new-ecology",
+      "round": "SI · Generative AI for scholarly search"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/338285/firm-foundation-model-integrity-and-ranking-methods-in-the-llm-era",
+      "round": "SI · LLM ranking and integrity (FIRM)"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/337537/human-reasoning-and-large-language-models-alignments-and-divergences",
+      "round": "SI · LLMs and human reasoning"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/332020/explainable-ai-and-network-science-for-social-systems-and-collective-intelligence",
+      "round": "SI · Explainable AI for social systems"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2027,
+      "deadline": "2027-06-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/339462/generative-ai-for-vulnerable-and-underserved-populations",
+      "round": "SI · GenAI for underserved populations"
+    },
+    {
+      "id": "journals/ipm",
+      "year": 2027,
+      "deadline": "2027-08-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/333393/multilingual-and-multimodal-solutions-for-low-resource-indigenous-endangered-languages-and-dialects",
+      "round": "SI · Low-resource languages and dialects"
+    },
+    {
+      "id": "journals/ir",
+      "year": 2027,
+      "deadline": "2027-08-25",
+      "zone": "",
+      "link": "https://link.springer.com/collections/jjejegbhac",
+      "round": "SI · Temporal video grounding"
+    },
+    {
+      "id": "journals/ir",
+      "year": 2027,
+      "deadline": "2027-09-02",
+      "zone": "",
+      "link": "https://link.springer.com/collections/cjaagahadb",
+      "round": "SI · Digital health security"
+    },
+    {
+      "id": "journals/ir",
+      "year": 2027,
+      "deadline": "2027-09-11",
+      "zone": "",
+      "link": "https://link.springer.com/collections/igabjgabji",
+      "round": "SI · Agentic AI and cybersecurity"
+    },
+    {
+      "id": "journals/istr",
+      "year": 2027,
+      "deadline": "2027-05-01",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/journal-of-information-security-and-applications",
+      "round": "SI · AI cyber ranges and digital twins"
+    },
+    {
+      "id": "journals/ivc",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/02628856",
+      "round": "SI · Visual autonomous navigation"
+    },
+    {
+      "id": "journals/ivc",
+      "year": 2027,
+      "deadline": "2027-03-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/02628856",
+      "round": "SI · 3D mesh generation"
+    },
+    {
+      "id": "journals/ivc",
+      "year": 2027,
+      "deadline": "2027-09-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/02628856",
+      "round": "SI · AI for manga and comics"
+    },
+    {
+      "id": "journals/jats",
+      "year": 2026,
+      "deadline": "2026-06-30",
+      "zone": "",
+      "link": "https://www.linkedin.com/posts/acm-jats_acm-jats-call-for-papers-activity-7467917157142568960-NaxU",
+      "round": "SI · Autonomous navigation without GPS"
+    },
+    {
+      "id": "journals/jbi",
+      "year": 2027,
+      "deadline": "2027-01-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/journal-of-biomedical-informatics",
+      "round": "SI · AI for real-world evidence"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2026-12-31 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 01"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-01-31 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 02"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-02-28 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 03"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-03-31 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 04"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-04-30 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 05"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-05-31 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 06"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-06-30 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 07"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-07-31 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 08"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-08-31 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 09"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-09-30 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 10"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-10-31 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 11"
+    },
+    {
+      "id": "journals/jeric",
+      "year": 2027,
+      "deadline": "2027-11-30 23:59:59",
+      "zone": "AoE",
+      "link": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F",
+      "round": "Monthly cycle · 12"
+    },
+    {
+      "id": "journals/jiis",
+      "year": 2027,
+      "deadline": "2027-02-15",
+      "zone": "",
+      "link": "https://link.springer.com/collections/ejcebdeaeg",
+      "round": "SI · ISMIS 2026 (selected papers)"
+    },
+    {
+      "id": "journals/jiis",
+      "year": 2027,
+      "deadline": "2027-08-20",
+      "zone": "",
+      "link": "https://link.springer.com/collections/fbaecfdfhd",
+      "round": "SI · Edge AI and federated intelligence"
+    },
+    {
+      "id": "journals/jlap",
+      "year": 2026,
+      "deadline": "2026-11-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/journal-of-logical-and-algebraic-methods-in-programming/about/call-for-papers",
+      "round": "SI · Formal methods in blockchains"
+    },
+    {
+      "id": "journals/jlap",
+      "year": 2026,
+      "deadline": "2026-11-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/journal-of-logical-and-algebraic-methods-in-programming/about/call-for-papers",
+      "round": "SI · PLACES 2024–26 (invited)"
+    },
+    {
+      "id": "journals/jlap",
+      "year": 2026,
+      "deadline": "2026-12-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/337105/special-issue-on-formal-requirements-engineering-and-artificial-intelligence",
+      "round": "SI · Formal requirements and AI"
+    },
+    {
+      "id": "journals/jlap",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/journal-of-logical-and-algebraic-methods-in-programming/about/call-for-papers",
+      "round": "SI · Reversibility and system engineering"
+    },
+    {
+      "id": "journals/jpdc",
+      "year": 2027,
+      "deadline": "2027-01-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/338028/special-issue-on-quantum-machine-learning-algorithms-machine-learning-middleware-and-performance-evaluation",
+      "round": "SI · Quantum ML middleware and performance"
+    },
+    {
+      "id": "journals/jpdc",
+      "year": 2027,
+      "deadline": "2027-01-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/335444/special-issue-on-federated-and-distributed-ai-across-the-edge-cloud-continuum",
+      "round": "SI · Distributed AI from edge to cloud"
+    },
+    {
+      "id": "journals/jpdc",
+      "year": 2027,
+      "deadline": "2027-03-01",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/339015/ai-empowered-edge-cloud-hpc-continuum-collaborative-intelligence-and-adaptive-services",
+      "round": "SI · AI across edge, cloud & HPC"
+    },
+    {
+      "id": "journals/jpdc",
+      "year": 2027,
+      "deadline": "2027-04-01",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/337336/the-bridge-between-high-performance-computing-and-large-astronomical-instruments-past-present-and-future-prospects",
+      "round": "SI · HPC for astronomical instruments"
+    },
+    {
+      "id": "journals/jsa",
+      "year": 2027,
+      "deadline": "2027-01-25",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/335680/reliable-software-technologies-aeic2027",
+      "round": "SI · AEiC 2027 · Journal track"
+    },
+    {
+      "id": "journals/jsa",
+      "year": 2027,
+      "deadline": "2027-02-01",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/339650/architectures-and-systems-for-intelligent-edge-computing",
+      "round": "SI · Intelligent edge computing architectures"
+    },
+    {
+      "id": "journals/jsac",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://www.comsoc.org/publications/journals/ieee-jsac/cfp/next-generation-underwater-acoustic-communication-systems",
+      "round": "SI · Next-generation underwater acoustic communications"
+    },
+    {
+      "id": "journals/jsis",
+      "year": 2026,
+      "deadline": "2026-07-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/the-journal-of-strategic-information-systems",
+      "round": "SI · Generative AI impacts"
+    },
+    {
+      "id": "journals/jsis",
+      "year": 2027,
+      "deadline": "2027-09-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/the-journal-of-strategic-information-systems",
+      "round": "SI · Digital strategizing"
+    },
+    {
+      "id": "journals/jss",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/331752/software-architecture-in-a-digital-society",
+      "round": "SI · Software architecture in a digital society"
+    },
+    {
+      "id": "journals/jss",
+      "year": 2027,
+      "deadline": "2027-05-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/337660/special-issue-on-reliable-and-trustworthy-automated-software-engineering",
+      "round": "SI · Trustworthy automated software engineering"
+    },
+    {
+      "id": "journals/jvcir",
+      "year": 2026,
+      "deadline": "2026-09-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/journal-of-visual-communication-and-image-representation/about/call-for-papers",
+      "round": "SI · ChinaMM 2026 (selected papers)"
+    },
+    {
+      "id": "journals/logcom",
+      "year": 2026,
+      "deadline": "2026-08-31",
+      "zone": "",
+      "link": "https://academic.oup.com/logcom/pages/call-for-papers-special-issue-on-combining-probability-and-logic",
+      "round": "SI · Combining Probability and Logic"
+    },
+    {
+      "id": "journals/logcom",
+      "year": 2026,
+      "deadline": "2026-09-30",
+      "zone": "",
+      "link": "https://academic.oup.com/logcom/pages/call-for-papers-special-issue--10-years-of-the-women-in-logic-workshop",
+      "round": "SI · 10 Years of the Women in Logic Workshop"
+    },
+    {
+      "id": "journals/mia",
+      "year": 2027,
+      "deadline": "2027-02-28",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/medical-image-analysis",
+      "round": "SI · Radiation oncology imaging"
+    },
+    {
+      "id": "journals/ml",
+      "year": 2027,
+      "deadline": "2027-01-31 23:59:00",
+      "zone": "AoE",
+      "link": "https://ecmlpkdd.org/2027/submissions-journal-track/",
+      "round": "ECML PKDD · Journal track (capped)"
+    },
+    {
+      "id": "journals/mms",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/haacjjebgi",
+      "round": "SI · Multimodal medical intelligence"
+    },
+    {
+      "id": "journals/monet",
+      "year": 2027,
+      "deadline": "2027-03-15",
+      "zone": "",
+      "link": "https://link.springer.com/collections/ieijcfgahf",
+      "round": "SI · CPS and network security"
+    },
+    {
+      "id": "journals/monet",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/jgdheeicda",
+      "round": "SI · Time series at the mobile edge"
+    },
+    {
+      "id": "journals/monet",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/jeefceeiie",
+      "round": "SI · Urban IoT mobility"
+    },
+    {
+      "id": "journals/mst",
+      "year": 2027,
+      "deadline": "2027-01-16",
+      "zone": "",
+      "link": "https://link.springer.com/collections/aeehcdcbej",
+      "round": "SI · FAW 2026 (selected papers)"
+    },
+    {
+      "id": "journals/mta",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/ecbefedebi",
+      "round": "SI · Disinformation in multimedia"
+    },
+    {
+      "id": "journals/mva",
+      "year": 2026,
+      "deadline": "2026-08-24",
+      "zone": "",
+      "link": "https://link.springer.com/collections/gfccfdefaf",
+      "round": "SI · WACV 2026"
+    },
+    {
+      "id": "journals/mva",
+      "year": 2027,
+      "deadline": "2027-02-28",
+      "zone": "",
+      "link": "https://link.springer.com/collections/aibjdhfeja",
+      "round": "SI · Multimodal industrial inspection"
+    },
+    {
+      "id": "journals/nc",
+      "year": 2026,
+      "deadline": "2026-09-15",
+      "zone": "",
+      "link": "https://link.springer.com/collections/hgefigeifg",
+      "round": "SI · UCNC 2025 (selected papers)"
+    },
+    {
+      "id": "journals/nc",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/bibddjgiia",
+      "round": "SI · UCNC 2026"
+    },
+    {
+      "id": "journals/nc",
+      "year": 2027,
+      "deadline": "2027-02-15",
+      "zone": "",
+      "link": "https://link.springer.com/collections/bcfefgbjbb",
+      "round": "SI · DNA 32 (selected papers)"
+    },
+    {
+      "id": "journals/nc",
+      "year": 2027,
+      "deadline": "2027-02-28",
+      "zone": "",
+      "link": "https://link.springer.com/collections/hbdcdifjfi",
+      "round": "SI · AUTOMATA + ACRI 2026 (invited)"
+    },
+    {
+      "id": "journals/nca",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/agfdfhgecc",
+      "round": "SI · Mathematical foundations of AI"
+    },
+    {
+      "id": "journals/nca",
+      "year": 2027,
+      "deadline": "2027-04-05",
+      "zone": "",
+      "link": "https://link.springer.com/collections/agbaadifch",
+      "round": "SI · Learning-based visual recognition"
+    },
+    {
+      "id": "journals/pacmhci",
+      "year": 2027,
+      "deadline": "2026-07-23",
+      "zone": "AoE",
+      "link": "https://eics.acm.org/2027/contributions/full-papers.html",
+      "round": "EICS R1",
+      "notification": "2026-09-23"
+    },
+    {
+      "id": "journals/pacmhci",
+      "year": 2027,
+      "deadline": "2026-11-12",
+      "zone": "AoE",
+      "link": "https://eics.acm.org/2027/contributions/full-papers.html",
+      "round": "EICS R2",
+      "notification": "2026-12-24"
+    },
+    {
+      "id": "journals/pacmhci",
+      "year": 2027,
+      "deadline": "2027-02-17",
+      "zone": "",
+      "link": "https://mobilehci.acm.org/2027/wp-content/uploads/2026/08/MobileHCI2027.pdf",
+      "round": "MobileHCI",
+      "notification": "2027-04-15",
+      "abstract": "2027-02-10"
+    },
+    {
+      "id": "journals/pacmhci",
+      "year": 2027,
+      "deadline": "2027-02-19",
+      "zone": "AoE",
+      "link": "https://eics.acm.org/2027/contributions/full-papers.html",
+      "round": "EICS R3",
+      "notification": "2027-03-26"
+    },
+    {
+      "id": "journals/pacmpl",
+      "year": 2027,
+      "deadline": "2026-07-09 23:59:00",
+      "zone": "AoE",
+      "link": "https://popl27.sigplan.org/dates",
+      "round": "POPL",
+      "notification": "2026-10-05"
+    },
+    {
+      "id": "journals/pacmpl",
+      "year": 2027,
+      "deadline": "2026-10-14",
+      "zone": "AoE",
+      "link": "https://2027.splashcon.org/dates",
+      "round": "OOPSLA R1",
+      "notification": "2026-12-18"
+    },
+    {
+      "id": "journals/pacmpl",
+      "year": 2027,
+      "deadline": "2026-11-12 23:59:00",
+      "zone": "AoE",
+      "link": "https://pldi27.sigplan.org/dates",
+      "round": "PLDI",
+      "notification": "2027-03-04"
+    },
+    {
+      "id": "journals/pacmpl",
+      "year": 2027,
+      "deadline": "2027-02-25",
+      "zone": "AoE",
+      "link": "https://icfp27.sigplan.org/track/icfp-2027-icfp-papers",
+      "round": "ICFP",
+      "notification": "2027-04-19"
+    },
+    {
+      "id": "journals/pacmpl",
+      "year": 2027,
+      "deadline": "2027-04-07",
+      "zone": "AoE",
+      "link": "https://2027.splashcon.org/dates",
+      "round": "OOPSLA R2",
+      "notification": "2027-07-02"
+    },
+    {
+      "id": "journals/percom",
+      "year": 2026,
+      "deadline": "2026-05-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/15741192",
+      "round": "SI · ICDCN 2026 (extensions)"
+    },
+    {
+      "id": "journals/ppna",
+      "year": 2027,
+      "deadline": "2027-01-30",
+      "zone": "",
+      "link": "https://link.springer.com/collections/eigjgiefii",
+      "round": "SI · P2P performance trade-offs"
+    },
+    {
+      "id": "journals/ppna",
+      "year": 2027,
+      "deadline": "2027-02-26",
+      "zone": "",
+      "link": "https://link.springer.com/collections/ggjbfiddca",
+      "round": "SI · Trustworthy P2P architectures"
+    },
+    {
+      "id": "journals/pr",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/334009/agentic-ai-for-pattern-recognition",
+      "round": "SI · Agentic AI for recognition"
+    },
+    {
+      "id": "journals/pr",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/336704/world-modeling-for-dynamic-video-understanding",
+      "round": "SI · Dynamic video world models"
+    },
+    {
+      "id": "journals/pr",
+      "year": 2027,
+      "deadline": "2027-03-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/332578/multimodal-representation-learning-based-on-vision-foundation-models",
+      "round": "SI · Multimodal learning with vision models"
+    },
+    {
+      "id": "journals/prl",
+      "year": 2027,
+      "deadline": "2027-03-20",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/pattern-recognition-letters",
+      "round": "SI · CIARP 29"
+    },
+    {
+      "id": "journals/prl",
+      "year": 2027,
+      "deadline": "2027-03-30",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/pattern-recognition-letters",
+      "round": "SI · Intelligent systems and pattern recognition"
+    },
+    {
+      "id": "journals/prl",
+      "year": 2027,
+      "deadline": "2027-04-20",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/pattern-recognition-letters",
+      "round": "SI · DICTA (extensions)"
+    },
+    {
+      "id": "journals/re",
+      "year": 2027,
+      "deadline": "2027-03-15",
+      "zone": "",
+      "link": "https://link.springer.com/collections/jdchajghba",
+      "round": "SI · Requirements for AI-powered software"
+    },
+    {
+      "id": "journals/rts",
+      "year": 2027,
+      "deadline": "2027-01-15",
+      "zone": "",
+      "link": "https://link.springer.com/collections/jhcijacdgf",
+      "round": "SI · Real-time resource management"
+    },
+    {
+      "id": "journals/rts",
+      "year": 2027,
+      "deadline": "2027-06-07",
+      "zone": "",
+      "link": "https://link.springer.com/collections/bcefbjdhhc",
+      "round": "SI · Formal methods for real-time systems"
+    },
+    {
+      "id": "journals/sigpro",
+      "year": 2026,
+      "deadline": "2026-12-15",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/journal/signal-processing",
+      "round": "SI · Beneficial noise processing"
+    },
+    {
+      "id": "journals/sosym",
+      "year": 2027,
+      "deadline": "2027-03-30",
+      "zone": "",
+      "link": "https://link.springer.com/collections/ihbdeejdie",
+      "round": "SI · Human factors in modeling",
+      "abstract": "2027-03-01",
+      "notification": "2027-06-30"
+    },
+    {
+      "id": "journals/sosym",
+      "year": 2027,
+      "deadline": "2027-05-01",
+      "zone": "",
+      "link": "https://link.springer.com/collections/egijhggiib",
+      "round": "SI · Model-driven security and adaptability"
+    },
+    {
+      "id": "journals/spic",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/335613/extreme-super-resolution-pushing-the-boundaries-of-image-and-video-enhancement",
+      "round": "SI · Extreme super-resolution"
+    },
+    {
+      "id": "journals/spic",
+      "year": 2027,
+      "deadline": "2027-06-01",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/special-issue/340069/visual-signal-processing-and-communication-for-embodied-intelligence",
+      "round": "SI · Embodied visual signal processing"
+    },
+    {
+      "id": "journals/sqj",
+      "year": 2027,
+      "deadline": "2027-01-15",
+      "zone": "",
+      "link": "https://link.springer.com/collections/fhbcieibih",
+      "round": "SI · AI for software testing"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-01-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 01"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-02-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 02"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-03-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 03"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-04-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 04"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-05-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 05"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-06-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 06"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-07-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 07"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-08-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 08"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-09-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 09"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-10-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 10"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-11-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 11"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2026,
+      "deadline": "2026-12-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 12"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-01-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 01"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-02-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 02"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-03-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 03"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-04-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 04"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-05-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 05"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-06-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 06"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-07-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 07"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-08-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 08"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-09-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 09"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-10-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 10"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-11-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 11"
+    },
+    {
+      "id": "journals/tacl",
+      "year": 2027,
+      "deadline": "2027-12-01 23:59:00",
+      "zone": "UTC-10",
+      "link": "https://transacl.org/index.php/tacl/about/submissions",
+      "round": "Monthly cycle · 12"
+    },
+    {
+      "id": "journals/tase",
+      "year": 2027,
+      "deadline": "2027-03-01",
+      "zone": "",
+      "link": "https://www.ieee-ras.org/wp-content/uploads/2026/11/CFP-final-Agentic-Intelligence-for-Automation.pdf",
+      "round": "SI · Agentic intelligence for automation",
+      "notification": "2027-06-01"
+    },
+    {
+      "id": "journals/tbd",
+      "year": 2025,
+      "deadline": "2025-12-31",
+      "zone": "",
+      "link": "https://www.computer.org/digital-library/journals/tbd/cfp-multi-modal-language-learning",
+      "round": "SI · Multimodal language representations",
+      "notification": "2026-03-31"
+    },
+    {
+      "id": "journals/tciaig",
+      "year": 2026,
+      "deadline": "2026-11-30",
+      "zone": "",
+      "link": "https://www.transactions.games/special-issue/special-issue-on-responsible-and-human-centered-ai-in-games-from-autonomy-to-accountability",
+      "round": "SI · Responsible and human-centered game AI",
+      "notification": "2027-04-30"
+    },
+    {
+      "id": "journals/tcss",
+      "year": 2026,
+      "deadline": "2026-11-10",
+      "zone": "",
+      "link": "https://www.ieeesmc.org/publications/transactions-on-computational-social-systems/call-for-papers-and-special-issues/",
+      "round": "SI · Cyber-physical-social intelligence",
+      "notification": "2027-01-15"
+    },
+    {
+      "id": "journals/tcss",
+      "year": 2026,
+      "deadline": "2026-12-15",
+      "zone": "",
+      "link": "https://www.ieeesmc.org/publications/transactions-on-computational-social-systems/call-for-papers-and-special-issues/",
+      "round": "SI · Social data and mobile networks",
+      "notification": "2027-02-15"
+    },
+    {
+      "id": "journals/tcss",
+      "year": 2027,
+      "deadline": "2027-02-28",
+      "zone": "",
+      "link": "https://www.ieeesmc.org/wp-content/uploads/2026/12/CFP_SI_Recent-Advancements-in-Responsible-and-Ethical-AI-Frameworks.pdf",
+      "round": "SI · Responsible AI frameworks",
+      "notification": "2027-04-15"
+    },
+    {
+      "id": "journals/tcsv",
+      "year": 2027,
+      "deadline": "2027-01-24",
+      "zone": "",
+      "link": "https://ieee-cas.org/files/ieeecass/2026-12/tcsvt-special-section-7-1.pdf",
+      "round": "SI · AV2 video coding",
+      "notification": "2027-04-11"
+    },
+    {
+      "id": "journals/telo",
+      "year": 2027,
+      "deadline": "2027-01-01",
+      "zone": "",
+      "link": "https://dmatheorynet.blogspot.com/2026/12/dmanet-cfp-acm-telo-special-issue-on.html?m=0",
+      "round": "SI · Coevolution and learning",
+      "notification": "2027-03-01"
+    },
+    {
+      "id": "journals/thri",
+      "year": 2025,
+      "deadline": "2025-12-01",
+      "zone": "",
+      "link": "https://www.linkedin.com/posts/hatice-gunes-05ab628_thri-acm-cfp-udref-hripdf-activity-7368668362886905856-yKQs",
+      "round": "SI · Human–robot interaction error recovery"
+    },
+    {
+      "id": "journals/tiis",
+      "year": 2025,
+      "deadline": "2025-07-01",
+      "zone": "",
+      "link": "https://list.lrec-conf.org/mailman3/hyperkitty/list/corpora%40list.elra.info/2025/3/?page=16",
+      "round": "SI · Interactive intelligence surveys (prior expression of interest required)",
+      "notification": "2025-08-15"
+    },
+    {
+      "id": "journals/tist",
+      "year": 2025,
+      "deadline": "2025-12-01",
+      "zone": "",
+      "link": "https://lists.w3.org/Archives/Public/semantic-web/2025Sep/0003.html",
+      "round": "SI · Interactive storytelling"
+    },
+    {
+      "id": "journals/titb",
+      "year": 2026,
+      "deadline": "2026-10-31",
+      "zone": "",
+      "link": "https://www.linkedin.com/posts/ieeeembs_call-for-papers-ieee-journal-of-biomedical-activity-7475576245062336512-1BCV",
+      "round": "SI · Multimodal LLMs in healthcare",
+      "notification": "2026-12-05"
+    },
+    {
+      "id": "journals/tjs",
+      "year": 2027,
+      "deadline": "2027-01-31",
+      "zone": "",
+      "link": "https://link.springer.com/collections/efiiighejj",
+      "round": "SI · Heterogeneous HPC devices"
+    },
+    {
+      "id": "journals/tjs",
+      "year": 2027,
+      "deadline": "2027-03-15",
+      "zone": "",
+      "link": "https://link.springer.com/collections/hdhbfedjfa",
+      "round": "SI · PDSEC 2026 (extensions)"
+    },
+    {
+      "id": "journals/tjs",
+      "year": 2027,
+      "deadline": "2027-06-01",
+      "zone": "",
+      "link": "https://link.springer.com/collections/eahehijhdf",
+      "round": "SI · Non-terrestrial networks"
+    },
+    {
+      "id": "journals/tkde",
+      "year": 2027,
+      "deadline": "2027-01-11",
+      "zone": "",
+      "link": "https://www.computer.org/digital-library/journals/tk/cfp-agentic-data-engineering",
+      "round": "SI · Agentic data engineering",
+      "notification": "2027-02-28"
+    },
+    {
+      "id": "journals/tnsm",
+      "year": 2025,
+      "deadline": "2025-09-30",
+      "zone": "",
+      "link": "https://www.comsoc.org/publications/journals/ieee-tnsm/cfp/defense-depth-data-and-model-security-next-generation",
+      "round": "SI · Defense in depth for next-generation networks",
+      "notification": "2025-11-30"
+    },
+    {
+      "id": "journals/tors",
+      "year": 2027,
+      "deadline": "2027-03-01",
+      "zone": "",
+      "link": "https://recommender-systems.com/wp-content/uploads/2026/10/tors-recommender-Systems-inIndustry-New-Challenges-2027.pdf",
+      "round": "SI · Recommender systems in industry",
+      "notification": "2027-06-01"
+    },
+    {
+      "id": "journals/tplp",
+      "year": 2026,
+      "deadline": "2026-02-07",
+      "zone": "",
+      "link": "https://www.semsys.aau.at/events/iclp2026/content/0-callforpapers.html",
+      "round": "ICLP 2026 · TPLP journal track",
+      "notification": "2026-03-12"
+    },
+    {
+      "id": "journals/tr",
+      "year": 2026,
+      "deadline": "2026-06-30",
+      "zone": "",
+      "link": "https://www.linkedin.com/posts/rs-true-ai-initiative_cfp-activity-7434705694752231424-mxMT",
+      "round": "SI · Trustworthy and reliable AI",
+      "notification": "2026-09-30"
+    },
+    {
+      "id": "journals/tr",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.linkedin.com/posts/wei-chang-yeh-b9040636_call-for-papers-we-are-pleased-to-announce-activity-7437871960774189057-GAmh",
+      "round": "SI · Reliability of robotics and AI"
+    },
+    {
+      "id": "journals/vrih",
+      "year": 2026,
+      "deadline": "2026-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/20965796",
+      "round": "SI · Embodied intelligence"
+    },
+    {
+      "id": "journals/vrih",
+      "year": 2027,
+      "deadline": "2027-12-31",
+      "zone": "",
+      "link": "https://www.sciencedirect.com/science/journal/20965796",
+      "round": "SI · Beyond tangible interaction"
+    }
+  ],
+  "info": {
+    "journals/aamas": {
+      "link": "https://link.springer.com/collections/abcegacgha"
+    },
+    "journals/acta": {
+      "link": "https://link.springer.com/collections/dbjhdbfcce",
+      "submissionLink": "https://link.springer.com/journal/236",
+      "review": "Springer 公布的投稿至首次决定中位数为 11 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 11 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/adhoc": {
+      "link": "https://www.sciencedirect.com/journal/ad-hoc-networks/",
+      "review": "出版方统计，投稿至首次决定 3 天，投稿至外审后决定 49 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (3 days) and to decision after review (49 days). First decisions may include desk screening."
+    },
+    "journals/aei": {
+      "link": "https://www.sciencedirect.com/journal/advanced-engineering-informatics",
+      "review": "出版方统计，投稿到首次决定 4 天，投稿到外审后决定 49 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (4 days) and to decision after review (49 days)."
+    },
+    "journals/ai": {
+      "link": "https://www.sciencedirect.com/journal/artificial-intelligence",
+      "review": "出版方统计，投稿到首次决定 6 天，投稿到外审后决定 172 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (6 days) and to decision after review (172 days)."
+    },
+    "journals/alife": {
+      "link": "https://direct.mit.edu/artl"
+    },
+    "journals/apal": {
+      "link": "https://www.sciencedirect.com/journal/annals-of-pure-and-applied-logic",
+      "review": "出版方统计，投稿至首次决定 12 天，投稿至外审后决定 224 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (12 days) and to decision after review (224 days). First decisions may include desk screening."
+    },
+    "journals/apin": {
+      "link": "https://link.springer.com/collections/ibeeaahafa",
+      "submissionLink": "https://link.springer.com/journal/10489",
+      "review": "Springer 公布的投稿至首次决定中位数为 45 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 45 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/artmed": {
+      "link": "https://www.sciencedirect.com/journal/artificial-intelligence-in-medicine/about/call-for-papers",
+      "review": "出版方统计，投稿至首次决定 12 天，投稿至外审后决定 147 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (12 days) and to decision after review (147 days). First decisions may include desk screening."
+    },
+    "journals/ase": {
+      "link": "https://link.springer.com/collections/bhffibbfhh",
+      "review": "出版方统计，期刊投稿至首次决定中位数 16 天，含编辑初筛。",
+      "reviewEn": "Publisher median of 16 days from submission to first decision, including editorial screening."
+    },
+    "journals/bcra": {
+      "link": "https://www.sciencedirect.com/journal/blockchain-research-and-applications/about/insights",
+      "review": "出版方统计，投稿至外审后决定 91 天。",
+      "reviewEn": "Publisher metric of 91 days from submission to decision after review."
+    },
+    "journals/behaviourIT": {
+      "link": "https://www.tandfonline.com/journals/tbit20/about-this-journal",
+      "review": "出版方公布的平均用时，投稿至首次决定 10 天，投稿至首次外审后决定 75 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher averages from submission to first decision (10 days) and to first decision after review (75 days). First decisions may include desk screening."
+    },
+    "journals/bib": {
+      "link": "https://academic.oup.com/bib/pages/About",
+      "review": "出版方 2025 年统计，投稿至首次决定中位数 8 天，含编辑初筛。",
+      "reviewEn": "2025 publisher median of 8 days from submission to first decision, including editorial screening."
+    },
+    "journals/bioinformatics": {
+      "link": "https://academic.oup.com/BIOINFORMATICS/pages/About",
+      "review": "出版方 2025 年统计，投稿至首次决定中位数 23 天，含编辑初筛。",
+      "reviewEn": "2025 publisher median of 23 days from submission to first decision, including editorial screening."
+    },
+    "journals/bmcbi": {
+      "link": "https://link.springer.com/collections/bfcadhggec",
+      "submissionLink": "https://link.springer.com/journal/12859",
+      "review": "Springer 公布的投稿至首次决定中位数为 5 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 5 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/cad": {
+      "link": "https://www.sciencedirect.com/journal/computer-aided-design",
+      "review": "出版方统计，投稿到首次决定 4 天，投稿到外审后决定 63 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (4 days) and to decision after review (63 days)."
+    },
+    "journals/cagd": {
+      "link": "https://www.sciencedirect.com/journal/computer-aided-geometric-design",
+      "review": "出版方统计，投稿到首次决定 4 天，投稿到外审后决定 54 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (4 days) and to decision after review (54 days)."
+    },
+    "journals/cas": {
+      "link": "https://www.tandfonline.com/action/journalInformation?journalCode=ucbs20&show=instructions",
+      "review": "出版方公布的平均用时，投稿至首次决定 2 天，投稿至首次外审后决定 90 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher averages from submission to first decision (2 days) and to first decision after review (90 days). First decisions may include desk screening."
+    },
+    "journals/ccfthpc": {
+      "link": "https://link.springer.com/collections/geghdbjhfa",
+      "submissionLink": "https://link.springer.com/journal/42514",
+      "review": "Springer 公布的投稿至首次决定中位数为 20 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 20 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/cg": {
+      "link": "https://www.sciencedirect.com/journal/computers-and-graphics",
+      "review": "出版方统计，投稿至首次决定 1 天，投稿至外审后决定 42 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (1 days) and to decision after review (42 days). First decisions may include desk screening."
+    },
+    "journals/cgf": {
+      "link": "https://diglib.eg.org/server/api/core/bitstreams/e9861afc-0fc0-432a-9ce1-8815a26ccfbe/content#page=2",
+      "review": "历史参考，2024 年社论回顾一位主编 2020–2023 年经手稿件，完整外审至决定的周期中位数约 64 天。",
+      "reviewEn": "Historical reference from a 2024 editorial. One editor reported a median full-review cycle of about 64 days for papers handled in 2020–2023."
+    },
+    "journals/ci": {
+      "link": "https://onlinelibrary.wiley.com/journal/14678640",
+      "review": "Wiley 公布的投稿至首次决定中位数为 36 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 36 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/cl": {
+      "link": "https://www.sciencedirect.com/journal/computer-languages-systems-and-structures",
+      "closed": true
+    },
+    "journals/clsr": {
+      "link": "https://www.sciencedirect.com/journal/computer-law-and-security-review",
+      "review": "出版方统计，投稿至首次决定 3 天，投稿至外审后决定 105 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (3 days) and to decision after review (105 days). First decisions may include desk screening."
+    },
+    "journals/cn": {
+      "link": "https://www.sciencedirect.com/journal/computer-networks",
+      "review": "出版方统计，投稿到首次决定 5 天，投稿到外审后决定 78 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (5 days) and to decision after review (78 days)."
+    },
+    "journals/cognition": {
+      "link": "https://www.sciencedirect.com/journal/cognition",
+      "review": "出版方统计，投稿到首次决定 7 天，投稿到外审后决定 75 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (7 days) and to decision after review (75 days)."
+    },
+    "journals/comcom": {
+      "link": "https://www.sciencedirect.com/journal/computer-communications",
+      "review": "出版方统计，投稿至首次决定 2 天，投稿至外审后决定 80 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (2 days) and to decision after review (80 days). First decisions may include desk screening."
+    },
+    "journals/comgeo": {
+      "link": "https://www.sciencedirect.com/journal/computational-geometry/",
+      "review": "出版方统计，投稿至首次决定 8 天，投稿至外审后决定 197 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (8 days) and to decision after review (197 days). First decisions may include desk screening."
+    },
+    "journals/compsec": {
+      "link": "https://www.sciencedirect.com/journal/computers-and-security/about/insights",
+      "review": "出版方统计，投稿到首次决定 2 天，投稿到外审后决定 56 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (2 days) and to decision after review (56 days)."
+    },
+    "journals/concurrency": {
+      "link": "https://onlinelibrary.wiley.com/journal/15320634",
+      "review": "Wiley 公布的投稿至首次决定中位数为 4 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 4 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/connection": {
+      "link": "https://www.tandfonline.com/action/journalInformation?journalCode=ccos20&show=instructions",
+      "review": "出版方公布的平均用时，投稿至首次决定 19 天，投稿至首次外审后决定 53 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher averages from submission to first decision (19 days) and to first decision after review (53 days). First decisions may include desk screening."
+    },
+    "journals/csl": {
+      "link": "https://www.sciencedirect.com/journal/computer-speech-and-language/about/insights",
+      "review": "出版方统计，投稿至首次决定 3 天，投稿至外审后决定 115 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (3 days) and to decision after review (115 days). First decisions may include desk screening."
+    },
+    "journals/cvgip": {
+      "link": "https://www.sciencedirect.com/journal/graphical-models",
+      "review": "出版方统计，投稿至首次决定 3 天，投稿至外审后决定 43 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (3 days) and to decision after review (43 days). First decisions may include desk screening."
+    },
+    "journals/cviu": {
+      "link": "https://www.sciencedirect.com/journal/computer-vision-and-image-understanding",
+      "review": "出版方统计，投稿到首次决定 7 天，投稿到外审后决定 94 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (7 days) and to decision after review (94 days)."
+    },
+    "journals/dam": {
+      "link": "https://www.sciencedirect.com/journal/discrete-applied-mathematics",
+      "review": "出版方统计，投稿至首次决定 19 天，投稿至外审后决定 165 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (19 days) and to decision after review (165 days). First decisions may include desk screening."
+    },
+    "journals/datamine": {
+      "link": "https://ecmlpkdd.org/2027/submissions-journal-track/",
+      "review": "仅 ECML PKDD 2027 期刊轨，目标为投稿后约 8 周首轮决定。按名额提前关闭，须完成两处提交。",
+      "reviewEn": "ECML PKDD 2027 journal track only. The first decision target is about 8 weeks after submission. Intake is capped and two submissions are required."
+    },
+    "journals/dc": {
+      "link": "https://link.springer.com/collections/ggeedhejeh",
+      "submissionLink": "https://link.springer.com/journal/446",
+      "review": "Springer 公布的投稿至首次决定中位数为 6 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 6 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/dcc": {
+      "link": "https://link.springer.com/collections/fdhecdaaeh"
+    },
+    "journals/dcg": {
+      "link": "https://link.springer.com/collections/ficajceiaj",
+      "submissionLink": "https://link.springer.com/journal/454",
+      "review": "Springer 公布的投稿至首次决定中位数为 19 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 19 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/distribledger": {
+      "link": "https://dl.acm.org/journal/dlt"
+    },
+    "journals/dke": {
+      "link": "https://www.sciencedirect.com/journal/data-and-knowledge-engineering/about/insights",
+      "review": "出版方统计，投稿到首次决定 9 天，投稿到外审后决定 123 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (9 days) and to decision after review (123 days)."
+    },
+    "journals/dpd": {
+      "link": "https://link.springer.com/collections/dacdgggjcb",
+      "submissionLink": "https://link.springer.com/journal/10619",
+      "review": "Springer 公布的投稿至首次决定中位数为 18 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 18 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/dss": {
+      "link": "https://www.sciencedirect.com/journal/decision-support-systems",
+      "review": "出版方统计，投稿至首次决定 2 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (2 days). First decisions may include desk screening."
+    },
+    "journals/eaai": {
+      "link": "https://www.sciencedirect.com/journal/engineering-applications-of-artificial-intelligence",
+      "review": "出版方统计，投稿至首次决定 27 天，投稿至外审后决定 85 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (27 days) and to decision after review (85 days). First decisions may include desk screening."
+    },
+    "journals/eitee": {
+      "link": "https://www.academax.com/FITEE/submission-guidelines",
+      "review": "该刊于 2026 年 1 月由 FITEE 更名为 EITEE。原刊名下的投稿指南写明，通常在投稿后 2–3 个月收到首轮审稿意见，供历史参考。",
+      "reviewEn": "FITEE became EITEE in January 2026. The guidelines under its former title estimated 2–3 months from submission to the first reviewer comments. Historical guidance only."
+    },
+    "journals/ejisec": {
+      "link": "https://link.springer.com/collections/fdjbaifjbh",
+      "submissionLink": "https://link.springer.com/journal/13635",
+      "review": "Springer 公布的投稿至首次决定中位数为 23 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 23 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/es": {
+      "link": "https://onlinelibrary.wiley.com/journal/14680394",
+      "review": "Wiley 公布的投稿至首次决定中位数为 3 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 3 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/ese": {
+      "link": "https://link.springer.com/collections/jicahjcieb"
+    },
+    "journals/eswa": {
+      "link": "https://www.sciencedirect.com/journal/expert-systems-with-applications",
+      "review": "出版方统计，投稿至首次决定 5 天，投稿至外审后决定 62 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (5 days) and to decision after review (62 days). First decisions may include desk screening."
+    },
+    "journals/et": {
+      "link": "https://link.springer.com/journal/10836"
+    },
+    "journals/fcsc": {
+      "link": "https://link.springer.com/collections/aigcjbhgia"
+    },
+    "journals/fgcs": {
+      "link": "https://www.sciencedirect.com/journal/future-generation-computer-systems",
+      "review": "出版方统计，投稿至首次决定 3 天，投稿至外审后决定 72 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (3 days) and to decision after review (72 days). First decisions may include desk screening."
+    },
+    "journals/fss": {
+      "link": "https://www.sciencedirect.com/journal/fuzzy-sets-and-systems"
+    },
+    "journals/fuin": {
+      "link": "https://fi.episciences.org/"
+    },
+    "journals/gis": {
+      "link": "https://www.tandfonline.com/journals/tgis20/about-this-journal",
+      "review": "出版方公布的平均用时，投稿至首次决定 1 天，投稿至首次外审后决定 63 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher averages from submission to first decision (1 days) and to first decision after review (63 days). First decisions may include desk screening."
+    },
+    "journals/grid": {
+      "link": "https://link.springer.com/collections/ehbafdafjd",
+      "submissionLink": "https://link.springer.com/journal/10723",
+      "review": "Springer 公布的投稿至首次决定中位数为 3 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 3 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/hcc": {
+      "link": "https://www.sciencedirect.com/journal/high-confidence-computing"
+    },
+    "journals/health": {
+      "link": "https://www.hcihealth.org/acm-health-special-section",
+      "review": "以人为中心的医疗计算专栏每轮评审通常约 3 个月，常需多轮修改。",
+      "reviewEn": "The human-centered computing in healthcare section reports about three months per round, often with multiple revisions.",
+      "submissionLink": "https://dl.acm.org/journal/health"
+    },
+    "journals/iam": {
+      "link": "https://www.sciencedirect.com/journal/information-and-management",
+      "review": "出版方统计，投稿至首次决定 54 天，投稿至外审后决定 117 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (54 days) and to decision after review (117 days). First decisions may include desk screening."
+    },
+    "journals/iandc": {
+      "link": "https://www.sciencedirect.com/journal/information-and-computation",
+      "review": "出版方统计，投稿到首次决定 5 天，投稿到外审后决定 146 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (5 days) and to decision after review (146 days)."
+    },
+    "journals/ida": {
+      "link": "https://journals.sagepub.com/page/ida/call-for-papers"
+    },
+    "journals/iet-com": {
+      "link": "https://onlinelibrary.wiley.com/journal/17518636",
+      "review": "Wiley 公布的投稿至首次决定中位数为 47 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 47 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/iet-cvi": {
+      "link": "https://onlinelibrary.wiley.com/journal/17519640",
+      "review": "Wiley 公布的投稿至首次决定中位数为 6 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 6 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/iet-ifs": {
+      "link": "https://onlinelibrary.wiley.com/journal/17518717",
+      "review": "Wiley 公布的投稿至首次决定中位数为 70 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 70 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/iet-ipr": {
+      "link": "https://onlinelibrary.wiley.com/journal/17519667",
+      "review": "Wiley 公布的投稿至首次决定中位数为 38 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 38 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/iet-its": {
+      "link": "https://onlinelibrary.wiley.com/journal/17519578",
+      "review": "Wiley 公布的投稿至首次决定中位数为 77 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 77 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/iet-spr": {
+      "link": "https://onlinelibrary.wiley.com/journal/ietsp",
+      "review": "Wiley 公布的投稿至首次决定中位数为 63 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 63 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/ijar": {
+      "link": "https://www.sciencedirect.com/journal/international-journal-of-approximate-reasoning/about/insights",
+      "review": "出版方统计，投稿到首次决定 1 天，投稿到外审后决定 62 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (1 day) and to decision after review (62 days)."
+    },
+    "journals/ijcia": {
+      "link": "https://www.worldscientific.com/worldscinet/ijcia"
+    },
+    "journals/ijcis": {
+      "link": "https://www.worldscientific.com/worldscinet/ijcis"
+    },
+    "journals/ijcv": {
+      "link": "https://link.springer.com/collections/dahdaeecji"
+    },
+    "journals/ijdar": {
+      "link": "https://link.springer.com/collections/aidbjgaedd",
+      "submissionLink": "https://link.springer.com/journal/10032",
+      "review": "Springer 公布的投稿至首次决定中位数为 7 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 7 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/ijics": {
+      "link": "https://www.inderscience.com/jhome.php?jcode=ijics"
+    },
+    "journals/ijis": {
+      "link": "https://onlinelibrary.wiley.com/journal/ijis",
+      "review": "Wiley 公布的投稿至首次决定中位数为 32 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 32 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/ijisp": {
+      "link": "https://www.igi-global.com/journal/international-journal-information-security-privacy/1096"
+    },
+    "journals/ijkm": {
+      "link": "https://www.igi-global.com/journal/international-journal-knowledge-management/1083"
+    },
+    "journals/ijmms": {
+      "link": "https://www.sciencedirect.com/journal/international-journal-of-human-computer-studies",
+      "review": "出版方统计，投稿到首次决定 25 天，投稿到外审后决定 116 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (25 days) and to decision after review (116 days)."
+    },
+    "journals/ijns": {
+      "link": "https://www.worldscientific.com/worldscinet/ijns"
+    },
+    "journals/ijon": {
+      "link": "https://www.sciencedirect.com/journal/neurocomputing",
+      "review": "出版方统计，投稿至首次决定 8 天，投稿至外审后决定 62 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (8 days) and to decision after review (62 days). First decisions may include desk screening."
+    },
+    "journals/ijprai": {
+      "link": "https://www.worldscientific.com/page/ijprai/submission-guidelines"
+    },
+    "journals/ijseke": {
+      "link": "https://www.worldscientific.com/worldscinet/ijseke"
+    },
+    "journals/ijswis": {
+      "link": "https://www.igi-global.com/journal/international-journal-semantic-web-information/1092"
+    },
+    "journals/ijufks": {
+      "link": "https://www.worldscientific.com/worldscinet/ijufks"
+    },
+    "journals/imcs": {
+      "link": "https://www.emeraldgrouppublishing.com/journal/ics",
+      "review": "出版方统计，2024 年 4 月至 2025 年 3 月投稿的稿件，投稿至首次决定为 23 天。",
+      "reviewEn": "The publisher reports 23 days from submission to first decision for manuscripts submitted from April 2024 to March 2025."
+    },
+    "journals/infsof": {
+      "link": "https://www.sciencedirect.com/journal/information-and-software-technology",
+      "review": "出版方统计，投稿到首次决定 7 天，投稿到外审后决定 85 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (7 days) and to decision after review (85 days)."
+    },
+    "journals/integration": {
+      "link": "https://www.sciencedirect.com/journal/integration",
+      "review": "出版方统计，投稿至首次决定 17 天，投稿至外审后决定 74 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (17 days) and to decision after review (74 days). First decisions may include desk screening."
+    },
+    "journals/iotj": {
+      "link": "https://ieee-iotj.org/wp-content/uploads/2026/07/Causal_AI_Counterfactual.pdf",
+      "review": "因专刊而异。例如自主物联网因果 AI 专刊 2027 年 1 月 15 日截稿，首轮评审计划 3 月 1 日完成。",
+      "reviewEn": "Schedules vary by issue. The causal AI issue lists a January 15, 2027 deadline and March 1 as the due date for first reviews.",
+      "submissionLink": "https://ieee-iotj.org/special-issues/"
+    },
+    "journals/ipl": {
+      "link": "https://www.sciencedirect.com/journal/information-processing-letters",
+      "review": "出版方统计，投稿至首次决定 2 天，投稿至外审后决定 94 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (2 days) and to decision after review (94 days). First decisions may include desk screening."
+    },
+    "journals/ipm": {
+      "link": "https://www.sciencedirect.com/journal/information-processing-and-management",
+      "review": "出版方统计，投稿到首次决定 2 天，投稿到外审后决定 61 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (2 days) and to decision after review (61 days)."
+    },
+    "journals/ir": {
+      "link": "https://link.springer.com/collections/cjaagahadb",
+      "submissionLink": "https://link.springer.com/journal/10791",
+      "review": "Springer 公布的投稿至首次决定中位数为 22 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 22 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/is": {
+      "link": "https://www.sciencedirect.com/journal/information-systems",
+      "review": "出版方统计，投稿到首次决定 5 天，投稿到外审后决定 129 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (5 days) and to decision after review (129 days)."
+    },
+    "journals/isci": {
+      "link": "https://www.sciencedirect.com/journal/information-sciences",
+      "review": "出版方统计，投稿到首次决定 2 天，投稿到外审后决定 62 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (2 days) and to decision after review (62 days)."
+    },
+    "journals/istr": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-information-security-and-applications",
+      "review": "出版方统计，投稿至首次决定 3 天，投稿至外审后决定 64 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (3 days) and to decision after review (64 days). First decisions may include desk screening."
+    },
+    "journals/ivc": {
+      "link": "https://www.sciencedirect.com/journal/image-and-vision-computing",
+      "review": "出版方统计，投稿至首次决定 16 天，投稿至外审后决定 88 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (16 days) and to decision after review (88 days). First decisions may include desk screening."
+    },
+    "journals/jats": {
+      "link": "https://dl.acm.org/journal/jats"
+    },
+    "journals/jbi": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-biomedical-informatics",
+      "review": "出版方统计，投稿至首次决定 2 天，投稿至外审后决定 49 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (2 days) and to decision after review (49 days). First decisions may include desk screening."
+    },
+    "journals/jc": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-complexity"
+    },
+    "journals/jcis": {
+      "link": "https://www.tandfonline.com/journals/ucis20/about-this-journal",
+      "review": "出版方公布的平均用时，投稿至首次决定 44 天，投稿至首次外审后决定 64 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher averages from submission to first decision (44 days) and to first decision after review (64 days). First decisions may include desk screening."
+    },
+    "journals/jcss": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-computer-and-system-sciences",
+      "review": "出版方统计，投稿到首次决定 6 天，投稿到外审后决定 235 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (6 days) and to decision after review (235 days)."
+    },
+    "journals/jdm": {
+      "link": "https://www.igi-global.com/journal/journal-database-management-jdm/1072"
+    },
+    "journals/jeric": {
+      "link": "https://github.com/acm-toce/documentation/wiki/Reviewer-Guidelines",
+      "review": "按月送审。每月 1 日前（AoE）须符合格式和匿名要求，并完成 Reciprocal Reviews 所需积分支付。日历标注前一天的最后时刻。编辑部目标为起算日后 90 天内决定，审稿人接受邀请后有 30 天评阅。",
+      "reviewEn": "Monthly review. Complete formatting, anonymization and Reciprocal Reviews payment before the first of the month (AoE). Dates mark the preceding day. The decision target is 90 days from the first, with 30 days for reviewers after accepting.",
+      "submissionLink": "https://github.com/acm-toce/documentation/wiki/How-are-submissions-reviewed%3F"
+    },
+    "journals/jetai": {
+      "link": "https://www.tandfonline.com/journals/teta20/about-this-journal",
+      "review": "出版方公布的平均用时，投稿至首次决定 9 天，投稿至首次外审后决定 107 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher averages from submission to first decision (9 days) and to first decision after review (107 days). First decisions may include desk screening."
+    },
+    "journals/jetc": {
+      "link": "https://dl.acm.org/journal/jetc"
+    },
+    "journals/jgim": {
+      "link": "https://www.tandfonline.com/journals/ugit20/about-this-journal",
+      "review": "出版方公布的平均用时，投稿至首次决定 36 天，投稿至首次外审后决定 294 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher averages from submission to first decision (36 days) and to first decision after review (294 days). First decisions may include desk screening."
+    },
+    "journals/jiis": {
+      "link": "https://link.springer.com/collections/ehffgiaeie",
+      "submissionLink": "https://link.springer.com/journal/10844",
+      "review": "Springer 公布的投稿至首次决定中位数为 5 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 5 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/jlap": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-logical-and-algebraic-methods-in-programming",
+      "review": "出版方统计，投稿至首次决定 1 天，投稿至外审后决定 121 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (1 days) and to decision after review (121 days). First decisions may include desk screening."
+    },
+    "journals/jmlr": {
+      "link": "https://jmlr.org/faq.html",
+      "review": "期刊 FAQ 给出的平均决定时间约 3 个月。",
+      "reviewEn": "The journal FAQ reports an average of about 3 months to decision.",
+      "rolling": true
+    },
+    "journals/jnca": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-network-and-computer-applications/about/insights",
+      "review": "出版方统计，投稿至首次决定 11 天，投稿至外审后决定 88 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (11 days) and to decision after review (88 days). First decisions may include desk screening."
+    },
+    "journals/jpdc": {
+      "link": "https://www.sciencedirect.com/science/journal/07437315",
+      "review": "出版方统计，投稿到首次决定 25 天，投稿到外审后决定 162 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (25 days) and to decision after review (162 days)."
+    },
+    "journals/jsa": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-systems-architecture",
+      "review": "出版方统计，投稿到首次决定 1 天，投稿到外审后决定 43 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (1 day) and to decision after review (43 days)."
+    },
+    "journals/jsac": {
+      "link": "https://www.comsoc.org/publications/journals/ieee-jsac/cfp/next-generation-underwater-acoustic-communication-systems",
+      "review": "水下声通信专题计划于 2027 年 7 月首轮通知、10 月最终通知。",
+      "reviewEn": "The underwater acoustics call targets July 2027 for first decisions and October 2027 for final decisions."
+    },
+    "journals/jsc": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-symbolic-computation",
+      "review": "出版方统计，投稿到首次决定 14 天，投稿到外审后决定 139 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (14 days) and to decision after review (139 days)."
+    },
+    "journals/jsis": {
+      "link": "https://www.sciencedirect.com/journal/the-journal-of-strategic-information-systems",
+      "review": "出版方统计，投稿至首次决定 6 天，投稿至外审后决定 96 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (6 days) and to decision after review (96 days). First decisions may include desk screening."
+    },
+    "journals/jss": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-systems-and-software",
+      "review": "出版方统计，投稿到首次决定 5 天，投稿到外审后决定 74 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (5 days) and to decision after review (74 days)."
+    },
+    "journals/jsyml": {
+      "link": "https://www.cambridge.org/core/journals/journal-of-symbolic-logic/information/author-instructions/preparing-your-materials"
+    },
+    "journals/jvca": {
+      "link": "https://onlinelibrary.wiley.com/journal/1546427x",
+      "review": "Wiley 公布的投稿至首次决定中位数为 7 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 7 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/jvcir": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-visual-communication-and-image-representation",
+      "review": "出版方统计，投稿至首次决定 15 天，投稿至外审后决定 98 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (15 days) and to decision after review (98 days). First decisions may include desk screening."
+    },
+    "journals/jwe": {
+      "link": "https://journals.riverpublishers.com/index.php/JWE/about"
+    },
+    "journals/kbs": {
+      "link": "https://www.sciencedirect.com/journal/knowledge-based-systems/",
+      "review": "出版方统计，投稿至首次决定 3 天，投稿至外审后决定 56 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (3 days) and to decision after review (56 days). First decisions may include desk screening."
+    },
+    "journals/lgrs": {
+      "link": "https://www.grss-ieee.org/publications/geoscience-and-remote-sensing-letters/",
+      "review": "GRSL 公布的平均处理周期约为 30 天，未单列外审用时。",
+      "reviewEn": "GRSL reports an average turnaround of about 30 days, without a separate figure for external review."
+    },
+    "journals/lmcs": {
+      "link": "https://lmcs.episciences.org/public/Editor_Guidelines.pdf#page=2",
+      "review": "编辑指南要求审稿人通常在 3 个月内提交报告，可申请延期。首次决定时间取决于编辑处理进度。",
+      "reviewEn": "The editorial guidelines allow reviewers three months for a report, with extensions possible. The first decision also depends on editorial processing."
+    },
+    "journals/logcom": {
+      "link": "https://academic.oup.com/logcom/pages/general_instructions"
+    },
+    "journals/mia": {
+      "link": "https://www.sciencedirect.com/journal/medical-image-analysis",
+      "review": "出版方统计，投稿至首次决定 7 天，投稿至外审后决定 88 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (7 days) and to decision after review (88 days). First decisions may include desk screening."
+    },
+    "journals/ml": {
+      "link": "https://ecmlpkdd.org/2027/submissions-journal-track/",
+      "review": "仅 ECML PKDD 2027 期刊轨，目标为投稿后约 8 周首轮决定。按名额提前关闭，须完成两处提交。",
+      "reviewEn": "ECML PKDD 2027 journal track only. The first decision target is about 8 weeks after submission. Intake is capped and two submissions are required."
+    },
+    "journals/mms": {
+      "link": "https://link.springer.com/collections/hhhdaihhdb",
+      "submissionLink": "https://link.springer.com/journal/530",
+      "review": "Springer 公布的投稿至首次决定中位数为 41 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 41 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/monet": {
+      "link": "https://link.springer.com/collections/jeefceeiie",
+      "submissionLink": "https://link.springer.com/journal/11036",
+      "review": "Springer 公布的投稿至首次决定中位数为 17 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 17 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/mst": {
+      "link": "https://link.springer.com/collections/bjeffdaeef",
+      "submissionLink": "https://link.springer.com/journal/224",
+      "review": "Springer 公布的投稿至首次决定中位数为 5 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 5 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/mt": {
+      "link": "https://link.springer.com/journal/10590/volumes-and-issues",
+      "closed": true
+    },
+    "journals/mta": {
+      "link": "https://link.springer.com/collections/afeijjgihf",
+      "submissionLink": "https://link.springer.com/journal/11042",
+      "review": "Springer 公布的投稿至首次决定中位数为 34 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 34 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/mva": {
+      "link": "https://link.springer.com/collections/gfccfdefaf",
+      "submissionLink": "https://link.springer.com/journal/138",
+      "review": "Springer 公布的投稿至首次决定中位数为 30 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 30 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/nc": {
+      "link": "https://link.springer.com/collections/cgihaacefb",
+      "submissionLink": "https://link.springer.com/journal/11047",
+      "review": "Springer 公布的投稿至首次决定中位数为 28 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 28 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/nca": {
+      "link": "https://link.springer.com/collections/bhhjjbgadi",
+      "submissionLink": "https://link.springer.com/journal/521",
+      "review": "Springer 公布的投稿至首次决定中位数为 14 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 14 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/networks": {
+      "link": "https://onlinelibrary.wiley.com/journal/10970037",
+      "review": "Wiley 公布的投稿至首次决定中位数为 2 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 2 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/nle": {
+      "link": "https://www.cambridge.org/core/journals/natural-language-processing/information/peer-review-information/review-process"
+    },
+    "journals/nn": {
+      "link": "https://www.sciencedirect.com/journal/neural-networks",
+      "review": "出版方统计，投稿到首次决定 9 天，投稿到外审后决定 78 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (9 days) and to decision after review (78 days)."
+    },
+    "journals/npl": {
+      "link": "https://link.springer.com/collections/bgccjjeibd",
+      "submissionLink": "https://link.springer.com/journal/11063",
+      "review": "Springer 公布的投稿至首次决定中位数为 14 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 14 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/paa": {
+      "link": "https://link.springer.com/collections/hbjjbcfjbi",
+      "submissionLink": "https://link.springer.com/journal/10044",
+      "review": "Springer 公布的投稿至首次决定中位数为 1 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 1 day to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/pacmhci": {
+      "link": "https://cscw.acm.org/2027/submit/",
+      "review": "CSCW 方向开放滚动投稿，其他方向有独立时间表。",
+      "reviewEn": "The CSCW track accepts rolling submissions. Other tracks have their own schedules."
+    },
+    "journals/pacmpl": {
+      "link": "https://icfp27.sigplan.org/track/icfp-2027-icfp-papers",
+      "review": "ICFP 2027 方向计划截稿后 53 天公布评审意见，其他方向另有安排。",
+      "reviewEn": "ICFP 2027 schedules reviews for release 53 days after the deadline. Other tracks have separate schedules."
+    },
+    "journals/pc": {
+      "link": "https://www.sciencedirect.com/journal/parallel-computing",
+      "review": "出版方统计，投稿到首次决定 7 天，投稿到外审后决定 102 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (7 days) and to decision after review (102 days)."
+    },
+    "journals/pe": {
+      "link": "https://www.sciencedirect.com/journal/performance-evaluation",
+      "review": "出版方统计，投稿到首次决定 4 天，投稿到外审后决定 93 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (4 days) and to decision after review (93 days)."
+    },
+    "journals/percom": {
+      "link": "https://www.sciencedirect.com/journal/pervasive-and-mobile-computing",
+      "review": "出版方统计，投稿至首次决定 4 天，投稿至外审后决定 89 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (4 days) and to decision after review (89 days). First decisions may include desk screening."
+    },
+    "journals/ppna": {
+      "link": "https://link.springer.com/collections/jdibaaaijh",
+      "submissionLink": "https://link.springer.com/journal/12083",
+      "review": "Springer 公布的投稿至首次决定中位数为 121 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 121 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/pr": {
+      "link": "https://www.sciencedirect.com/journal/pattern-recognition",
+      "review": "出版方统计，投稿到首次决定 37 天，投稿到外审后决定 103 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (37 days) and to decision after review (103 days)."
+    },
+    "journals/prl": {
+      "link": "https://www.sciencedirect.com/journal/pattern-recognition-letters",
+      "review": "出版方统计，投稿至首次决定 17 天，投稿至外审后决定 95 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (17 days) and to decision after review (95 days). First decisions may include desk screening."
+    },
+    "journals/puc": {
+      "link": "https://link.springer.com/journal/779"
+    },
+    "journals/re": {
+      "link": "https://link.springer.com/collections/jdchajghba"
+    },
+    "journals/rts": {
+      "link": "https://link.springer.com/collections/bcefbjdhhc",
+      "submissionLink": "https://link.springer.com/journal/11241",
+      "review": "Springer 公布的投稿至首次决定中位数为 21 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 21 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/scn": {
+      "link": "https://onlinelibrary.wiley.com/journal/2037",
+      "review": "Wiley 公布的投稿至首次决定中位数为 36 天，可能含编辑初筛，不能据此推算外审时长。",
+      "reviewEn": "Wiley reports a median of 36 days from submission to first decision. This may include editorial screening and does not measure external review alone."
+    },
+    "journals/siamdm": {
+      "link": "https://epubs.siam.org/journal/sidma/instructions-for-referees"
+    },
+    "journals/sigpro": {
+      "link": "https://www.sciencedirect.com/journal/signal-processing",
+      "review": "出版方统计，投稿至首次决定 3 天，投稿至外审后决定 76 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (3 days) and to decision after review (76 days). First decisions may include desk screening."
+    },
+    "journals/soca": {
+      "link": "https://link.springer.com/collections/bgbagijbhd",
+      "submissionLink": "https://link.springer.com/journal/11761",
+      "review": "Springer 公布的投稿至首次决定中位数为 15 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 15 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/soco": {
+      "link": "https://link.springer.com/collections/fjfjafaeff",
+      "submissionLink": "https://link.springer.com/journal/500",
+      "review": "Springer 公布的投稿至首次决定中位数为 275 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 275 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/sosym": {
+      "link": "https://link.springer.com/collections/ihbdeejdie",
+      "review": "出版方统计，期刊投稿至首次决定中位数 4 天，含编辑初筛。",
+      "reviewEn": "Publisher median of 4 days from submission to first decision, including editorial screening."
+    },
+    "journals/speech": {
+      "link": "https://www.sciencedirect.com/journal/speech-communication/about/insights",
+      "review": "出版方统计，投稿到首次决定 49 天，投稿到外审后决定 120 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (49 days) and to decision after review (120 days)."
+    },
+    "journals/spic": {
+      "link": "https://www.sciencedirect.com/journal/signal-processing-image-communication",
+      "review": "出版方统计，投稿至首次决定 15 天，投稿至外审后决定 198 天。首次决定可能包括编辑初筛。",
+      "reviewEn": "Publisher data from submission to first decision (15 days) and to decision after review (198 days). First decisions may include desk screening."
+    },
+    "journals/spl": {
+      "link": "https://signalprocessingsociety.org/publications-resources/guidelines-reviewers",
+      "review": "IEEE 信号处理学会给审稿人的同行评审周期为 3 周，未包含全部编辑处理时间。",
+      "reviewEn": "IEEE Signal Processing Society specifies a three-week review cycle for reviewers. This excludes other editorial processing."
+    },
+    "journals/sqj": {
+      "link": "https://link.springer.com/collections/hbihjfgjbc",
+      "submissionLink": "https://link.springer.com/journal/11219",
+      "review": "Springer 公布的投稿至首次决定中位数为 12 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 12 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/sttt": {
+      "link": "https://link.springer.com/journal/10009"
+    },
+    "journals/tacl": {
+      "link": "https://www.aclweb.org/adminwiki/index.php/2022Q3_Reports%3A_TACL_Journal_Editor",
+      "review": "历史参考，编辑部 2022 年报告中，2021 年平均决定时间为 46 天。未核实当前周期。",
+      "reviewEn": "Historical figure only. The 2022 editorial report gives a mean of 46 days to decision in 2021. Current turnaround unverified."
+    },
+    "journals/talip": {
+      "link": "https://dl.acm.org/journal/tallip"
+    },
+    "journals/tase": {
+      "link": "https://www.ieee-ras.org/wp-content/uploads/2026/11/CFP-final-Agentic-Intelligence-for-Automation.pdf"
+    },
+    "journals/tbd": {
+      "link": "https://www.computer.org/publications/peer-review-schedules",
+      "review": "IEEE 计算机学会常规论文参考流程中，审稿人通常有 3–6 周评阅稿件。该时限不包括分稿和编辑决定，未单列本刊统计。",
+      "reviewEn": "IEEE Computer Society guidance allows 3–6 weeks for reviewers of regular papers, excluding assignment and editorial decisions. This is a society guideline, not a journal-specific measurement.",
+      "submissionLink": "https://www.computer.org/digital-library/journals/tbd"
+    },
+    "journals/tcasI": {
+      "link": "https://ieee-cas.org/publication/TCAS-I/tcas-i-manuscript-submission-guide"
+    },
+    "journals/tciaig": {
+      "link": "https://www.transactions.games/special-issue/special-issue-on-responsible-and-human-centered-ai-in-games-from-autonomy-to-accountability",
+      "review": "仅限游戏中的负责任 AI 专刊。截稿至计划完成首轮评审约 151 天。",
+      "reviewEn": "For the responsible AI in games special issue only, first-round review was scheduled to finish about 151 days after the deadline."
+    },
+    "journals/tcps": {
+      "link": "https://dl.acm.org/journal/tcps"
+    },
+    "journals/tcs": {
+      "link": "https://www.sciencedirect.com/journal/theoretical-computer-science",
+      "review": "出版方统计，投稿到首次决定 11 天，投稿到外审后决定 154 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (11 days) and to decision after review (154 days)."
+    },
+    "journals/tcss": {
+      "link": "https://www.ieeesmc.org/publications/transactions-on-computational-social-systems/call-for-papers-and-special-issues/",
+      "review": "仅限负责任与合乎伦理的 AI 框架专刊。2027 年 2 月 28 日截稿，计划 4 月 15 日通知修订。",
+      "reviewEn": "For the responsible and ethical AI frameworks issue only, revision notices are scheduled for April 15 after a February 28, 2027 deadline."
+    },
+    "journals/tcsv": {
+      "link": "https://ieee-cas.org/files/ieeecass/2026-12/tcsvt-special-section-7-1.pdf"
+    },
+    "journals/telo": {
+      "link": "https://dmatheorynet.blogspot.com/2026/12/dmanet-cfp-acm-telo-special-issue-on.html?m=0",
+      "review": "协同进化计算与学习专刊 2027 年 1 月 1 日截稿，特邀编辑计划 3 月 1 日发出首轮决定。",
+      "reviewEn": "For the coevolutionary computation and learning issue, the guest editors schedule first-round decisions for March 1 after a January 1, 2027 deadline.",
+      "submissionLink": "https://dl.acm.org/journal/telo"
+    },
+    "journals/thri": {
+      "link": "https://www.linkedin.com/posts/hatice-gunes-05ab628_thri-acm-cfp-udref-hripdf-activity-7368668362886905856-yKQs",
+      "review": "人机交互失误与修复专刊 2025 年 12 月 1 日截稿，首轮通知安排在 2026 年 3 月，未公布具体日期。",
+      "reviewEn": "For the human–robot interaction error recovery issue only, first decisions were planned for March 2026 after a December 1, 2025 deadline.",
+      "submissionLink": "https://dl.acm.org/journal/thri"
+    },
+    "journals/tii": {
+      "link": "https://www.ieee-ies.org/pubs/transactions-on-industrial-informatics"
+    },
+    "journals/tiis": {
+      "link": "https://list.lrec-conf.org/mailman3/hyperkitty/list/corpora%40list.elra.info/2025/3/?page=16",
+      "review": "互动智能技术综述专刊要求先报意向，2025 年 7 月 1 日收齐全文，首轮通知定于 8 月 15 日。",
+      "reviewEn": "The interactive intelligent technologies survey issue required a prior expression of interest. Manuscripts were due July 1, 2025, with first-round notification scheduled for August 15.",
+      "submissionLink": "https://dl.acm.org/journal/tiis"
+    },
+    "journals/tiot": {
+      "link": "https://dl.acm.org/journal/tiot"
+    },
+    "journals/tist": {
+      "link": "https://dl.acm.org/journal/tist"
+    },
+    "journals/titb": {
+      "link": "https://www.linkedin.com/posts/ieeeembs_call-for-papers-ieee-journal-of-biomedical-activity-7475576245062336512-1BCV",
+      "review": "IEEE EMBS 公布的多模态大模型医疗专刊于 2026 年 10 月 31 日截稿，首轮评审计划 12 月 5 日完成。仅针对这期专刊。",
+      "reviewEn": "IEEE EMBS scheduled first reviews for December 5 after an October 31, 2026 deadline for its multimodal LLMs in healthcare issue only.",
+      "submissionLink": "https://www.embs.org/jbhi/"
+    },
+    "journals/tjs": {
+      "link": "https://link.springer.com/collections/diidjacjbi",
+      "submissionLink": "https://link.springer.com/journal/11227",
+      "review": "Springer 公布的投稿至首次决定中位数为 38 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 38 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/tkde": {
+      "link": "https://www.computer.org/digital-library/journals/tk/cfp-agentic-data-engineering"
+    },
+    "journals/tmi": {
+      "link": "https://ieeetmi.org/authors-instructions/",
+      "review": "投稿至首次决定平均约 7 周。",
+      "reviewEn": "About 7 weeks on average from submission to first decision.",
+      "rolling": true
+    },
+    "journals/tnsm": {
+      "link": "https://www.comsoc.org/publications/journals/ieee-tnsm/policies-guidelines",
+      "rolling": true,
+      "submissionLink": "https://www.comsoc.org/publications/journals/ieee-tnsm/cfp",
+      "review": "编辑部目标为投稿后不到 70 天通知作者，个别稿件可能需要更久。",
+      "reviewEn": "The editors aim to notify authors in under 70 days from submission. Some decisions may take longer."
+    },
+    "journals/tors": {
+      "link": "https://recommender-systems.com/wp-content/uploads/2026/10/tors-recommender-Systems-inIndustry-New-Challenges-2027.pdf",
+      "review": "工业推荐系统专刊 2027 年 3 月 1 日截稿，计划 6 月 1 日通知首轮决定，仅限本期。",
+      "reviewEn": "For the industrial recommender systems issue only, first decisions are due June 1 after a March 1, 2027 deadline.",
+      "submissionLink": "https://dl.acm.org/journal/tors"
+    },
+    "journals/tplp": {
+      "link": "https://www.semsys.aau.at/events/iclp2026/content/0-callforpapers.html",
+      "submissionLink": "https://logicprogramming.org/tplp/scope-and-submission/",
+      "review": "ICLP 2026 期刊轨计划在截稿后 33 天发出首轮反馈。常规稿的审稿周期待核实。",
+      "reviewEn": "The ICLP 2026 journal track scheduled first feedback 33 days after the deadline. No verified interval for regular papers."
+    },
+    "journals/tqc": {
+      "link": "https://dl.acm.org/journal/tqc"
+    },
+    "journals/tr": {
+      "link": "https://www.linkedin.com/posts/rs-true-ai-initiative_cfp-activity-7434705694752231424-mxMT",
+      "review": "可信与可靠 AI 专栏 2026 年 6 月 30 日截稿，计划 9 月 30 日给出首轮决定，仅适用于该专栏。",
+      "reviewEn": "For the trustworthy and reliable AI section only, the first decision was scheduled for September 30 after a June 30, 2026 deadline.",
+      "submissionLink": "https://rs.ieee.org/publications/transactions-on-reliability.html"
+    },
+    "journals/tsusc": {
+      "link": "https://www.computer.org/publications/peer-review-schedules",
+      "review": "IEEE 计算机学会常规论文参考流程中，审稿人通常有 3–6 周评阅稿件。该时限不包括分稿和编辑决定，未单列本刊统计。",
+      "reviewEn": "IEEE Computer Society guidance allows 3–6 weeks for reviewers of regular papers, excluding assignment and editorial decisions. This is a society guideline, not a journal-specific measurement.",
+      "submissionLink": "https://www.computer.org/digital-library/journals/su"
+    },
+    "journals/vc": {
+      "link": "https://link.springer.com/collections/ehijjcedae",
+      "submissionLink": "https://link.springer.com/journal/371",
+      "review": "Springer 公布的投稿至首次决定中位数为 3 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 3 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/vi": {
+      "link": "https://www.sciencedirect.com/journal/visual-informatics",
+      "review": "出版方统计，投稿至外审后决定 63 天。",
+      "reviewEn": "Publisher data from submission to decision after review (63 days)."
+    },
+    "journals/vrih": {
+      "link": "https://www.sciencedirect.com/journal/virtual-reality-and-intelligent-hardware"
+    },
+    "journals/wias": {
+      "link": "https://journals.sagepub.com/page/web/call-for-papers"
+    },
+    "journals/wicomm": {
+      "link": "https://www.onlinelibrary.wiley.com/journal/15308677",
+      "closed": true
+    },
+    "journals/winet": {
+      "link": "https://link.springer.com/collections/ejhcjichcj",
+      "submissionLink": "https://link.springer.com/journal/11276",
+      "review": "Springer 公布的投稿至首次决定中位数为 14 天，可能包括编辑初筛。未单列外审用时。",
+      "reviewEn": "Springer reports a median of 14 days to first decision, including possible desk screening. Peer-review time is not reported separately."
+    },
+    "journals/ws": {
+      "link": "https://www.sciencedirect.com/journal/journal-of-web-semantics",
+      "review": "出版方统计，投稿到首次决定 68 天，投稿到外审后决定 255 天。",
+      "reviewEn": "Publisher metrics from submission to first decision (68 days) and to decision after review (255 days)."
+    }
+  }
+}

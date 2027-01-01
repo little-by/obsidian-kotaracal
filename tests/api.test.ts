@@ -45,6 +45,54 @@ test("恢复原生复选框使用最小批量更新并回读核对，拒绝或�
   assert.equal(calls.length, 1);
 });
 
+test("转仅本地会拦截无法完整保留的云端资料，普通读取不受影响", async () => {
+  const item = { id: "item", title: "一项", status: 0 };
+  const basic = { ...sample, reminders: [], childIds: [], attachments: [], commentCount: 0, hasComments: false };
+  for (const details of [
+    { reminders: ["TRIGGER:PT0S"] }, { attachments: [{ id: "hidden" }] }, { attachmentIds: ["file"] },
+    { attachmentCount: 1 }, { hasAttachments: true }, { commentCount: 1 }, { comments: ["hidden"] },
+    { assignee: 123 }, { location: { name: "example" } }, { desc: "另一段描述" },
+    { items: [{ ...item, startDate: sample.startDate }] }, { items: [{ ...item, dueDate: sample.dueDate }] },
+    { items: [{ ...item, reminders: ["alarm"] }] },
+  ]) {
+    const { api, calls } = mock({ json: { ...basic, ...details } });
+    const task = (await api.get("p1", "first"))!;
+    assert.equal(task.title, sample.title);
+    api.verifyChildren(task, new Set());
+    assert.throws(() => api.verifyLocalCopy(task), /无法完整保留/);
+    assert.deepEqual(calls.map(c => c.method), ["GET"]);
+  }
+  const { api } = mock({ json: { ...basic, items: [{ ...item, startDate: null }], desc: sample.content } });
+  const safe = (await api.get("p1", "first"))!;
+  api.verifyLocalCopy(safe);
+  assert.throws(() => api.verifyLocalCopy({ ...safe, projectId: "other" }), /无法核对/);
+});
+
+test("从滴答删除前必须能核实全部子任务，缺少信息或仍有未保存子任务时保留云端原件", async () => {
+  for (const details of [{}, { childIds: ["older"] }, { childIds: ["older", "older"] },
+    { childCount: 1 }, { childIds: [], hasChildren: true }, { children: [{ id: "more" }] }]) {
+    const { api } = mock({ json: { ...sample, ...details } });
+    const task = (await api.get("p1", "first"))!;
+    assert.throws(() => api.verifyChildren(task, new Set()), /子任务/);
+  }
+  for (const details of [{ childIds: [] }, { hasChildren: false }, { childCount: 0 }]) {
+    const { api } = mock({ json: { ...sample, ...details } });
+    api.verifyChildren((await api.get("p1", "first"))!, new Set());
+  }
+  const { api } = mock({ json: { ...sample, childIds: ["older"] } });
+  api.verifyChildren((await api.get("p1", "first"))!, new Set(["older"]));
+});
+
+test("清单合并预检拒绝只读来源或目标，其他只读清单仍可正常显示", async () => {
+  const response = { json: [{ id: "readOnly", permission: "read" }, { id: "shared", permission: "COMMENT" },
+    { id: "mine", permission: "write" }] };
+  const { api, calls } = mock(response, response, response);
+  await assert.rejects(api.projects(["readOnly", "mine"]), /权限/);
+  await assert.rejects(api.projects(["mine", "shared"]), /权限/);
+  assert.equal((await api.projects(["mine"])).length, 4);
+  assert.ok(calls.every(call => call.method === "GET"));
+});
+
 test("只读取任务清单，收集箱使用统一 ID，写入时恢复云端 ID", async () => {
   const { api, calls } = mock(
     { json: [

@@ -90,7 +90,7 @@ export class TaskNotes {
     return found;
   }
 
-  private async ensureFolder(folder: string): Promise<string> {
+  async ensureFolder(folder: string): Promise<string> {
     const { vault } = this.app;
     const parts = noteFolderParts(folder);
     let path = "";

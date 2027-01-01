@@ -55,6 +55,21 @@ function description(raw: Row): string {
   return string(checklist(raw) ? raw.desc ?? raw.content : raw.content ?? raw.desc);
 }
 
+// These values can be present in a list response, the individual task, or
+// both. A normal sync leaves them on the server. A local-only conversion
+// would remove their only usable copy, even when the tracked fields match.
+const cloudDetails = [
+  "reminders", "reminder", "reminderTime", "locationReminder", "locationReminders", "location",
+  "attachments", "attachmentIds", "attachmentCount", "hasAttachments", "hasAttachment",
+  "comments", "commentCount", "hasComments", "assignee", "assigneeId", "assignees",
+];
+function hasCloudDetails(raw: Row) {
+  return cloudDetails.some(key => {
+    const value = raw[key];
+    return Array.isArray(value) ? value.length > 0 : !!value;
+  });
+}
+
 function readItem(raw: Row): ChecklistItem {
   const status = Number(raw.status ?? 0);
   if (![0, 1].includes(status) || typeof raw.title !== "string") {
@@ -223,21 +238,17 @@ export class DidaApi {
     return { id, name: string(item.name) || id, color: string(item.color) || undefined };
   }
 
-  private async projectList(editId?: string): Promise<Project[]> {
+  async projects(writable: readonly string[] = []): Promise<Project[]> {
     const result: Project[] = [{ id: "inbox", name: t("收集箱", "Inbox") }];
     for (const item of rows(await this.request("/project"))) {
       const project = this.readProject(item);
       if (!project) continue;
-      if (project.id === editId && ["read", "comment"].includes(string(item.permission).toLowerCase())) {
+      if (writable.includes(project.id) && ["read", "comment"].includes(string(item.permission).toLowerCase())) {
         throw new DidaApiError(t("没有编辑此清单的权限", "You do not have permission to edit this list."), 403);
       }
       result.push(project);
     }
     return result;
-  }
-
-  projects(): Promise<Project[]> {
-    return this.projectList();
   }
 
   createProject(name: string, color = ""): Promise<Project> {
@@ -252,7 +263,7 @@ export class DidaApi {
     if (!name || /[\r\n\t]/.test(name)) throw new DidaApiError(t("请输入单行清单名称", "Enter a list name on one line."), 400);
     if (color && !/^#[\da-f]{6}$/i.test(color)) throw new DidaApiError(t("清单颜色应为 #RRGGBB 格式", "Use #RRGGBB for the list color."), 400);
     if (before && identifier(before.id).startsWith("inbox")) throw new DidaApiError(t("不能编辑收集箱", "You cannot edit the Inbox."), 400);
-    const previous = await this.projectList(before?.id);
+    const previous = await this.projects(before ? [before.id] : []);
     const current = previous.find(p => p.id === before?.id);
     if (before && !current) throw new DidaApiError(t("该任务清单已不可用，请重新同步", "This list is no longer available. Sync again."), 404);
 
@@ -381,6 +392,44 @@ export class DidaApi {
     } catch (error) {
       if (error instanceof DidaApiError && error.status === 404) return null;
       throw error;
+    }
+  }
+
+  // Used exclusively before converting a list to local-only. Check the
+  // original response because decode() deliberately omits cloud-only fields.
+  verifyLocalCopy(task: Task): void {
+    const current = this.snapshots.get(task.id);
+    if (!current || current.task.projectId !== task.projectId) {
+      throw new DidaApiError(t("无法核对云端任务，已停止删除。", "Could not verify the cloud task. Deletion stopped."));
+    }
+    const { raw } = current;
+    const extraDescription = raw.content != null && raw.desc != null && raw.content !== raw.desc &&
+      (checklist(raw) ? raw.content : raw.desc);
+    if (hasCloudDetails(raw) || extraDescription || rows(raw.items ?? []).some(item =>
+        item.startDate || item.dueDate || item.endDate || hasCloudDetails(item))) {
+      throw new DidaApiError(t(
+        "「" + task.title + "」含本机无法完整保留的资料，已停止删除。请在滴答核对提醒、附件、评论、指派、位置、额外描述或检查项日期。",
+        "“" + task.title + "” has details this device cannot fully preserve. Deletion stopped. Check reminders, attachments, comments, assignments, locations, extra descriptions or checklist dates in Dida365."));
+    }
+  }
+
+  // Deleting a parent can also remove children outside the history window.
+  // Never infer that a task is a leaf just because a list query omitted them.
+  verifyChildren(task: Task, allowed: ReadonlySet<string>): void {
+    const snapshot = this.snapshots.get(task.id);
+    const raw = snapshot?.raw;
+    const reject = () => new DidaApiError(t(
+      "无法确认「" + task.title + "」是否还有未保存的子任务。已停止删除，请在滴答核对。",
+      "Could not rule out unsaved subtasks of “" + task.title + "”. Deletion stopped. Check Dida365."));
+    if (!raw || !snapshot || snapshot.task.projectId !== task.projectId) throw reject();
+    const sets = [raw.childIds, raw.children].filter(value => value !== undefined);
+    if (!sets.length && (allowed.size || (raw.childCount !== 0 && raw.hasChildren !== false))) throw reject();
+    if (raw.childCount !== undefined && raw.childCount !== allowed.size) throw reject();
+    if (raw.hasChildren !== undefined && raw.hasChildren !== (allowed.size > 0)) throw reject();
+    for (const value of sets) {
+      if (!Array.isArray(value)) throw reject();
+      const ids = value.map(v => identifier(typeof v === "string" ? v : row(v).id));
+      if (ids.length !== allowed.size || new Set(ids).size !== ids.length || ids.some(id => !allowed.has(id))) throw reject();
     }
   }
 

@@ -68,6 +68,25 @@ test("DAV setup rolls back on save error and keeps Dida credentials unchanged", 
   assert.equal(state.davLists, undefined);
 });
 
+test("Inactive DAV dialogs cannot test, reconnect, open or change retained lists", async () => {
+  const { state, accounts, secrets, requests } = fixture();
+  state.syncMethod = "caldav";
+  const list = await accounts.add(input);
+  const saved = new Map(secrets);
+  for (const method of ["webdav", "dida", "local"] as const) {
+    state.syncMethod = method;
+    await assert.rejects(accounts.test(input), /未启用/);
+    await assert.rejects(accounts.add(input), /未启用/);
+    await assert.rejects(accounts.open(list), /未启用/);
+    await assert.rejects(accounts.setEnabled(list.id, false, true), /未启用/);
+  }
+  assert.equal(requests.length, 1);
+  assert.deepEqual(secrets, saved);
+  assert.equal(state.davLists![0].enabled, true);
+  state.syncMethod = "caldav";
+  assert.equal((await accounts.open(list)).url, input.url);
+});
+
 test("Malformed DAV credentials never reach the transport", async () => {
   const { accounts, secrets, requests } = fixture();
   const list = await accounts.add(input);

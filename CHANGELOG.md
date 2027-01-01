@@ -1,5 +1,35 @@
 # KotaraCal · 版本说明
 
+## Obsidian 0.12.0 · Android 0.4.0 · 2027-01-02
+
+### 简体中文
+
+本次从插件 0.11.0 和 Android 0.3.3 升级。
+
+- **CCF 投稿日历**　收录 A、B、C 类 386 个会议和 291 种期刊。可按等级、领域和类型筛选，查看征稿来源、审稿资料与历史日期。默认关闭，在「视图与快捷键」中开启。
+- **关注截稿**　勾选刊会只控制显示。确认关注某一轮后，插件才会把它加入独立的 CCF 清单。可选每周从 CCFDDL 更新会议，确认同届同轮改期后更新原任务。取消关注会保留任务。
+- **清单与同步**　一次启用一种同步方式。各方式分别记住默认清单和复选框同步目标。日历可多选清单并显示新任务去向。清单管理支持逐项暂停、恢复、迁移和批量合并。
+- **数据保护**　临时停用请选「暂停同步」，两端数据都会保留。「仅本地（云端删除）」须再次确认，只处理本机已保存并核对的滴答任务，保留清单和未下载的历史。请先备份。冲突处理也可选择同时移除本地记录和笔记。
+- **日历与安卓**　统一日期导航、筛选和同步按钮。开关支持点按和横滑。Android 新增「显示已完成」，月历、周历、当天清单和 +N 计数随之变化。手机可手动同步同一份云端 CCF 清单，改期检查由插件负责。
+
+**升级提示**　若之前同时启用了多种服务，升级后将先使用本地模式。请在「连接与同步」选择要恢复的服务。手动安装请备份后只替换 `main.js`、`manifest.json` 和 `styles.css`，保留 `data.json`。
+
+### English
+
+Changes since plugin 0.11.0 and Android 0.3.3.
+
+- **CCF submission calendar** covers 386 conferences and 291 journals across ranks A, B and C. Filter by rank, field or type and check sources, review information and past deadlines. Enable it under **Views and hotkeys**.
+- **Follow deadlines** to create tasks in a separate CCF list. Selecting venues only changes visibility. Optional weekly CCFDDL refreshes can reschedule the same task for a confirmed change to that edition and round. Unfollowing keeps the task.
+- **Lists and sync** now use one active service at a time. Each method remembers its default list and checkbox destination. Filter multiple lists, see where new tasks go, pause or resume a list, transfer local tasks and merge selected lists.
+- **Data protection** lets you pause sync and keep both copies. **Local only (delete cloud tasks)** requires confirmation and checks locally saved Dida365 tasks individually. The cloud list and undownloaded history remain. Back up first. Conflict review can also remove a local record together with its note.
+- **Calendar and Android** share updated controls and swipe switches. Android’s **Show completed** filter updates the month, week, day list and overflow counts. Manually sync the same cloud CCF list on your phone. The plugin checks for schedule changes.
+
+**Upgrade** · If multiple services were active, select one in **Connections and sync** to resume. Manual installs should replace only `main.js`, `manifest.json` and `styles.css`. Back up first and keep `data.json`.
+
+**Android 0.4.0 仅供测试 / Test APK only** · Android 8+，调试签名，尚未完成真机及真实账号验证。请用测试清单试用。Debug signed. Physical-device and live-account testing are pending. Use a test list.
+
+[安装与使用](https://github.com/little-by/obsidian-kotaracal/blob/0.12.0/README.zh-CN.md) · [User guide](https://github.com/little-by/obsidian-kotaracal/blob/0.12.0/README.md) · [权利反馈 / Rights reports](https://github.com/little-by/obsidian-kotaracal/blob/0.12.0/DISCLAIMER.md)
+
 ## Obsidian 0.11.0 · 2026-12-19
 
 **从 0.10.0 升级**　先备份笔记库和插件数据。手动更新时，停用插件，只替换 `main.js`、`manifest.json` 和 `styles.css`，保留 `data.json`。依赖旧属性名的模板和查询可继续使用，转换前缀后需手动调整。

@@ -22,8 +22,6 @@
   box-shadow: 0 3px 14px color-mix(in srgb, var(--text-muted) 7%, transparent);
 }
 .dida-cal[data-dc-theme] :is(.dc-nav strong, .dc-jump) { color: var(--text-accent); }
-.dida-cal[data-dc-theme] .dc-today { background-color: var(--background-primary); }
-.dida-cal[data-dc-theme] .dc-search { border-color: var(--dc-divider); }
 .dida-cal[data-dc-theme] .dc-search input { color: var(--dc-ink); }
 .dida-cal[data-dc-theme] .dc-search input::placeholder { color: var(--dc-muted); }
 .dida-cal[data-dc-theme] .dc-filters select {
@@ -57,7 +55,7 @@
   --color-red: #cd394f;
   --color-orange: #af671b;
   --color-blue: #3667be;
-  --dc-control-shadow: 0 1px 2px #1b202b09;
+  --dc-radius: 9px;
   border-radius: 14px;
 }
 .dida-cal[data-dc-theme="silver"] .dc-board {
@@ -67,19 +65,6 @@
 .dida-cal[data-dc-theme="silver"] :is(.dc-nav strong, .dc-jump) {
   color: var(--dc-ink);
   letter-spacing: -0.02em;
-}
-.dida-cal[data-dc-theme="silver"] :is(.dc-today, .dc-picker, .dc-search, .dc-stream-switch:not([aria-pressed="true"])) {
-  background-color: #fff;
-  border-color: var(--dc-line);
-  box-shadow: var(--dc-control-shadow);
-  border-radius: 9px;
-}
-.dida-cal[data-dc-theme="silver"] :is(.dc-today, .dc-picker, .dc-search, .dc-stream-switch):hover {
-  border-color: #b9bec9;
-}
-.dida-cal[data-dc-theme="silver"] .dc-tabs {
-  background-color: #e6e8ec;
-  border-radius: 11px;
 }
 .dida-cal[data-dc-theme="silver"] .dc-tabs [aria-pressed="true"] {
   background-color: #fff;
@@ -141,6 +126,7 @@
 /* A pale tide line along the lower edge. */
 .dida-cal[data-dc-theme="lagoon"] {
   --dc-shell: #f0f9f7;
+  --dc-radius: 18px;
   --dc-wash: linear-gradient(108deg, #3dbca217, transparent 47%, #52a6c010);
   --background-primary: #fcfffe;
   --background-secondary: #e2f2ee;
@@ -162,7 +148,7 @@
   --text-accent: #70e1c6;
   --interactive-accent: #128074;
 }
-.dida-cal[data-dc-theme="lagoon"] :is(.dc-new, .dc-today, .dc-search, .dc-tabs, .dc-tabs button) {
+.dida-cal[data-dc-theme="lagoon"] :is(.dc-tabs, .dc-tabs button) {
   border-radius: 20px;
 }
 
@@ -197,6 +183,7 @@
 /* Paper, ochre and a fine dot grid. */
 .dida-cal[data-dc-theme="sand"] {
   --dc-shell: #f7efe0;
+  --dc-radius: 5px;
   --background-primary: #fffaf0;
   --background-secondary: #f1e6d2;
   --text-normal: #493528;

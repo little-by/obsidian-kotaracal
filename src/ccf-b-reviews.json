@@ -1,0 +1,350 @@
+[
+  {
+    "id": "conf/acsac",
+    "deadline": "2026-05-26",
+    "notification": "2026-09-08",
+    "link": "https://www.acsac.org/2026/submissions/papers/"
+  },
+  {
+    "id": "conf/asiacrypt",
+    "deadline": "2026-05-22",
+    "notification": "2026-08-14",
+    "link": "https://asiacrypt.iacr.org/2026/"
+  },
+  {
+    "id": "conf/bibm",
+    "deadline": "2026-07-05",
+    "notification": "2026-09-25",
+    "link": "https://www3.cs.stonybrook.edu/~bibm2026/home.html"
+  },
+  {
+    "id": "conf/cgo",
+    "deadline": "2026-06-11",
+    "notification": "2026-08-03",
+    "link": "https://conf.researchr.org/track/cgo-2027/cgo-2027-papers"
+  },
+  {
+    "id": "conf/cgo",
+    "deadline": "2026-09-10",
+    "notification": "2026-11-09",
+    "link": "https://conf.researchr.org/track/cgo-2027/cgo-2027-papers"
+  },
+  {
+    "id": "conf/ches",
+    "deadline": "2026-07-15",
+    "notification": "2026-09-15",
+    "link": "https://ches.iacr.org/2027/"
+  },
+  {
+    "id": "conf/ches",
+    "deadline": "2026-10-15",
+    "notification": "2026-12-15",
+    "link": "https://ches.iacr.org/2027/"
+  },
+  {
+    "id": "conf/cloud",
+    "deadline": "2026-02-13",
+    "notification": "2026-04-29",
+    "link": "https://acmsocc.org/2026/papers.html"
+  },
+  {
+    "id": "conf/cloud",
+    "deadline": "2026-07-14",
+    "notification": "2026-09-26",
+    "link": "https://acmsocc.org/2026/papers.html"
+  },
+  {
+    "id": "conf/cluster",
+    "deadline": "2026-05-07",
+    "notification": "2026-07-05",
+    "link": "https://clustercomp.org/2026/papers/"
+  },
+  {
+    "id": "conf/cocoon",
+    "deadline": "2026-03-04",
+    "notification": "2026-05-06",
+    "link": "https://event.ntu.edu.sg/cocoon2026"
+  },
+  {
+    "id": "conf/coling",
+    "deadline": "2026-12-23",
+    "notification": "2027-02-10",
+    "link": "https://2027.coling-iccl.org/"
+  },
+  {
+    "id": "conf/concur",
+    "deadline": "2026-04-27",
+    "notification": "2026-06-15",
+    "link": "https://confest-2026.github.io/concur/"
+  },
+  {
+    "id": "conf/conext",
+    "deadline": "2026-12-04",
+    "notification": "2027-03-31",
+    "link": "https://conferences.sigcomm.org/co-next/2027/partials/cfp.html"
+  },
+  {
+    "id": "conf/conext",
+    "deadline": "2027-06-04",
+    "notification": "2027-09-10",
+    "link": "https://conferences.sigcomm.org/co-next/2027/partials/cfp.html"
+  },
+  {
+    "id": "conf/cp",
+    "deadline": "2026-03-14",
+    "notification": "2026-04-30",
+    "link": "https://cp2026.a4cp.org/"
+  },
+  {
+    "id": "conf/csfw",
+    "deadline": "2026-08-03",
+    "notification": "2026-10-07",
+    "link": "https://www.ieee-security.org/TC/CSF2027/"
+  },
+  {
+    "id": "conf/csfw",
+    "deadline": "2026-10-15",
+    "notification": "2026-12-14",
+    "link": "https://www.ieee-security.org/TC/CSF2027/"
+  },
+  {
+    "id": "conf/csfw",
+    "deadline": "2027-01-28",
+    "notification": "2027-04-05",
+    "link": "https://www.ieee-security.org/TC/CSF2027/"
+  },
+  {
+    "id": "conf/edbt",
+    "deadline": "2026-02-04",
+    "notification": "2026-05-27",
+    "link": "https://edbticdt2027.github.io/?contents=important_dates.html"
+  },
+  {
+    "id": "conf/edbt",
+    "deadline": "2026-06-10",
+    "notification": "2026-09-30",
+    "link": "https://edbticdt2027.github.io/?contents=important_dates.html"
+  },
+  {
+    "id": "conf/esa",
+    "deadline": "2026-04-23",
+    "notification": "2026-06-26",
+    "link": "https://algo-conference.org/2026/esa/"
+  },
+  {
+    "id": "conf/esem",
+    "deadline": "2026-05-18",
+    "notification": "2026-07-14",
+    "link": "https://conf.researchr.org/dates/eseiw-2026"
+  },
+  {
+    "id": "conf/europar",
+    "deadline": "2026-03-13",
+    "notification": "2026-04-30",
+    "link": "https://2026.euro-par.org/calls/papers"
+  },
+  {
+    "id": "conf/fmcad",
+    "deadline": "2026-05-11",
+    "notification": "2026-07-19",
+    "link": "https://fmcad.forsyte.at/FMCAD26/important_dates/"
+  },
+  {
+    "id": "conf/iccad",
+    "deadline": "2026-04-14",
+    "notification": "2026-07-11",
+    "link": "https://iccad.com/2026/authors/call-for-papers"
+  },
+  {
+    "id": "conf/iccbr",
+    "deadline": "2026-03-27",
+    "notification": "2026-04-28",
+    "link": "https://2026.iccbr.org/call-for-papers/"
+  },
+  {
+    "id": "conf/iccd",
+    "deadline": "2026-06-10",
+    "notification": "2026-08-20",
+    "link": "https://www.iccd-conf.com/2026/home.html"
+  },
+  {
+    "id": "conf/icnp",
+    "deadline": "2026-05-22",
+    "notification": "2026-07-21",
+    "link": "https://icnp26.cs.ucr.edu/"
+  },
+  {
+    "id": "conf/icpp",
+    "deadline": "2026-05-01",
+    "notification": "2026-06-30",
+    "link": "https://icpp2026.github.io/call-for-papers/"
+  },
+  {
+    "id": "conf/icsoc",
+    "deadline": "2026-05-10",
+    "notification": "2026-06-25",
+    "link": "https://icsoc2026.it.p.lodz.pl/call-research-papers.html"
+  },
+  {
+    "id": "conf/icsoc",
+    "deadline": "2026-07-19",
+    "notification": "2026-09-18",
+    "link": "https://icsoc2026.it.p.lodz.pl/call-research-papers.html"
+  },
+  {
+    "id": "conf/icws",
+    "deadline": "2026-03-22",
+    "notification": "2026-05-10",
+    "link": "https://services.conferences.computer.org/2026/icws/icws-call-for-papers/"
+  },
+  {
+    "id": "conf/icwsm",
+    "deadline": "2027-01-15",
+    "notification": "2027-03-15",
+    "link": "https://icwsm.org/2027/submit/"
+  },
+  {
+    "id": "conf/IEEEpact",
+    "deadline": "2026-04-30",
+    "notification": "2026-08-05",
+    "link": "https://pact2026.github.io/submit/"
+  },
+  {
+    "id": "conf/ipsn",
+    "deadline": "2023-10-31",
+    "notification": "2024-01-20",
+    "link": "https://ipsn.acm.org/2024/"
+  },
+  {
+    "id": "conf/issre",
+    "deadline": "2026-04-24",
+    "notification": "2026-07-08",
+    "link": "https://cyprusconferences.org/issre2026/dates/"
+  },
+  {
+    "id": "conf/lctrts",
+    "deadline": "2026-03-20",
+    "notification": "2026-05-01",
+    "link": "https://pldi26.sigplan.org/home/LCTES-2026"
+  },
+  {
+    "id": "conf/middleware",
+    "deadline": "2026-12-04",
+    "notification": "2027-03-29",
+    "link": "https://middleware-conf.github.io/2027/call-for-papers/"
+  },
+  {
+    "id": "conf/middleware",
+    "deadline": "2027-06-04",
+    "notification": "2027-09-13",
+    "link": "https://middleware-conf.github.io/2027/call-for-papers/"
+  },
+  {
+    "id": "conf/mobihoc",
+    "deadline": "2025-04-06",
+    "notification": "2025-07-26",
+    "link": "https://www.sigmobile.org/mobihoc/2025/"
+  },
+  {
+    "id": "conf/mss",
+    "deadline": "2026-04-14",
+    "notification": "2026-05-01",
+    "link": "https://www.msstconference.org/2026/research-cfp.html"
+  },
+  {
+    "id": "conf/naacl",
+    "deadline": "2026-10-12",
+    "notification": "2027-02-10",
+    "link": "https://2027.naacl.org/"
+  },
+  {
+    "id": "conf/performance",
+    "deadline": "2026-05-22",
+    "notification": "2026-08-07",
+    "link": "https://performance2026.github.io/call/"
+  },
+  {
+    "id": "conf/pg",
+    "deadline": "2026-06-08",
+    "notification": "2026-08-04",
+    "link": "https://pacificgraphics2026.github.io/cfp.html"
+  },
+  {
+    "id": "conf/pkc",
+    "deadline": "2026-08-16",
+    "notification": "2026-11-26",
+    "link": "https://pkc.iacr.org/2027/"
+  },
+  {
+    "id": "conf/podc",
+    "deadline": "2026-02-16",
+    "notification": "2026-04-29",
+    "link": "https://www.podc.org/podc2026/"
+  },
+  {
+    "id": "conf/raid",
+    "deadline": "2026-04-16",
+    "notification": "2026-07-10",
+    "link": "https://raid2026.org/call.html"
+  },
+  {
+    "id": "conf/sas",
+    "deadline": "2026-05-07",
+    "notification": "2026-07-04",
+    "link": "https://conf.researchr.org/home/splash-issta-2026/sas-2026"
+  },
+  {
+    "id": "conf/sca",
+    "deadline": "2026-04-17",
+    "notification": "2026-06-12",
+    "link": "https://computeranimation.org/"
+  },
+  {
+    "id": "conf/sgp",
+    "deadline": "2026-02-04",
+    "notification": "2026-03-16",
+    "link": "https://sgp26.org/submit/"
+  },
+  {
+    "id": "conf/sgp",
+    "deadline": "2026-04-15",
+    "notification": "2026-05-25",
+    "link": "https://sgp26.org/submit/"
+  },
+  {
+    "id": "conf/tabletop",
+    "deadline": "2026-02-12",
+    "notification": "2026-05-12",
+    "link": "https://www.iss.acm.org/2026/"
+  },
+  {
+    "id": "conf/tabletop",
+    "deadline": "2026-07-22",
+    "notification": "2026-10-07",
+    "link": "https://www.iss.acm.org/2026/"
+  },
+  {
+    "id": "conf/tcc",
+    "deadline": "2026-05-19",
+    "notification": "2026-08-20",
+    "link": "https://tcc.iacr.org/2026/"
+  },
+  {
+    "id": "conf/vee",
+    "deadline": "2021-12-03",
+    "notification": "2022-01-15",
+    "link": "https://conf.researchr.org/home/vee-2022"
+  },
+  {
+    "id": "conf/wine",
+    "deadline": "2026-07-02",
+    "notification": "2026-09-10",
+    "link": "https://wine2026conf.github.io/"
+  },
+  {
+    "id": "conf/wise",
+    "deadline": "2026-06-30",
+    "notification": "2026-08-10",
+    "link": "https://conferences.sigappfr.org/wise2026/call-for-papers/"
+  }
+]

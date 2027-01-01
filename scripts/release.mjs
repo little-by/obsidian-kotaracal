@@ -47,6 +47,8 @@ const sources = [
   "LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md", "RELEASING.md",
   "package.json", "package-lock.json", "manifest.json", "versions.json", "tsconfig.json",
   "build.mjs", "scripts/release.mjs", "preview.png", "preview/english.png",
+  "scripts/ccf-catalog.py", "scripts/ccf-dates.mjs", "scripts/ccf-dates.ts",
+  "src/ccf-catalog.json", "src/ccf-dates.json", "src/ccf-official.json", "src/ccf-journals.json", "src/ccf-b-reviews.json",
   "preview/build.mjs", "preview/icons.ts", "preview/preview.ts", "preview/preview.css", "preview/preview.html",
   ...await filesIn("src", /^[a-z][a-z0-9-]*\.(?:ts|css)$/),
   ...await filesIn("tests", /^[a-z][a-z0-9-]*\.test\.ts$/),
@@ -59,10 +61,16 @@ for (const path of new Set([...sources, ...plugin, "preview.html"])) {
     const text = bytes.toString();
     // Keep diagnostics free of any sensitive values they detect.
     const sensitive = /(?:[a-z]:[\\/]+Users[\\/]+|\/Users\/[^/]+\/|\/home\/[^/]+\/|-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[a-z0-9._~-]{24,}|"secretId"\s*:\s*"(?:dida-calendar|kotaracal-token)-|(?:ghp_|github_pat_)[a-z0-9_]{20,})/i;
-    assert(!sensitive.test(text), "Check for private data in " + path);
+    // These public conference hosts use "home" as a CFP route segment.
+    // Exclude only the known URL prefix, still scan every subsequent byte.
+    const scan = text.replaceAll("https://www.ihmmsec.org/cms/home/index.html", "ihmmsec-index")
+      .replaceAll("https://www.ihmmsec.org/cms/home/home2026.html", "ihmmsec-2026")
+      .replace(/https?:\/\/(?:conf\.researchr\.org|(?:pldi|popl)\d{2}\.sigplan\.org|20\d{2}\.splashcon\.org)\/home\//gi, "public-cfp/");
+    assert(!sensitive.test(scan), "Check for private data in " + path);
     if (path === "main.js" || path === "preview.html") {
       assert(!/api\.ticktick\.com/i.test(text), "Unexpected TickTick API in " + path);
       if (path === "main.js") {
+        assert(text.includes("Copyright (c) 2021 CCFDDL"), "Missing CCFDDL notice");
         assert(/["'`]https:\/\/api\.dida365\.com\/open\/v1["'`]/.test(text), "Missing Dida365 Open API in plugin");
       } else {
         assert(!/dida365\.com|\/open\/v1\b/i.test(text), "Dida365 transport in offline preview");

@@ -1,0 +1,6111 @@
+{
+  "edition": "2026-04-09",
+  "source": "https://www.ccf.org.cn/Academic_Evaluation/By_category/2026-03-31/870181.shtml",
+  "venues": [
+    {
+      "id": "journals/tocs",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TOCS",
+      "name": "ACM Transactions on Computer Systems",
+      "url": "https://dblp.org/db/journals/tocs/index.html"
+    },
+    {
+      "id": "journals/tos",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TOS",
+      "name": "ACM Transactions on Storage",
+      "url": "https://dblp.org/db/journals/tos/index.html"
+    },
+    {
+      "id": "journals/tcad",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TCAD",
+      "name": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+      "url": "https://dblp.org/db/journals/tcad/index.html"
+    },
+    {
+      "id": "journals/tc",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TC",
+      "name": "IEEE Transactions on Computers",
+      "url": "https://dblp.org/db/journals/tc/index.html"
+    },
+    {
+      "id": "journals/tpds",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TPDS",
+      "name": "IEEE Transactions on Parallel and Distributed Systems",
+      "url": "https://dblp.org/db/journals/tpds/index.html"
+    },
+    {
+      "id": "journals/taco",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TACO",
+      "name": "ACM Transactions on Architecture and Code Optimization",
+      "url": "https://dblp.org/db/journals/taco/index.html"
+    },
+    {
+      "id": "journals/taas",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TAAS",
+      "name": "ACM Transactions on Autonomous and Adaptive Systems",
+      "url": "https://dblp.org/db/journals/taas/index.html"
+    },
+    {
+      "id": "journals/todaes",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TODAES",
+      "name": "ACM Transactions on Design Automation of Electronic Systems",
+      "url": "https://dblp.org/db/journals/todaes/index.html"
+    },
+    {
+      "id": "journals/tecs",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TECS",
+      "name": "ACM Transactions on Embedded Computing Systems",
+      "url": "https://dblp.org/db/journals/tecs/index.html"
+    },
+    {
+      "id": "journals/trets",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TRETS",
+      "name": "ACM Transactions on Reconfigurable Technology and Systems",
+      "url": "https://dblp.org/db/journals/trets/index.html"
+    },
+    {
+      "id": "journals/tvlsi",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TVLSI",
+      "name": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+      "url": "https://dblp.org/db/journals/tvlsi/index.html"
+    },
+    {
+      "id": "journals/jpdc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "JPDC",
+      "name": "Journal of Parallel and Distributed Computing",
+      "url": "https://dblp.org/db/journals/jpdc/index.html"
+    },
+    {
+      "id": "journals/jsa",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "JSA",
+      "name": "Journal of Systems Architecture: Embedded Software Design",
+      "url": "https://dblp.org/db/journals/jsa/index.html"
+    },
+    {
+      "id": "journals/pc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "Parallel Computing",
+      "name": "Parallel Computing",
+      "url": "https://dblp.org/db/journals/pc/index.html"
+    },
+    {
+      "id": "journals/pe",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "Performance Evaluation",
+      "name": "Performance Evaluation: An International Journal",
+      "url": "https://dblp.org/db/journals/pe/index.html"
+    },
+    {
+      "id": "journals/tcc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TCC",
+      "name": "IEEE Transactions on Cloud Computing",
+      "url": "https://dblp.org/db/journals/tcc/index.html"
+    },
+    {
+      "id": "conf/ppopp",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "PPoPP",
+      "name": "ACM SIGPLAN Symposium on Principles & Practice of Parallel Programming",
+      "url": "https://dblp.org/db/conf/ppopp/index.html"
+    },
+    {
+      "id": "conf/fast",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "FAST",
+      "name": "USENIX Conference on File and Storage Technologies",
+      "url": "https://dblp.org/db/conf/fast/index.html"
+    },
+    {
+      "id": "conf/dac",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "DAC",
+      "name": "Design Automation Conference",
+      "url": "https://dblp.org/db/conf/dac/index.html"
+    },
+    {
+      "id": "conf/hpca",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "HPCA",
+      "name": "IEEE International Symposium on High Performance Computer Architecture",
+      "url": "https://dblp.org/db/conf/hpca/index.html"
+    },
+    {
+      "id": "conf/micro",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "MICRO",
+      "name": "IEEE/ACM International Symposium on Microarchitecture",
+      "url": "https://dblp.org/db/conf/micro/index.html"
+    },
+    {
+      "id": "conf/sc",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "SC",
+      "name": "International Conference for High Performance Computing, Networking, Storage, and Analysis",
+      "url": "https://dblp.org/db/conf/sc/index.html"
+    },
+    {
+      "id": "conf/asplos",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ASPLOS",
+      "name": "International Conference on Architectural Support for Programming Languages and Operating Systems",
+      "url": "https://dblp.org/db/conf/asplos/index.html"
+    },
+    {
+      "id": "conf/isca",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ISCA",
+      "name": "International Symposium on Computer Architecture",
+      "url": "https://dblp.org/db/conf/isca/index.html"
+    },
+    {
+      "id": "conf/usenix",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ACM SIGOPS ATC",
+      "name": "ACM SIGOPS Annual Technical Conference",
+      "url": "https://dblp.org/db/conf/usenix/index.html"
+    },
+    {
+      "id": "conf/eurosys",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "EuroSys",
+      "name": "European Conference on Computer Systems",
+      "url": "https://dblp.org/db/conf/eurosys/index.html"
+    },
+    {
+      "id": "conf/hpdc",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "HPDC",
+      "name": "The International ACM Symposium on High-Performance Parallel and Distributed Computing",
+      "url": "https://dblp.org/db/conf/hpdc/index.html"
+    },
+    {
+      "id": "conf/cloud",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "SoCC",
+      "name": "ACM Symposium on Cloud Computing",
+      "url": "https://dblp.org/db/conf/cloud/index.html"
+    },
+    {
+      "id": "conf/spaa",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "SPAA",
+      "name": "ACM Symposium on Parallelism in Algorithms and Architectures",
+      "url": "https://dblp.org/db/conf/spaa/index.html"
+    },
+    {
+      "id": "conf/podc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "PODC",
+      "name": "ACM Symposium on Principles of Distributed Computing",
+      "url": "https://dblp.org/db/conf/podc/index.html"
+    },
+    {
+      "id": "conf/fpga",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "FPGA",
+      "name": "ACM/SIGDA International Symposium on Field-Programmable Gate Arrays",
+      "url": "https://dblp.org/db/conf/fpga/index.html"
+    },
+    {
+      "id": "conf/cgo",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "CGO",
+      "name": "The International Symposium on Code Generation and Optimization",
+      "url": "https://dblp.org/db/conf/cgo/index.html"
+    },
+    {
+      "id": "conf/date",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "DATE",
+      "name": "Design, Automation & Test in Europe",
+      "url": "https://dblp.org/db/conf/date/index.html"
+    },
+    {
+      "id": "conf/hotchips",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "HOT CHIPS",
+      "name": "Hot Chips: A Symposium on High Performance Chips",
+      "url": "https://dblp.org/db/conf/hotchips/index.html"
+    },
+    {
+      "id": "conf/cluster",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "CLUSTER",
+      "name": "IEEE International Conference on Cluster Computing",
+      "url": "https://dblp.org/db/conf/cluster/index.html"
+    },
+    {
+      "id": "conf/iccd",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ICCD",
+      "name": "International Conference on Computer Design",
+      "url": "https://dblp.org/db/conf/iccd/index.html"
+    },
+    {
+      "id": "conf/iccad",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ICCAD",
+      "name": "International Conference on Computer-Aided Design",
+      "url": "https://dblp.org/db/conf/iccad/index.html"
+    },
+    {
+      "id": "conf/icdcs",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ICDCS",
+      "name": "IEEE International Conference on Distributed Computing Systems",
+      "url": "https://dblp.org/db/conf/icdcs/index.html"
+    },
+    {
+      "id": "conf/codesisss",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "CODES+ISSS",
+      "name": "International Conference on Hardware/Software Co-design and System Synthesis",
+      "url": "https://dblp.org/db/conf/codesisss/index.html"
+    },
+    {
+      "id": "conf/hipeac",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "HiPEAC",
+      "name": "International Conference on High Performance and Embedded Architectures and Compilers",
+      "url": "https://dblp.org/db/conf/hipeac/index.html"
+    },
+    {
+      "id": "conf/sigmetrics",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "SIGMETRICS",
+      "name": "International Conference on Measurement and Modeling of Computer Systems",
+      "url": "https://dblp.org/db/conf/sigmetrics/index.html"
+    },
+    {
+      "id": "conf/IEEEpact",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "PACT",
+      "name": "International Conference on Parallel Architectures and Compilation Techniques",
+      "url": "https://dblp.org/db/conf/IEEEpact/index.html"
+    },
+    {
+      "id": "conf/icpp",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ICPP",
+      "name": "International Conference on Parallel Processing",
+      "url": "https://dblp.org/db/conf/icpp/index.html"
+    },
+    {
+      "id": "conf/ics",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ICS",
+      "name": "International Conference on Supercomputing",
+      "url": "https://dblp.org/db/conf/ics/index.html"
+    },
+    {
+      "id": "conf/vee",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "VEE",
+      "name": "International Conference on Virtual Execution Environments",
+      "url": "https://dblp.org/db/conf/vee/index.html"
+    },
+    {
+      "id": "conf/ipps",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "IPDPS",
+      "name": "IEEE International Parallel & Distributed Processing Symposium",
+      "url": "https://dblp.org/db/conf/ipps/index.html"
+    },
+    {
+      "id": "conf/performance",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "Performance",
+      "name": "International Symposium on Computer Performance, Modeling, Measurements and Evaluation",
+      "url": "https://dblp.org/db/conf/performance/index.html"
+    },
+    {
+      "id": "conf/itc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ITC",
+      "name": "International Test Conference",
+      "url": "https://dblp.org/db/conf/itc/index.html"
+    },
+    {
+      "id": "conf/lisa",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "LISA",
+      "name": "Large Installation System Administration Conference",
+      "url": "https://dblp.org/db/conf/lisa/index.html"
+    },
+    {
+      "id": "conf/mss",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "MSST",
+      "name": "Mass Storage Systems and Technologies",
+      "url": "https://dblp.org/db/conf/mss/index.html"
+    },
+    {
+      "id": "conf/rtas",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "RTAS",
+      "name": "IEEE Real-Time and Embedded Technology and Applications Symposium",
+      "url": "https://dblp.org/db/conf/rtas/index.html"
+    },
+    {
+      "id": "conf/europar",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "Euro-Par",
+      "name": "European Conference on Parallel and Distributed Computing",
+      "url": "https://dblp.org/db/conf/europar/index.html"
+    },
+    {
+      "id": "conf/iscas",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ISCAS",
+      "name": "IEEE International Symposium on Circuits and Systems",
+      "url": "https://dblp.org/db/conf/iscas/index.html"
+    },
+    {
+      "id": "journals/jsac",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机网络",
+      "short": "JSAC",
+      "name": "IEEE Journal on Selected Areas in Communications",
+      "url": "https://dblp.org/db/journals/jsac/index.html"
+    },
+    {
+      "id": "journals/tmc",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机网络",
+      "short": "TMC",
+      "name": "IEEE Transactions on Mobile Computing",
+      "url": "https://dblp.org/db/journals/tmc/index.html"
+    },
+    {
+      "id": "journals/ton",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机网络",
+      "short": "TON",
+      "name": "IEEE Transactions on Networking",
+      "url": "https://dblp.org/db/journals/ton/index.html"
+    },
+    {
+      "id": "journals/toit",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "TOIT",
+      "name": "ACM Transactions on Internet Technology",
+      "url": "https://dblp.org/db/journals/toit/index.html"
+    },
+    {
+      "id": "journals/tomccap",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "TOMM",
+      "name": "ACM Transactions on Multimedia Computing, Communications and Applications",
+      "url": "https://dblp.org/db/journals/tomccap/index.html",
+      "otherAreas": [
+        "计算机图形学与多媒体"
+      ]
+    },
+    {
+      "id": "journals/tosn",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "TOSN",
+      "name": "ACM Transactions on Sensor Networks",
+      "url": "https://dblp.org/db/journals/tosn/index.html"
+    },
+    {
+      "id": "journals/cn",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "CN",
+      "name": "Computer Networks",
+      "url": "https://dblp.org/db/journals/cn/index.html"
+    },
+    {
+      "id": "journals/tcom",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "TCOM",
+      "name": "IEEE Transactions on Communications",
+      "url": "https://dblp.org/db/journals/tcom/index.html"
+    },
+    {
+      "id": "journals/twc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "TWC",
+      "name": "IEEE Transactions on Wireless Communications",
+      "url": "https://dblp.org/db/journals/twc/index.html"
+    },
+    {
+      "id": "conf/sigcomm",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机网络",
+      "short": "SIGCOMM",
+      "name": "ACM International Conference on Applications, Technologies, Architectures, and Protocols for Computer Communication",
+      "url": "https://dblp.org/db/conf/sigcomm/index.html"
+    },
+    {
+      "id": "conf/mobicom",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机网络",
+      "short": "MobiCom",
+      "name": "ACM International Conference on Mobile Computing and Networking",
+      "url": "https://dblp.org/db/conf/mobicom/index.html"
+    },
+    {
+      "id": "conf/infocom",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机网络",
+      "short": "INFOCOM",
+      "name": "IEEE International Conference on Computer Communications",
+      "url": "https://dblp.org/db/conf/infocom/index.html"
+    },
+    {
+      "id": "conf/nsdi",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机网络",
+      "short": "NSDI",
+      "name": "Symposium on Networked Systems Design and Implementation",
+      "url": "https://dblp.org/db/conf/nsdi/index.html"
+    },
+    {
+      "id": "conf/sensys",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "SenSys",
+      "name": "ACM Conference on Embedded Networked Sensor Systems",
+      "url": "https://dblp.org/db/conf/sensys/index.html"
+    },
+    {
+      "id": "conf/conext",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "CoNEXT",
+      "name": "ACM International Conference on Emerging Networking Experiments and Technologies",
+      "url": "https://dblp.org/db/conf/conext/index.html"
+    },
+    {
+      "id": "conf/secon",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "SECON",
+      "name": "IEEE International Conference on Sensing, Communication, and Networking",
+      "url": "https://dblp.org/db/conf/secon/index.html"
+    },
+    {
+      "id": "conf/ipsn",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "IPSN",
+      "name": "International Conference on Information Processing in Sensor Networks",
+      "url": "https://dblp.org/db/conf/ipsn/index.html"
+    },
+    {
+      "id": "conf/mobisys",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "MobiSys",
+      "name": "ACM International Conference on Mobile Systems, Applications, and Services",
+      "url": "https://dblp.org/db/conf/mobisys/index.html"
+    },
+    {
+      "id": "conf/icnp",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "ICNP",
+      "name": "IEEE International Conference on Network Protocols",
+      "url": "https://dblp.org/db/conf/icnp/index.html"
+    },
+    {
+      "id": "conf/mobihoc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "MobiHoc",
+      "name": "International Symposium on Theory, Algorithmic Foundations, and Protocol Design for Mobile Networks and Mobile Computing",
+      "url": "https://dblp.org/db/conf/mobihoc/index.html"
+    },
+    {
+      "id": "conf/nossdav",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "NOSSDAV",
+      "name": "International Workshop on Network and Operating System Support for Digital Audio and Video",
+      "url": "https://dblp.org/db/conf/nossdav/index.html"
+    },
+    {
+      "id": "conf/iwqos",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "IWQoS",
+      "name": "IEEE/ACM International Workshop on Quality of Service",
+      "url": "https://dblp.org/db/conf/iwqos/index.html"
+    },
+    {
+      "id": "conf/imc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机网络",
+      "short": "IMC",
+      "name": "ACM Internet Measurement Conference",
+      "url": "https://dblp.org/db/conf/imc/index.html"
+    },
+    {
+      "id": "journals/tdsc",
+      "kind": "journal",
+      "rank": "A",
+      "area": "网络与信息安全",
+      "short": "TDSC",
+      "name": "IEEE Transactions on Dependable and Secure Computing",
+      "url": "https://dblp.org/db/journals/tdsc/index.html"
+    },
+    {
+      "id": "journals/tifs",
+      "kind": "journal",
+      "rank": "A",
+      "area": "网络与信息安全",
+      "short": "TIFS",
+      "name": "IEEE Transactions on Information Forensics and Security",
+      "url": "https://dblp.org/db/journals/tifs/index.html"
+    },
+    {
+      "id": "journals/joc",
+      "kind": "journal",
+      "rank": "A",
+      "area": "网络与信息安全",
+      "short": "Journal of Cryptology",
+      "name": "Journal of Cryptology",
+      "url": "https://dblp.org/db/journals/joc/index.html"
+    },
+    {
+      "id": "journals/tissec",
+      "kind": "journal",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "TOPS",
+      "name": "ACM Transactions on Privacy and Security",
+      "url": "https://dblp.org/db/journals/tissec/index.html"
+    },
+    {
+      "id": "journals/compsec",
+      "kind": "journal",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "Computers & Security",
+      "name": "Computers & Security",
+      "url": "https://dblp.org/db/journals/compsec/index.html"
+    },
+    {
+      "id": "journals/dcc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "Designs, Codes and Cryptography",
+      "name": "Designs, Codes and Cryptography",
+      "url": "https://dblp.org/db/journals/dcc/index.html"
+    },
+    {
+      "id": "journals/jcs",
+      "kind": "journal",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "JCS",
+      "name": "Journal of Computer Security",
+      "url": "https://dblp.org/db/journals/jcs/index.html"
+    },
+    {
+      "id": "journals/cybersec",
+      "kind": "journal",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "Cybersecurity",
+      "name": "Cybersecurity",
+      "url": "https://dblp.org/db/journals/cybersec/index.html"
+    },
+    {
+      "id": "conf/ccs",
+      "kind": "conference",
+      "rank": "A",
+      "area": "网络与信息安全",
+      "short": "CCS",
+      "name": "ACM Conference on Computer and Communications Security",
+      "url": "https://dblp.org/db/conf/ccs/index.html"
+    },
+    {
+      "id": "conf/eurocrypt",
+      "kind": "conference",
+      "rank": "A",
+      "area": "网络与信息安全",
+      "short": "EUROCRYPT",
+      "name": "International Conference on the Theory and Applications of Cryptographic Techniques",
+      "url": "https://dblp.org/db/conf/eurocrypt/index.html"
+    },
+    {
+      "id": "conf/sp",
+      "kind": "conference",
+      "rank": "A",
+      "area": "网络与信息安全",
+      "short": "S&P",
+      "name": "IEEE Symposium on Security and Privacy",
+      "url": "https://dblp.org/db/conf/sp/index.html"
+    },
+    {
+      "id": "conf/crypto",
+      "kind": "conference",
+      "rank": "A",
+      "area": "网络与信息安全",
+      "short": "CRYPTO",
+      "name": "International Cryptology Conference",
+      "url": "https://dblp.org/db/conf/crypto/index.html"
+    },
+    {
+      "id": "conf/uss",
+      "kind": "conference",
+      "rank": "A",
+      "area": "网络与信息安全",
+      "short": "USENIX Security",
+      "name": "USENIX Security Symposium",
+      "url": "https://dblp.org/db/conf/uss/index.html"
+    },
+    {
+      "id": "conf/ndss",
+      "kind": "conference",
+      "rank": "A",
+      "area": "网络与信息安全",
+      "short": "NDSS",
+      "name": "Network and Distributed System Security Symposium",
+      "url": "https://dblp.org/db/conf/ndss/index.html"
+    },
+    {
+      "id": "conf/acsac",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "ACSAC",
+      "name": "Annual Computer Security Applications Conference",
+      "url": "https://dblp.org/db/conf/acsac/index.html"
+    },
+    {
+      "id": "conf/asiacrypt",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "ASIACRYPT",
+      "name": "Annual International Conference on the Theory and Application of Cryptology and Information Security",
+      "url": "https://dblp.org/db/conf/asiacrypt/index.html"
+    },
+    {
+      "id": "conf/esorics",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "ESORICS",
+      "name": "European Symposium on Research in Computer Security",
+      "url": "https://dblp.org/db/conf/esorics/index.html"
+    },
+    {
+      "id": "conf/fse",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "FSE",
+      "name": "Fast Software Encryption",
+      "url": "https://dblp.org/db/conf/fse/index.html"
+    },
+    {
+      "id": "conf/csfw",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "CSFW",
+      "name": "IEEE Computer Security Foundations Workshop",
+      "url": "https://dblp.org/db/conf/csfw/index.html"
+    },
+    {
+      "id": "conf/srds",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "SRDS",
+      "name": "IEEE International Symposium on Reliable Distributed Systems",
+      "url": "https://dblp.org/db/conf/srds/index.html"
+    },
+    {
+      "id": "conf/ches",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "CHES",
+      "name": "International Conference on Cryptographic Hardware and Embedded Systems",
+      "url": "https://dblp.org/db/conf/ches/index.html"
+    },
+    {
+      "id": "conf/dsn",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "DSN",
+      "name": "International Conference on Dependable Systems and Networks",
+      "url": "https://dblp.org/db/conf/dsn/index.html"
+    },
+    {
+      "id": "conf/raid",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "RAID",
+      "name": "International Symposium on Recent Advances in Intrusion Detection",
+      "url": "https://dblp.org/db/conf/raid/index.html"
+    },
+    {
+      "id": "conf/pkc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "PKC",
+      "name": "International Workshop on Practice and Theory in Public Key Cryptography",
+      "url": "https://dblp.org/db/conf/pkc/index.html"
+    },
+    {
+      "id": "conf/tcc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "网络与信息安全",
+      "short": "TCC",
+      "name": "Theory of Cryptography Conference",
+      "url": "https://dblp.org/db/conf/tcc/index.html"
+    },
+    {
+      "id": "journals/toplas",
+      "kind": "journal",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "TOPLAS",
+      "name": "ACM Transactions on Programming Languages and Systems",
+      "url": "https://dblp.org/db/journals/toplas/index.html"
+    },
+    {
+      "id": "journals/tosem",
+      "kind": "journal",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "TOSEM",
+      "name": "ACM Transactions on Software Engineering and Methodology",
+      "url": "https://dblp.org/db/journals/tosem/index.html"
+    },
+    {
+      "id": "journals/tse",
+      "kind": "journal",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "TSE",
+      "name": "IEEE Transactions on Software Engineering",
+      "url": "https://dblp.org/db/journals/tse/index.html"
+    },
+    {
+      "id": "journals/tsc",
+      "kind": "journal",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "TSC",
+      "name": "IEEE Transactions on Services Computing",
+      "url": "https://dblp.org/db/journals/tsc/index.html"
+    },
+    {
+      "id": "journals/ase",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ASE",
+      "name": "Automated Software Engineering",
+      "url": "https://dblp.org/db/journals/ase/index.html"
+    },
+    {
+      "id": "journals/ese",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ESE",
+      "name": "Empirical Software Engineering",
+      "url": "https://dblp.org/db/journals/ese/index.html"
+    },
+    {
+      "id": "journals/iet-sen",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "IETS",
+      "name": "IET Software",
+      "url": "https://dblp.org/db/journals/iet-sen/index.html"
+    },
+    {
+      "id": "journals/infsof",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "IST",
+      "name": "Information and Software Technology",
+      "url": "https://dblp.org/db/journals/infsof/index.html"
+    },
+    {
+      "id": "journals/jfp",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "JFP",
+      "name": "Journal of Functional Programming",
+      "url": "https://dblp.org/db/journals/jfp/index.html"
+    },
+    {
+      "id": "journals/smr",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "JSEP",
+      "name": "Journal of Software: Evolution and Process",
+      "url": "https://dblp.org/db/journals/smr/index.html"
+    },
+    {
+      "id": "journals/jss",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "JSS",
+      "name": "Journal of Systems and Software",
+      "url": "https://dblp.org/db/journals/jss/index.html"
+    },
+    {
+      "id": "journals/re",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "RE",
+      "name": "Requirements Engineering",
+      "url": "https://dblp.org/db/journals/re/index.html"
+    },
+    {
+      "id": "journals/scp",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SCP",
+      "name": "Science of Computer Programming",
+      "url": "https://dblp.org/db/journals/scp/index.html"
+    },
+    {
+      "id": "journals/sosym",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SoSyM",
+      "name": "Software and Systems Modeling",
+      "url": "https://dblp.org/db/journals/sosym/index.html"
+    },
+    {
+      "id": "journals/stvr",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "STVR",
+      "name": "Software Testing, Verification and Reliability",
+      "url": "https://dblp.org/db/journals/stvr/index.html"
+    },
+    {
+      "id": "journals/spe",
+      "kind": "journal",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SPE",
+      "name": "Software: Practice and Experience",
+      "url": "https://dblp.org/db/journals/spe/index.html"
+    },
+    {
+      "id": "conf/pldi",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "PLDI",
+      "name": "ACM SIGPLAN Conference on Programming Language Design and Implementation",
+      "url": "https://dblp.org/db/conf/pldi/index.html"
+    },
+    {
+      "id": "conf/popl",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "POPL",
+      "name": "ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages",
+      "url": "https://dblp.org/db/conf/popl/index.html"
+    },
+    {
+      "id": "conf/sigsoft",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "FSE",
+      "name": "ACM International Conference on the Foundations of Software Engineering",
+      "url": "https://dblp.org/db/conf/sigsoft/index.html"
+    },
+    {
+      "id": "conf/sosp",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SOSP",
+      "name": "ACM Symposium on Operating Systems Principles",
+      "url": "https://dblp.org/db/conf/sosp/index.html"
+    },
+    {
+      "id": "conf/oopsla",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "OOPSLA",
+      "name": "Conference on Object-Oriented Programming Systems, Languages, and Applications",
+      "url": "https://dblp.org/db/conf/oopsla/index.html"
+    },
+    {
+      "id": "conf/kbse",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ASE",
+      "name": "International Conference on Automated Software Engineering",
+      "url": "https://dblp.org/db/conf/kbse/index.html"
+    },
+    {
+      "id": "conf/icse",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICSE",
+      "name": "International Conference on Software Engineering",
+      "url": "https://dblp.org/db/conf/icse/index.html"
+    },
+    {
+      "id": "conf/issta",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ISSTA",
+      "name": "International Symposium on Software Testing and Analysis",
+      "url": "https://dblp.org/db/conf/issta/index.html"
+    },
+    {
+      "id": "conf/osdi",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "OSDI",
+      "name": "USENIX Symposium on Operating Systems Design and Implementation",
+      "url": "https://dblp.org/db/conf/osdi/index.html"
+    },
+    {
+      "id": "conf/fm",
+      "kind": "conference",
+      "rank": "A",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "FM",
+      "name": "International Symposium on Formal Methods",
+      "url": "https://dblp.org/db/conf/fm/index.html"
+    },
+    {
+      "id": "conf/ecoop",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ECOOP",
+      "name": "European Conference on Object-Oriented Programming",
+      "url": "https://dblp.org/db/conf/ecoop/index.html"
+    },
+    {
+      "id": "conf/etaps",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ETAPS",
+      "name": "European Joint Conferences on Theory and Practice of Software",
+      "url": "https://dblp.org/db/conf/etaps/index.html"
+    },
+    {
+      "id": "conf/iwpc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICPC",
+      "name": "IEEE International Conference on Program Comprehension",
+      "url": "https://dblp.org/db/conf/iwpc/index.html"
+    },
+    {
+      "id": "conf/re",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "RE",
+      "name": "IEEE International Requirements Engineering Conference",
+      "url": "https://dblp.org/db/conf/re/index.html"
+    },
+    {
+      "id": "conf/caise",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "CAiSE",
+      "name": "International Conference on Advanced Information Systems Engineering",
+      "url": "https://dblp.org/db/conf/caise/index.html"
+    },
+    {
+      "id": "conf/icfp",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICFP",
+      "name": "ACM SIGPLAN International Conference on Functional Programming",
+      "url": "https://dblp.org/db/conf/icfp/index.html"
+    },
+    {
+      "id": "conf/lctrts",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "LCTES",
+      "name": "ACM SIGPLAN/SIGBED International Conference on Languages, Compilers and Tools for Embedded Systems",
+      "url": "https://dblp.org/db/conf/lctrts/index.html"
+    },
+    {
+      "id": "conf/models",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "MoDELS",
+      "name": "ACM/IEEE International Conference on Model Driven Engineering Languages and Systems",
+      "url": "https://dblp.org/db/conf/models/index.html"
+    },
+    {
+      "id": "conf/cp",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "CP",
+      "name": "International Conference on Principles and Practice of Constraint Programming",
+      "url": "https://dblp.org/db/conf/cp/index.html"
+    },
+    {
+      "id": "conf/icsoc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICSOC",
+      "name": "International Conference on Service Oriented Computing",
+      "url": "https://dblp.org/db/conf/icsoc/index.html"
+    },
+    {
+      "id": "conf/wcre",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SANER",
+      "name": "IEEE International Conference on Software Analysis, Evolution, and Reengineering",
+      "url": "https://dblp.org/db/conf/wcre/index.html"
+    },
+    {
+      "id": "conf/icsm",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICSME",
+      "name": "International Conference on Software Maintenance and Evolution",
+      "url": "https://dblp.org/db/conf/icsm/index.html"
+    },
+    {
+      "id": "conf/vmcai",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "VMCAI",
+      "name": "International Conference on Verification, Model Checking and Abstract Interpretation",
+      "url": "https://dblp.org/db/conf/vmcai/index.html"
+    },
+    {
+      "id": "conf/icws",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICWS",
+      "name": "IEEE International Conference on Web Services",
+      "url": "https://dblp.org/db/conf/icws/index.html"
+    },
+    {
+      "id": "conf/middleware",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "Middleware",
+      "name": "International Middleware Conference",
+      "url": "https://dblp.org/db/conf/middleware/index.html"
+    },
+    {
+      "id": "conf/sas",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SAS",
+      "name": "International Static Analysis Symposium",
+      "url": "https://dblp.org/db/conf/sas/index.html"
+    },
+    {
+      "id": "conf/esem",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ESEM",
+      "name": "International Symposium on Empirical Software Engineering and Measurement",
+      "url": "https://dblp.org/db/conf/esem/index.html"
+    },
+    {
+      "id": "conf/issre",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ISSRE",
+      "name": "IEEE International Symposium on Software Reliability Engineering",
+      "url": "https://dblp.org/db/conf/issre/index.html"
+    },
+    {
+      "id": "conf/hotos",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "HotOS",
+      "name": "USENIX Workshop on Hot Topics in Operating Systems",
+      "url": "https://dblp.org/db/conf/hotos/index.html"
+    },
+    {
+      "id": "conf/cc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "CC",
+      "name": "International Conference on Compiler Construction",
+      "url": "https://dblp.org/db/conf/cc/index.html"
+    },
+    {
+      "id": "journals/tods",
+      "kind": "journal",
+      "rank": "A",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "TODS",
+      "name": "ACM Transactions on Database Systems",
+      "url": "https://dblp.org/db/journals/tods/index.html"
+    },
+    {
+      "id": "journals/tois",
+      "kind": "journal",
+      "rank": "A",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "TOIS",
+      "name": "ACM Transactions on Information Systems",
+      "url": "https://dblp.org/db/journals/tois/index.html"
+    },
+    {
+      "id": "journals/tkde",
+      "kind": "journal",
+      "rank": "A",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "TKDE",
+      "name": "IEEE Transactions on Knowledge and Data Engineering",
+      "url": "https://dblp.org/db/journals/tkde/index.html"
+    },
+    {
+      "id": "journals/vldb",
+      "kind": "journal",
+      "rank": "A",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "VLDBJ",
+      "name": "The VLDB Journal",
+      "url": "https://dblp.org/db/journals/vldb/index.html"
+    },
+    {
+      "id": "journals/tkdd",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "TKDD",
+      "name": "ACM Transactions on Knowledge Discovery from Data",
+      "url": "https://dblp.org/db/journals/tkdd/index.html"
+    },
+    {
+      "id": "journals/tweb",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "TWEB",
+      "name": "ACM Transactions on the Web",
+      "url": "https://dblp.org/db/journals/tweb/index.html"
+    },
+    {
+      "id": "journals/aei",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "AEI",
+      "name": "Advanced Engineering Informatics",
+      "url": "https://dblp.org/db/journals/aei/index.html"
+    },
+    {
+      "id": "journals/dke",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "DKE",
+      "name": "Data & Knowledge Engineering",
+      "url": "https://dblp.org/db/journals/dke/index.html",
+      "otherAreas": [
+        "人工智能"
+      ]
+    },
+    {
+      "id": "journals/datamine",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "DMKD",
+      "name": "Data Mining and Knowledge Discovery",
+      "url": "https://dblp.org/db/journals/datamine/index.html"
+    },
+    {
+      "id": "journals/ejis",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "EJIS",
+      "name": "European Journal of Information Systems",
+      "url": "https://dblp.org/db/journals/ejis/index.html"
+    },
+    {
+      "id": "journals/geoinformatica",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "GeoInformatica",
+      "name": "GeoInformatica",
+      "url": "https://dblp.org/db/journals/geoinformatica/index.html"
+    },
+    {
+      "id": "journals/ipm",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "IPM",
+      "name": "Information Processing and Management",
+      "url": "https://dblp.org/db/journals/ipm/index.html"
+    },
+    {
+      "id": "journals/isci",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "Information Sciences",
+      "name": "Information Sciences",
+      "url": "https://dblp.org/db/journals/isci/index.html"
+    },
+    {
+      "id": "journals/is",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "IS",
+      "name": "Information Systems",
+      "url": "https://dblp.org/db/journals/is/index.html"
+    },
+    {
+      "id": "journals/jasis",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "JASIST",
+      "name": "Journal of the Association for Information Science and Technology",
+      "url": "https://dblp.org/db/journals/jasis/index.html"
+    },
+    {
+      "id": "journals/ws",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "JWS",
+      "name": "Journal of Web Semantics",
+      "url": "https://dblp.org/db/journals/ws/index.html"
+    },
+    {
+      "id": "journals/kais",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "KAIS",
+      "name": "Knowledge and Information Systems",
+      "url": "https://dblp.org/db/journals/kais/index.html"
+    },
+    {
+      "id": "journals/dase",
+      "kind": "journal",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "DSE",
+      "name": "Data Science and Engineering",
+      "url": "https://dblp.org/db/journals/dase/index.html"
+    },
+    {
+      "id": "conf/sigmod",
+      "kind": "conference",
+      "rank": "A",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "SIGMOD",
+      "name": "ACM SIGMOD Conference",
+      "url": "https://dblp.org/db/conf/sigmod/index.html"
+    },
+    {
+      "id": "conf/kdd",
+      "kind": "conference",
+      "rank": "A",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "SIGKDD",
+      "name": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining",
+      "url": "https://dblp.org/db/conf/kdd/index.html"
+    },
+    {
+      "id": "conf/icde",
+      "kind": "conference",
+      "rank": "A",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "ICDE",
+      "name": "IEEE International Conference on Data Engineering",
+      "url": "https://dblp.org/db/conf/icde/index.html"
+    },
+    {
+      "id": "conf/sigir",
+      "kind": "conference",
+      "rank": "A",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "SIGIR",
+      "name": "International ACM SIGIR Conference on Research and Development in Information Retrieval",
+      "url": "https://dblp.org/db/conf/sigir/index.html"
+    },
+    {
+      "id": "conf/vldb",
+      "kind": "conference",
+      "rank": "A",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "VLDB",
+      "name": "International Conference on Very Large Data Bases",
+      "url": "https://dblp.org/db/conf/vldb/index.html"
+    },
+    {
+      "id": "conf/cikm",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "CIKM",
+      "name": "ACM International Conference on Information and Knowledge Management",
+      "url": "https://dblp.org/db/conf/cikm/index.html"
+    },
+    {
+      "id": "conf/wsdm",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "WSDM",
+      "name": "ACM International Conference on Web Search and Data Mining",
+      "url": "https://dblp.org/db/conf/wsdm/index.html"
+    },
+    {
+      "id": "conf/pods",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "PODS",
+      "name": "ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Systems",
+      "url": "https://dblp.org/db/conf/pods/index.html"
+    },
+    {
+      "id": "conf/dasfaa",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "DASFAA",
+      "name": "International Conference on Database Systems for Advanced Applications",
+      "url": "https://dblp.org/db/conf/dasfaa/index.html"
+    },
+    {
+      "id": "conf/ecml",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "ECML-PKDD",
+      "name": "European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases",
+      "url": "https://dblp.org/db/conf/ecml/index.html"
+    },
+    {
+      "id": "conf/semweb",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "ISWC",
+      "name": "IEEE International Semantic Web Conference",
+      "url": "https://dblp.org/db/conf/semweb/index.html"
+    },
+    {
+      "id": "conf/icdm",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "ICDM",
+      "name": "IEEE International Conference on Data Mining",
+      "url": "https://dblp.org/db/conf/icdm/index.html"
+    },
+    {
+      "id": "conf/icdt",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "ICDT",
+      "name": "International Conference on Database Theory",
+      "url": "https://dblp.org/db/conf/icdt/index.html"
+    },
+    {
+      "id": "conf/edbt",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "EDBT",
+      "name": "International Conference on Extending Database Technology",
+      "url": "https://dblp.org/db/conf/edbt/index.html"
+    },
+    {
+      "id": "conf/cidr",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "CIDR",
+      "name": "Conference on Innovative Data Systems Research",
+      "url": "https://dblp.org/db/conf/cidr/index.html"
+    },
+    {
+      "id": "conf/sdm",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "SDM",
+      "name": "SIAM International Conference on Data Mining",
+      "url": "https://dblp.org/db/conf/sdm/index.html"
+    },
+    {
+      "id": "conf/recsys",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "RecSys",
+      "name": "ACM Conference on Recommender Systems",
+      "url": "https://dblp.org/db/conf/recsys/index.html"
+    },
+    {
+      "id": "conf/wise",
+      "kind": "conference",
+      "rank": "B",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "WISE",
+      "name": "Web Information Systems Engineering Conference",
+      "url": "https://dblp.org/db/conf/wise/index.html"
+    },
+    {
+      "id": "journals/tit",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机科学理论",
+      "short": "TIT",
+      "name": "IEEE Transactions on Information Theory",
+      "url": "https://dblp.org/db/journals/tit/index.html"
+    },
+    {
+      "id": "journals/iandc",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机科学理论",
+      "short": "IANDC",
+      "name": "Information and Computation",
+      "url": "https://dblp.org/db/journals/iandc/index.html"
+    },
+    {
+      "id": "journals/siamcomp",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机科学理论",
+      "short": "SICOMP",
+      "name": "SIAM Journal on Computing",
+      "url": "https://dblp.org/db/journals/siamcomp/index.html"
+    },
+    {
+      "id": "journals/talg",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "TALG",
+      "name": "ACM Transactions on Algorithms",
+      "url": "https://dblp.org/db/journals/talg/index.html"
+    },
+    {
+      "id": "journals/tocl",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "TOCL",
+      "name": "ACM Transactions on Computational Logic",
+      "url": "https://dblp.org/db/journals/tocl/index.html"
+    },
+    {
+      "id": "journals/toms",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "TOMS",
+      "name": "ACM Transactions on Mathematical Software",
+      "url": "https://dblp.org/db/journals/toms/index.html"
+    },
+    {
+      "id": "journals/algorithmica",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "Algorithmica",
+      "name": "Algorithmica",
+      "url": "https://dblp.org/db/journals/algorithmica/index.html"
+    },
+    {
+      "id": "journals/cc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "CC",
+      "name": "Computational Complexity",
+      "url": "https://dblp.org/db/journals/cc/index.html"
+    },
+    {
+      "id": "journals/fac",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "FAC",
+      "name": "Formal Aspects of Computing",
+      "url": "https://dblp.org/db/journals/fac/index.html"
+    },
+    {
+      "id": "journals/fmsd",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "FMSD",
+      "name": "Formal Methods in System Design",
+      "url": "https://dblp.org/db/journals/fmsd/index.html"
+    },
+    {
+      "id": "journals/informs",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "INFORMS",
+      "name": "INFORMS Journal on Computing",
+      "url": "https://dblp.org/db/journals/informs/index.html"
+    },
+    {
+      "id": "journals/jcss",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "JCSS",
+      "name": "Journal of Computer and System Sciences",
+      "url": "https://dblp.org/db/journals/jcss/index.html"
+    },
+    {
+      "id": "journals/jgo",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "JGO",
+      "name": "Journal of Global Optimization",
+      "url": "https://dblp.org/db/journals/jgo/index.html"
+    },
+    {
+      "id": "journals/jsc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "JSC",
+      "name": "Journal of Symbolic Computation",
+      "url": "https://dblp.org/db/journals/jsc/index.html"
+    },
+    {
+      "id": "journals/mscs",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "MSCS",
+      "name": "Mathematical Structures in Computer Science",
+      "url": "https://dblp.org/db/journals/mscs/index.html"
+    },
+    {
+      "id": "journals/tcs",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "TCS",
+      "name": "Theoretical Computer Science",
+      "url": "https://dblp.org/db/journals/tcs/index.html"
+    },
+    {
+      "id": "conf/stoc",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机科学理论",
+      "short": "STOC",
+      "name": "ACM Symposium on the Theory of Computing",
+      "url": "https://dblp.org/db/conf/stoc/index.html"
+    },
+    {
+      "id": "conf/soda",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机科学理论",
+      "short": "SODA",
+      "name": "ACM-SIAM Symposium on Discrete Algorithms",
+      "url": "https://dblp.org/db/conf/soda/index.html"
+    },
+    {
+      "id": "conf/cav",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机科学理论",
+      "short": "CAV",
+      "name": "International Conference on Computer Aided Verification",
+      "url": "https://dblp.org/db/conf/cav/index.html"
+    },
+    {
+      "id": "conf/focs",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机科学理论",
+      "short": "FOCS",
+      "name": "IEEE Annual Symposium on Foundations of Computer Science",
+      "url": "https://dblp.org/db/conf/focs/index.html"
+    },
+    {
+      "id": "conf/lics",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机科学理论",
+      "short": "LICS",
+      "name": "ACM/IEEE Symposium on Logic in Computer Science",
+      "url": "https://dblp.org/db/conf/lics/index.html"
+    },
+    {
+      "id": "conf/compgeom",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "SoCG",
+      "name": "International Symposium on Computational Geometry",
+      "url": "https://dblp.org/db/conf/compgeom/index.html"
+    },
+    {
+      "id": "conf/esa",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "ESA",
+      "name": "European Symposium on Algorithms",
+      "url": "https://dblp.org/db/conf/esa/index.html"
+    },
+    {
+      "id": "conf/coco",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "CCC",
+      "name": "Conference on Computational Complexity",
+      "url": "https://dblp.org/db/conf/coco/index.html"
+    },
+    {
+      "id": "conf/icalp",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "ICALP",
+      "name": "International Colloquium on Automata, Languages and Programming",
+      "url": "https://dblp.org/db/conf/icalp/index.html"
+    },
+    {
+      "id": "conf/cade",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "CADE",
+      "name": "Conference on Automated Deduction",
+      "url": "https://dblp.org/db/conf/cade/index.html"
+    },
+    {
+      "id": "conf/concur",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "CONCUR",
+      "name": "International Conference on Concurrency Theory",
+      "url": "https://dblp.org/db/conf/concur/index.html"
+    },
+    {
+      "id": "conf/hybrid",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "HSCC",
+      "name": "International Conference on Hybrid Systems: Computation and Control",
+      "url": "https://dblp.org/db/conf/hybrid/index.html"
+    },
+    {
+      "id": "conf/sat",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "SAT",
+      "name": "International Conference on Theory and Applications of Satisfiability Testing",
+      "url": "https://dblp.org/db/conf/sat/index.html"
+    },
+    {
+      "id": "conf/cocoon",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "COCOON",
+      "name": "International Computing and Combinatorics Conference",
+      "url": "https://dblp.org/db/conf/cocoon/index.html"
+    },
+    {
+      "id": "conf/fmcad",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机科学理论",
+      "short": "FMCAD",
+      "name": "Formal Methods in Computer-Aided Design",
+      "url": "https://dblp.org/db/conf/fmcad/index.html"
+    },
+    {
+      "id": "journals/tog",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机图形学与多媒体",
+      "short": "TOG",
+      "name": "ACM Transactions on Graphics",
+      "url": "https://dblp.org/db/journals/tog/index.html"
+    },
+    {
+      "id": "journals/tip",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机图形学与多媒体",
+      "short": "TIP",
+      "name": "IEEE Transactions on Image Processing",
+      "url": "https://dblp.org/db/journals/tip/index.html"
+    },
+    {
+      "id": "journals/tvcg",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机图形学与多媒体",
+      "short": "TVCG",
+      "name": "IEEE Transactions on Visualization and Computer Graphics",
+      "url": "https://dblp.org/db/journals/tvcg/index.html"
+    },
+    {
+      "id": "journals/tmm",
+      "kind": "journal",
+      "rank": "A",
+      "area": "计算机图形学与多媒体",
+      "short": "TMM",
+      "name": "IEEE Transactions on Multimedia",
+      "url": "https://dblp.org/db/journals/tmm/index.html"
+    },
+    {
+      "id": "journals/cagd",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "CAGD",
+      "name": "Computer Aided Geometric Design",
+      "url": "https://dblp.org/db/journals/cagd/index.html"
+    },
+    {
+      "id": "journals/cgf",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "CGF",
+      "name": "Computer Graphics Forum",
+      "url": "https://dblp.org/db/journals/cgf/index.html"
+    },
+    {
+      "id": "journals/cad",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "CAD",
+      "name": "Computer-Aided Design",
+      "url": "https://dblp.org/db/journals/cad/index.html"
+    },
+    {
+      "id": "journals/tcsv",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "TCSVT",
+      "name": "IEEE Transactions on Circuits and Systems for Video Technology",
+      "url": "https://dblp.org/db/journals/tcsv/index.html"
+    },
+    {
+      "id": "journals/jasa",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "JASA",
+      "name": "The Journal of the Acoustical Society of America",
+      "url": "https://pubs.aip.org/asa/jasa"
+    },
+    {
+      "id": "journals/siamis",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "SIIMS",
+      "name": "SIAM Journal on Imaging Sciences",
+      "url": "https://dblp.org/db/journals/siamis/index.html"
+    },
+    {
+      "id": "journals/speech",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "SPECOM",
+      "name": "Speech Communication",
+      "url": "https://dblp.org/db/journals/speech/index.html"
+    },
+    {
+      "id": "journals/cvm",
+      "kind": "journal",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "CVMJ",
+      "name": "Computational Visual Media",
+      "url": "https://dblp.org/db/journals/cvm/index.html"
+    },
+    {
+      "id": "conf/mm",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机图形学与多媒体",
+      "short": "ACM MM",
+      "name": "ACM International Conference on Multimedia",
+      "url": "https://dblp.org/db/conf/mm/index.html"
+    },
+    {
+      "id": "conf/siggraph",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机图形学与多媒体",
+      "short": "SIGGRAPH",
+      "name": "ACM Special Interest Group on Computer Graphics",
+      "url": "https://dblp.org/db/conf/siggraph/index.html"
+    },
+    {
+      "id": "conf/vr",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机图形学与多媒体",
+      "short": "VR",
+      "name": "IEEE Conference on Virtual Reality and 3D User Interfaces",
+      "url": "https://dblp.org/db/conf/vr/index.html"
+    },
+    {
+      "id": "conf/visualization",
+      "kind": "conference",
+      "rank": "A",
+      "area": "计算机图形学与多媒体",
+      "short": "IEEE VIS",
+      "name": "IEEE Visualization Conference",
+      "url": "https://dblp.org/db/conf/visualization/index.html"
+    },
+    {
+      "id": "conf/mir",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "ICMR",
+      "name": "ACM SIGMM International Conference on Multimedia Retrieval",
+      "url": "https://dblp.org/db/conf/mir/index.html"
+    },
+    {
+      "id": "conf/si3d",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "I3D",
+      "name": "ACM SIGGRAPH Symposium on Interactive 3D Graphics and Games",
+      "url": "https://dblp.org/db/conf/si3d/index.html"
+    },
+    {
+      "id": "conf/sca",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "SCA",
+      "name": "ACM SIGGRAPH/Eurographics Symposium on Computer Animation",
+      "url": "https://dblp.org/db/conf/sca/index.html"
+    },
+    {
+      "id": "conf/dcc",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "DCC",
+      "name": "Data Compression Conference",
+      "url": "https://dblp.org/db/conf/dcc/index.html"
+    },
+    {
+      "id": "conf/eurographics",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "Eurographics",
+      "name": "Annual Conference of the European Association for Computer Graphics",
+      "url": "https://dblp.org/db/conf/eurographics/index.html"
+    },
+    {
+      "id": "conf/vissym",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "EuroVis",
+      "name": "Eurographics Conference on Visualization",
+      "url": "https://dblp.org/db/conf/vissym/index.html"
+    },
+    {
+      "id": "conf/sgp",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "SGP",
+      "name": "Eurographics Symposium on Geometry Processing",
+      "url": "https://dblp.org/db/conf/sgp/index.html"
+    },
+    {
+      "id": "conf/rt",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "EGSR",
+      "name": "Eurographics Symposium on Rendering",
+      "url": "https://dblp.org/db/conf/rt/index.html"
+    },
+    {
+      "id": "conf/icassp",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "ICASSP",
+      "name": "IEEE International Conference on Acoustics, Speech and Signal Processing",
+      "url": "https://dblp.org/db/conf/icassp/index.html"
+    },
+    {
+      "id": "conf/icmcs",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "ICME",
+      "name": "IEEE International Conference on Multimedia & Expo",
+      "url": "https://dblp.org/db/conf/icmcs/index.html"
+    },
+    {
+      "id": "conf/ismar",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "ISMAR",
+      "name": "International Symposium on Mixed and Augmented Reality",
+      "url": "https://dblp.org/db/conf/ismar/index.html"
+    },
+    {
+      "id": "conf/pg",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "PG",
+      "name": "Pacific Conference on Computer Graphics and Applications",
+      "url": "https://dblp.org/db/conf/pg/index.html"
+    },
+    {
+      "id": "conf/sma",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "SPM",
+      "name": "Symposium on Solid and Physical Modeling",
+      "url": "https://dblp.org/db/conf/sma/index.html"
+    },
+    {
+      "id": "conf/interspeech",
+      "kind": "conference",
+      "rank": "B",
+      "area": "计算机图形学与多媒体",
+      "short": "INTERSPEECH",
+      "name": "Conference of the International Speech Communication Association",
+      "url": "https://dblp.org/db/conf/interspeech/index.html"
+    },
+    {
+      "id": "journals/ai",
+      "kind": "journal",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "AI",
+      "name": "Artificial Intelligence",
+      "url": "https://dblp.org/db/journals/ai/index.html"
+    },
+    {
+      "id": "journals/pami",
+      "kind": "journal",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "TPAMI",
+      "name": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "url": "https://dblp.org/db/journals/pami/index.html"
+    },
+    {
+      "id": "journals/ijcv",
+      "kind": "journal",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "IJCV",
+      "name": "International Journal of Computer Vision",
+      "url": "https://dblp.org/db/journals/ijcv/index.html"
+    },
+    {
+      "id": "journals/jmlr",
+      "kind": "journal",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "JMLR",
+      "name": "Journal of Machine Learning Research",
+      "url": "https://dblp.org/db/journals/jmlr/index.html"
+    },
+    {
+      "id": "journals/tap",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "TAP",
+      "name": "ACM Transactions on Applied Perception",
+      "url": "https://dblp.org/db/journals/tap/index.html"
+    },
+    {
+      "id": "journals/aamas",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "AAMAS",
+      "name": "Autonomous Agents and Multi-Agent Systems",
+      "url": "https://dblp.org/db/journals/aamas/index.html"
+    },
+    {
+      "id": "journals/coling",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "Computational Linguistics",
+      "name": "Computational Linguistics",
+      "url": "https://dblp.org/db/journals/coling/index.html"
+    },
+    {
+      "id": "journals/cviu",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "CVIU",
+      "name": "Computer Vision and Image Understanding",
+      "url": "https://dblp.org/db/journals/cviu/index.html"
+    },
+    {
+      "id": "journals/ec",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "Evolutionary Computation",
+      "name": "Evolutionary Computation",
+      "url": "https://dblp.org/db/journals/ec/index.html"
+    },
+    {
+      "id": "journals/taffco",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "TAC",
+      "name": "IEEE Transactions on Affective Computing",
+      "url": "https://dblp.org/db/journals/taffco/index.html"
+    },
+    {
+      "id": "journals/taslp",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "TASLP",
+      "name": "IEEE Transactions on Audio, Speech and Language Processing",
+      "url": "https://dblp.org/db/journals/taslp/index.html"
+    },
+    {
+      "id": "journals/tcyb",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "IEEE Transactions on Cybernetics",
+      "name": "IEEE Transactions on Cybernetics",
+      "url": "https://dblp.org/db/journals/tcyb/index.html"
+    },
+    {
+      "id": "journals/tec",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "TEC",
+      "name": "IEEE Transactions on Evolutionary Computation",
+      "url": "https://dblp.org/db/journals/tec/index.html"
+    },
+    {
+      "id": "journals/tfs",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "TFS",
+      "name": "IEEE Transactions on Fuzzy Systems",
+      "url": "https://dblp.org/db/journals/tfs/index.html"
+    },
+    {
+      "id": "journals/tnn",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "TNNLS",
+      "name": "IEEE Transactions on Neural Networks and Learning Systems",
+      "url": "https://dblp.org/db/journals/tnn/index.html"
+    },
+    {
+      "id": "journals/ijar",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "IJAR",
+      "name": "International Journal of Approximate Reasoning",
+      "url": "https://dblp.org/db/journals/ijar/index.html"
+    },
+    {
+      "id": "journals/jair",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "JAIR",
+      "name": "Journal of Artificial Intelligence Research",
+      "url": "https://dblp.org/db/journals/jair/index.html"
+    },
+    {
+      "id": "journals/jar",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "Journal of Automated Reasoning",
+      "name": "Journal of Automated Reasoning",
+      "url": "https://dblp.org/db/journals/jar/index.html"
+    },
+    {
+      "id": "journals/jslhr",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "JSLHR",
+      "name": "Journal of Speech, Language, and Hearing Research",
+      "url": "https://pubs.asha.org/jslhr/aboutjslhr"
+    },
+    {
+      "id": "journals/ml",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "Machine Learning",
+      "name": "Machine Learning",
+      "url": "https://dblp.org/db/journals/ml/index.html"
+    },
+    {
+      "id": "journals/neco",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "Neural Computation",
+      "name": "Neural Computation",
+      "url": "https://dblp.org/db/journals/neco/index.html"
+    },
+    {
+      "id": "journals/nn",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "Neural Networks",
+      "name": "Neural Networks",
+      "url": "https://dblp.org/db/journals/nn/index.html"
+    },
+    {
+      "id": "journals/pr",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "PR",
+      "name": "Pattern Recognition",
+      "url": "https://dblp.org/db/journals/pr/index.html"
+    },
+    {
+      "id": "journals/tacl",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "TACL",
+      "name": "Transactions of the Association for Computational Linguistics",
+      "url": "https://dblp.org/db/journals/tacl/index.html"
+    },
+    {
+      "id": "conf/aaai",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "AAAI",
+      "name": "AAAI Conference on Artificial Intelligence",
+      "url": "https://dblp.org/db/conf/aaai/index.html"
+    },
+    {
+      "id": "conf/nips",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "NeurIPS",
+      "name": "Conference on Neural Information Processing Systems",
+      "url": "https://dblp.org/db/conf/nips/index.html"
+    },
+    {
+      "id": "conf/acl",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "ACL",
+      "name": "Annual Meeting of the Association for Computational Linguistics",
+      "url": "https://dblp.org/db/conf/acl/index.html"
+    },
+    {
+      "id": "conf/cvpr",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "CVPR",
+      "name": "IEEE/CVF Computer Vision and Pattern Recognition Conference",
+      "url": "https://dblp.org/db/conf/cvpr/index.html"
+    },
+    {
+      "id": "conf/iccv",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "ICCV",
+      "name": "International Conference on Computer Vision",
+      "url": "https://dblp.org/db/conf/iccv/index.html"
+    },
+    {
+      "id": "conf/icml",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "ICML",
+      "name": "International Conference on Machine Learning",
+      "url": "https://dblp.org/db/conf/icml/index.html"
+    },
+    {
+      "id": "conf/iclr",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人工智能",
+      "short": "ICLR",
+      "name": "International Conference on Learning Representations",
+      "url": "https://dblp.org/db/conf/iclr/index.html"
+    },
+    {
+      "id": "conf/colt",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "COLT",
+      "name": "Annual Conference on Computational Learning Theory",
+      "url": "https://dblp.org/db/conf/colt/index.html"
+    },
+    {
+      "id": "conf/emnlp",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "EMNLP",
+      "name": "Conference on Empirical Methods in Natural Language Processing",
+      "url": "https://dblp.org/db/conf/emnlp/index.html"
+    },
+    {
+      "id": "conf/ecai",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "ECAI",
+      "name": "European Conference on Artificial Intelligence",
+      "url": "https://dblp.org/db/conf/ecai/index.html"
+    },
+    {
+      "id": "conf/eccv",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "ECCV",
+      "name": "European Conference on Computer Vision",
+      "url": "https://dblp.org/db/conf/eccv/index.html"
+    },
+    {
+      "id": "conf/icra",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "ICRA",
+      "name": "IEEE International Conference on Robotics and Automation",
+      "url": "https://dblp.org/db/conf/icra/index.html"
+    },
+    {
+      "id": "conf/icaps",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "ICAPS",
+      "name": "International Conference on Automated Planning and Scheduling",
+      "url": "https://dblp.org/db/conf/icaps/index.html"
+    },
+    {
+      "id": "conf/iccbr",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "ICCBR",
+      "name": "International Conference on Case-Based Reasoning",
+      "url": "https://dblp.org/db/conf/iccbr/index.html"
+    },
+    {
+      "id": "conf/coling",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "COLING",
+      "name": "International Conference on Computational Linguistics",
+      "url": "https://dblp.org/db/conf/coling/index.html"
+    },
+    {
+      "id": "conf/kr",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "KR",
+      "name": "International Conference on Principles of Knowledge Representation and Reasoning",
+      "url": "https://dblp.org/db/conf/kr/index.html"
+    },
+    {
+      "id": "conf/uai",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "UAI",
+      "name": "Conference on Uncertainty in Artificial Intelligence",
+      "url": "https://dblp.org/db/conf/uai/index.html"
+    },
+    {
+      "id": "conf/ifaamas",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "AAMAS",
+      "name": "International Joint Conference on Autonomous Agents and Multi-agent Systems",
+      "url": "https://dblp.org/db/conf/ifaamas/index.html"
+    },
+    {
+      "id": "conf/ppsn",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "PPSN",
+      "name": "Parallel Problem Solving from Nature",
+      "url": "https://dblp.org/db/conf/ppsn/index.html"
+    },
+    {
+      "id": "conf/naacl",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "NAACL",
+      "name": "North American Chapter of the Association for Computational Linguistics",
+      "url": "https://dblp.org/db/conf/naacl/index.html"
+    },
+    {
+      "id": "conf/ijcai",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人工智能",
+      "short": "IJCAI",
+      "name": "International Joint Conference on Artificial Intelligence",
+      "url": "https://dblp.org/db/conf/ijcai/index.html"
+    },
+    {
+      "id": "journals/tochi",
+      "kind": "journal",
+      "rank": "A",
+      "area": "人机交互与普适计算",
+      "short": "TOCHI",
+      "name": "ACM Transactions on Computer-Human Interaction",
+      "url": "https://dblp.org/db/journals/tochi/index.html"
+    },
+    {
+      "id": "journals/ijmms",
+      "kind": "journal",
+      "rank": "A",
+      "area": "人机交互与普适计算",
+      "short": "IJHCS",
+      "name": "International Journal of Human-Computer Studies",
+      "url": "https://dblp.org/db/journals/ijmms/index.html"
+    },
+    {
+      "id": "journals/cscw",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "CSCW",
+      "name": "Computer Supported Cooperative Work",
+      "url": "https://dblp.org/db/journals/cscw/index.html"
+    },
+    {
+      "id": "journals/hhci",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "HCI",
+      "name": "Human-Computer Interaction",
+      "url": "https://dblp.org/db/journals/hhci/index.html"
+    },
+    {
+      "id": "journals/thms",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "IEEE Transactions on Human-Machine Systems",
+      "name": "IEEE Transactions on Human-Machine Systems",
+      "url": "https://dblp.org/db/journals/thms/index.html"
+    },
+    {
+      "id": "journals/iwc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "IWC",
+      "name": "Interacting with Computers",
+      "url": "https://dblp.org/db/journals/iwc/index.html"
+    },
+    {
+      "id": "journals/ijhci",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "IJHCI",
+      "name": "International Journal of Human-Computer Interaction",
+      "url": "https://dblp.org/db/journals/ijhci/index.html"
+    },
+    {
+      "id": "journals/umuai",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "UMUAI",
+      "name": "User Modeling and User-Adapted Interaction",
+      "url": "https://dblp.org/db/journals/umuai/index.html"
+    },
+    {
+      "id": "journals/tsmc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "TSMC",
+      "name": "IEEE Transactions on Systems, Man, and Cybernetics: Systems",
+      "url": "https://dblp.org/db/journals/tsmc/index.html"
+    },
+    {
+      "id": "journals/ccftpci",
+      "kind": "journal",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "CCF TPCI",
+      "name": "CCF Transactions on Pervasive Computing and Interaction",
+      "url": "https://dblp.org/db/journals/ccftpci/index.html"
+    },
+    {
+      "id": "conf/cscw",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人机交互与普适计算",
+      "short": "CSCW",
+      "name": "ACM Conference On Computer-Supported Cooperative Work And Social Computing",
+      "url": "https://dblp.org/db/conf/cscw/index.html"
+    },
+    {
+      "id": "conf/chi",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人机交互与普适计算",
+      "short": "CHI",
+      "name": "ACM Conference on Human Factors in Computing Systems",
+      "url": "https://dblp.org/db/conf/chi/index.html"
+    },
+    {
+      "id": "conf/huc",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人机交互与普适计算",
+      "short": "UbiComp",
+      "name": "ACM international joint conference on Pervasive and Ubiquitous Computing",
+      "url": "https://dblp.org/db/conf/huc/index.html"
+    },
+    {
+      "id": "conf/uist",
+      "kind": "conference",
+      "rank": "A",
+      "area": "人机交互与普适计算",
+      "short": "UIST",
+      "name": "ACM Symposium on User Interface Software and Technology",
+      "url": "https://dblp.org/db/conf/uist/index.html"
+    },
+    {
+      "id": "conf/group",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "GROUP",
+      "name": "ACM International Conference on Supporting Group Work",
+      "url": "https://dblp.org/db/conf/group/index.html"
+    },
+    {
+      "id": "conf/iui",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "IUI",
+      "name": "ACM International Conference on Intelligent User Interfaces",
+      "url": "https://dblp.org/db/conf/iui/index.html"
+    },
+    {
+      "id": "conf/tabletop",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "ISS",
+      "name": "ACM International Conference on Interactive Surfaces and Spaces",
+      "url": "https://dblp.org/db/conf/tabletop/index.html"
+    },
+    {
+      "id": "conf/ecscw",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "ECSCW",
+      "name": "European Conference on Computer Supported Cooperative Work",
+      "url": "https://dblp.org/db/conf/ecscw/index.html"
+    },
+    {
+      "id": "conf/percom",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "PERCOM",
+      "name": "IEEE International Conference on Pervasive Computing and Communications",
+      "url": "https://dblp.org/db/conf/percom/index.html"
+    },
+    {
+      "id": "conf/mhci",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "MobileHCI",
+      "name": "ACM International Conference on Mobile Human-Computer Interaction",
+      "url": "https://dblp.org/db/conf/mhci/index.html"
+    },
+    {
+      "id": "conf/icwsm",
+      "kind": "conference",
+      "rank": "B",
+      "area": "人机交互与普适计算",
+      "short": "ICWSM",
+      "name": "The International AAAI Conference on Web and Social Media",
+      "url": "https://dblp.org/db/conf/icwsm/index.html"
+    },
+    {
+      "id": "journals/jacm",
+      "kind": "journal",
+      "rank": "A",
+      "area": "交叉/综合/新兴",
+      "short": "JACM",
+      "name": "Journal of the ACM",
+      "url": "https://dblp.org/db/journals/jacm/index.html"
+    },
+    {
+      "id": "journals/pieee",
+      "kind": "journal",
+      "rank": "A",
+      "area": "交叉/综合/新兴",
+      "short": "Proc. IEEE",
+      "name": "Proceedings of the IEEE",
+      "url": "https://dblp.org/db/journals/pieee/index.html"
+    },
+    {
+      "id": "journals/chinaf",
+      "kind": "journal",
+      "rank": "A",
+      "area": "交叉/综合/新兴",
+      "short": "SCIS",
+      "name": "Science China Information Sciences",
+      "url": "https://dblp.org/db/journals/chinaf/index.html"
+    },
+    {
+      "id": "journals/bioinformatics",
+      "kind": "journal",
+      "rank": "A",
+      "area": "交叉/综合/新兴",
+      "short": "Bioinformatics",
+      "name": "Bioinformatics",
+      "url": "https://dblp.org/db/journals/bioinformatics/index.html"
+    },
+    {
+      "id": "journals/bib",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "Briefings in Bioinformatics",
+      "name": "Briefings in Bioinformatics",
+      "url": "https://dblp.org/db/journals/bib/index.html"
+    },
+    {
+      "id": "journals/cognition",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "Cognition",
+      "name": "Cognition",
+      "url": "https://www.sciencedirect.com/journal/cognition"
+    },
+    {
+      "id": "journals/tase",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "TASAE",
+      "name": "IEEE Transactions on Automation Science and Engineering",
+      "url": "https://dblp.org/db/journals/tase/index.html"
+    },
+    {
+      "id": "journals/tgrs",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "TGARS",
+      "name": "IEEE Transactions on Geoscience and Remote Sensing",
+      "url": "https://dblp.org/db/journals/tgrs/index.html"
+    },
+    {
+      "id": "journals/tits",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "TITS",
+      "name": "IEEE Transactions on Intelligent Transportation Systems",
+      "url": "https://dblp.org/db/journals/tits/index.html"
+    },
+    {
+      "id": "journals/tmi",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "TMI",
+      "name": "IEEE Transactions on Medical Imaging",
+      "url": "https://dblp.org/db/journals/tmi/index.html"
+    },
+    {
+      "id": "journals/trob",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "TR",
+      "name": "IEEE Transactions on Robotics",
+      "url": "https://dblp.org/db/journals/trob/index.html"
+    },
+    {
+      "id": "journals/tcbb",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "TCBB",
+      "name": "IEEE/ACM Transactions on Computational Biology and Bioinformatics",
+      "url": "https://dblp.org/db/journals/tcbb/index.html"
+    },
+    {
+      "id": "journals/jcst",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "JCST",
+      "name": "Journal of Computer Science and Technology",
+      "url": "https://dblp.org/db/journals/jcst/index.html"
+    },
+    {
+      "id": "journals/jamia",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "JAMIA",
+      "name": "Journal of the American Medical Informatics Association",
+      "url": "https://dblp.org/db/journals/jamia/index.html"
+    },
+    {
+      "id": "journals/ploscb",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "PLOS Computational Biology",
+      "name": "PLOS Computational Biology",
+      "url": "https://dblp.org/db/journals/ploscb/index.html"
+    },
+    {
+      "id": "journals/cj",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "The Computer Journal",
+      "name": "The Computer Journal",
+      "url": "https://dblp.org/db/journals/cj/index.html"
+    },
+    {
+      "id": "journals/www",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "WWW",
+      "name": "World Wide Web",
+      "url": "https://dblp.org/db/journals/www/index.html"
+    },
+    {
+      "id": "journals/fcsc",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "FCS",
+      "name": "Frontiers of Computer Science",
+      "url": "https://dblp.org/db/journals/fcsc/index.html"
+    },
+    {
+      "id": "journals/bcra",
+      "kind": "journal",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "BCRA",
+      "name": "Blockchain: Research and Applications",
+      "url": "https://dblp.org/db/journals/bcra/index.html"
+    },
+    {
+      "id": "conf/www",
+      "kind": "conference",
+      "rank": "A",
+      "area": "交叉/综合/新兴",
+      "short": "WWW",
+      "name": "The Web Conference",
+      "url": "https://dblp.org/db/conf/www/index.html"
+    },
+    {
+      "id": "conf/rtss",
+      "kind": "conference",
+      "rank": "A",
+      "area": "交叉/综合/新兴",
+      "short": "RTSS",
+      "name": "IEEE Real-Time Systems Symposium",
+      "url": "https://dblp.org/db/conf/rtss/index.html"
+    },
+    {
+      "id": "conf/cogsci",
+      "kind": "conference",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "CogSci",
+      "name": "Annual Meeting of the Cognitive Science Society",
+      "url": "https://dblp.org/db/conf/cogsci/index.html"
+    },
+    {
+      "id": "conf/bibm",
+      "kind": "conference",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "BIBM",
+      "name": "IEEE International Conference on Bioinformatics and Biomedicine",
+      "url": "https://dblp.org/db/conf/bibm/index.html"
+    },
+    {
+      "id": "conf/emsoft",
+      "kind": "conference",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "EMSOFT",
+      "name": "International Conference on Embedded Software",
+      "url": "https://dblp.org/db/conf/emsoft/index.html"
+    },
+    {
+      "id": "conf/ismb",
+      "kind": "conference",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "ISMB",
+      "name": "International conference on Intelligent Systems for Molecular Biology",
+      "url": "https://dblp.org/db/conf/ismb/index.html"
+    },
+    {
+      "id": "conf/recomb",
+      "kind": "conference",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "RECOMB",
+      "name": "Annual International Conference on Research in Computational Molecular Biology",
+      "url": "https://dblp.org/db/conf/recomb/index.html"
+    },
+    {
+      "id": "conf/miccai",
+      "kind": "conference",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "MICCAI",
+      "name": "International Conference on Medical Image Computing and Computer-Assisted Intervention",
+      "url": "https://dblp.org/db/conf/miccai/index.html"
+    },
+    {
+      "id": "conf/wine",
+      "kind": "conference",
+      "rank": "B",
+      "area": "交叉/综合/新兴",
+      "short": "WINE",
+      "name": "Conference on Web and Internet Economics",
+      "url": "https://dblp.org/db/conf/wine/index.html"
+    },
+    {
+      "id": "journals/jetc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "JETC",
+      "name": "ACM Journal on Emerging Technologies in Computing Systems",
+      "url": "https://dblp.org/db/journals/jetc/index.html"
+    },
+    {
+      "id": "journals/concurrency",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "Concurrency and Computation: Practice and Experience",
+      "name": "Concurrency and Computation: Practice and Experience",
+      "url": "https://dblp.org/db/journals/concurrency/index.html"
+    },
+    {
+      "id": "journals/dc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "DC",
+      "name": "Distributed Computing",
+      "url": "https://dblp.org/db/journals/dc/index.html"
+    },
+    {
+      "id": "journals/fgcs",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "FGCS",
+      "name": "Future Generation Computer Systems",
+      "url": "https://dblp.org/db/journals/fgcs/index.html"
+    },
+    {
+      "id": "journals/integration",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "Integration",
+      "name": "Integration, the VLSI Journal",
+      "url": "https://dblp.org/db/journals/integration/index.html"
+    },
+    {
+      "id": "journals/et",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "JETTA",
+      "name": "Journal of Electronic Testing-Theory and Applications",
+      "url": "https://dblp.org/db/journals/et/index.html"
+    },
+    {
+      "id": "journals/grid",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "JGC",
+      "name": "Journal of Grid computing",
+      "url": "https://dblp.org/db/journals/grid/index.html"
+    },
+    {
+      "id": "journals/rts",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "RTS",
+      "name": "Real-Time Systems",
+      "url": "https://dblp.org/db/journals/rts/index.html"
+    },
+    {
+      "id": "journals/tjs",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TJSC",
+      "name": "The Journal of Supercomputing",
+      "url": "https://dblp.org/db/journals/tjs/index.html"
+    },
+    {
+      "id": "journals/tcasI",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TCASI",
+      "name": "IEEE Transactions on Circuits and Systems I: Regular Papers",
+      "url": "https://dblp.org/db/journals/tcasI/index.html"
+    },
+    {
+      "id": "journals/ccfthpc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "CCF-THPC",
+      "name": "CCF Transactions on High Performance Computing",
+      "url": "https://dblp.org/db/journals/ccfthpc/index.html"
+    },
+    {
+      "id": "journals/tsusc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "TSUSC",
+      "name": "IEEE Transactions on Sustainable Computing",
+      "url": "https://dblp.org/db/journals/tsusc/index.html"
+    },
+    {
+      "id": "conf/cf",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "CF",
+      "name": "ACM International Conference on Computing Frontiers",
+      "url": "https://dblp.org/db/conf/cf/index.html"
+    },
+    {
+      "id": "conf/systor",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "SYSTOR",
+      "name": "ACM International Systems and Storage Conference",
+      "url": "https://dblp.org/db/conf/systor/index.html"
+    },
+    {
+      "id": "conf/nocs",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "NOCS",
+      "name": "ACM/IEEE International Symposium on Networks-on-Chip",
+      "url": "https://dblp.org/db/conf/nocs/index.html"
+    },
+    {
+      "id": "conf/asap",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ASAP",
+      "name": "IEEE International Conference on Application-Specific Systems, Architectures, and Processors",
+      "url": "https://dblp.org/db/conf/asap/index.html"
+    },
+    {
+      "id": "conf/aspdac",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ASP-DAC",
+      "name": "Asia and South Pacific Design Automation Conference",
+      "url": "https://dblp.org/db/conf/aspdac/index.html"
+    },
+    {
+      "id": "conf/ets",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ETS",
+      "name": "IEEE European Test Symposium",
+      "url": "https://dblp.org/db/conf/ets/index.html"
+    },
+    {
+      "id": "conf/fpl",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "FPL",
+      "name": "International Conference on Field-Programmable Logic and Applications",
+      "url": "https://dblp.org/db/conf/fpl/index.html"
+    },
+    {
+      "id": "conf/fccm",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "FCCM",
+      "name": "IEEE Symposium on Field-Programmable Custom Computing Machines",
+      "url": "https://dblp.org/db/conf/fccm/index.html"
+    },
+    {
+      "id": "conf/glvlsi",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "GLSVLSI",
+      "name": "Great Lakes Symposium on VLSI",
+      "url": "https://dblp.org/db/conf/glvlsi/index.html"
+    },
+    {
+      "id": "conf/ats",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ATS",
+      "name": "IEEE Asian Test Symposium",
+      "url": "https://dblp.org/db/conf/ats/index.html"
+    },
+    {
+      "id": "conf/hpcc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "HPCC",
+      "name": "IEEE International Conference on High Performance Computing and Communications",
+      "url": "https://dblp.org/db/conf/hpcc/index.html"
+    },
+    {
+      "id": "conf/hipc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "HiPC",
+      "name": "IEEE International Conference on High Performance Computing, Data and Analytics",
+      "url": "https://dblp.org/db/conf/hipc/index.html"
+    },
+    {
+      "id": "conf/mascots",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "MASCOTS",
+      "name": "International Symposium on Modeling, Analysis, and Simulation of Computer and Telecommunication Systems",
+      "url": "https://dblp.org/db/conf/mascots/index.html"
+    },
+    {
+      "id": "conf/ispa",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ISPA",
+      "name": "IEEE International Symposium on Parallel and Distributed Processing with Applications",
+      "url": "https://dblp.org/db/conf/ispa/index.html"
+    },
+    {
+      "id": "conf/ccgrid",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "CCGRID",
+      "name": "IEEE/ACM International Symposium on Cluster, Cloud and Grid Computing",
+      "url": "https://dblp.org/db/conf/ccgrid/index.html"
+    },
+    {
+      "id": "conf/npc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "NPC",
+      "name": "IFIP International Conference on Network and Parallel Computing",
+      "url": "https://dblp.org/db/conf/npc/index.html"
+    },
+    {
+      "id": "conf/ica3pp",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ICA3PP",
+      "name": "International Conference on Algorithms and Architectures for Parallel Processing",
+      "url": "https://dblp.org/db/conf/ica3pp/index.html"
+    },
+    {
+      "id": "conf/cases",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "CASES",
+      "name": "International Conference on Compilers, Architectures, and Synthesis for Embedded Systems",
+      "url": "https://dblp.org/db/conf/cases/index.html"
+    },
+    {
+      "id": "conf/fpt",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "FPT",
+      "name": "International Conference on Field-Programmable Technology",
+      "url": "https://dblp.org/db/conf/fpt/index.html"
+    },
+    {
+      "id": "conf/icpads",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ICPADS",
+      "name": "International Conference on Parallel and Distributed Systems",
+      "url": "https://dblp.org/db/conf/icpads/index.html"
+    },
+    {
+      "id": "conf/islped",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ISLPED",
+      "name": "International Symposium on Low Power Electronics and Design",
+      "url": "https://dblp.org/db/conf/islped/index.html"
+    },
+    {
+      "id": "conf/ispd",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ISPD",
+      "name": "International Symposium on Physical Design",
+      "url": "https://dblp.org/db/conf/ispd/index.html"
+    },
+    {
+      "id": "conf/hoti",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "HOTI",
+      "name": "IEEE Symposium on High-Performance Interconnects",
+      "url": "https://dblp.org/db/conf/hoti/index.html"
+    },
+    {
+      "id": "conf/vts",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "VTS",
+      "name": "IEEE VLSI Test Symposium",
+      "url": "https://dblp.org/db/conf/vts/index.html"
+    },
+    {
+      "id": "conf/itc-asia",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "ITC-Asia",
+      "name": "International Test Conference in Asia",
+      "url": "https://dblp.org/db/conf/itc-asia/index.html"
+    },
+    {
+      "id": "conf/ieeesec",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "SEC",
+      "name": "ACM/IEEE Symposium on Edge Computing",
+      "url": "https://dblp.org/db/conf/ieeesec/index.html"
+    },
+    {
+      "id": "conf/nas",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "NAS",
+      "name": "International Conference on Networking, Architecture and Storages",
+      "url": "https://dblp.org/db/conf/nas/index.html"
+    },
+    {
+      "id": "conf/hotstorage",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "HotStorage",
+      "name": "HotStorage",
+      "url": "https://dblp.org/db/conf/hotstorage/index.html"
+    },
+    {
+      "id": "conf/appt",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "APPT",
+      "name": "International Symposium on Advanced Parallel Processing Technology",
+      "url": "https://dblp.org/db/conf/appt/index.html"
+    },
+    {
+      "id": "conf/jcc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机体系结构/并行与分布计算/存储系统",
+      "short": "JCC",
+      "name": "International Conference on JointCloud Computing",
+      "url": "https://dblp.org/db/conf/jcc/index.html"
+    },
+    {
+      "id": "journals/adhoc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "Ad Hoc Networks",
+      "name": "Ad Hoc Networks",
+      "url": "https://dblp.org/db/journals/adhoc/index.html"
+    },
+    {
+      "id": "journals/comcom",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "CC",
+      "name": "Computer Communications",
+      "url": "https://dblp.org/db/journals/comcom/index.html"
+    },
+    {
+      "id": "journals/tnsm",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "TNSM",
+      "name": "IEEE Transactions on Network and Service Management",
+      "url": "https://dblp.org/db/journals/tnsm/index.html"
+    },
+    {
+      "id": "journals/iet-com",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "IET Communications",
+      "name": "IET Communications",
+      "url": "https://dblp.org/db/journals/iet-com/index.html"
+    },
+    {
+      "id": "journals/jnca",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "JNCA",
+      "name": "Journal of Network and Computer Applications",
+      "url": "https://dblp.org/db/journals/jnca/index.html"
+    },
+    {
+      "id": "journals/monet",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "MONET",
+      "name": "Mobile Networks and Applications",
+      "url": "https://dblp.org/db/journals/monet/index.html"
+    },
+    {
+      "id": "journals/networks",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "Networks",
+      "name": "Networks",
+      "url": "https://dblp.org/db/journals/networks/index.html"
+    },
+    {
+      "id": "journals/ppna",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "PPNA",
+      "name": "Peer-to-Peer Networking and Applications",
+      "url": "https://dblp.org/db/journals/ppna/index.html"
+    },
+    {
+      "id": "journals/wicomm",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "WCMC",
+      "name": "Wireless Communications and Mobile Computing",
+      "url": "https://dblp.org/db/journals/wicomm/index.html"
+    },
+    {
+      "id": "journals/winet",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "Wireless Networks",
+      "name": "Wireless Networks",
+      "url": "https://dblp.org/db/journals/winet/index.html"
+    },
+    {
+      "id": "journals/iotj",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "IOT",
+      "name": "IEEE Internet of Things Journal",
+      "url": "https://dblp.org/db/journals/iotj/index.html"
+    },
+    {
+      "id": "journals/tiot",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "TIOT",
+      "name": "ACM Transactions on Internet of Things",
+      "url": "https://dblp.org/db/journals/tiot/index.html"
+    },
+    {
+      "id": "conf/ancs",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "ANCS",
+      "name": "ACM/IEEE Symposium on Architectures for Networking and Communication Systems",
+      "url": "https://dblp.org/db/conf/ancs/index.html"
+    },
+    {
+      "id": "conf/apnoms",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "APNOMS",
+      "name": "Asia-Pacific Network Operations and Management Symposium",
+      "url": "https://dblp.org/db/conf/apnoms/index.html"
+    },
+    {
+      "id": "conf/forte",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "FORTE",
+      "name": "International Conference on Formal Techniques for Distributed Objects, Components, and Systems",
+      "url": "https://dblp.org/db/conf/forte/index.html"
+    },
+    {
+      "id": "conf/lcn",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "LCN",
+      "name": "IEEE Conference on Local Computer Networks",
+      "url": "https://dblp.org/db/conf/lcn/index.html"
+    },
+    {
+      "id": "conf/globecom",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "GLOBECOM",
+      "name": "IEEE Global Communications Conference",
+      "url": "https://dblp.org/db/conf/globecom/index.html"
+    },
+    {
+      "id": "conf/icc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "ICC",
+      "name": "IEEE International Conference on Communications",
+      "url": "https://dblp.org/db/conf/icc/index.html"
+    },
+    {
+      "id": "conf/icccn",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "ICCCN",
+      "name": "IEEE International Conference on Computer Communications and Networks",
+      "url": "https://dblp.org/db/conf/icccn/index.html"
+    },
+    {
+      "id": "conf/mass",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "MASS",
+      "name": "IEEE International Conference on Mobile Adhoc and Sensor Systems",
+      "url": "https://dblp.org/db/conf/mass/index.html"
+    },
+    {
+      "id": "conf/p2p",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "P2P",
+      "name": "IEEE International Conference on Peer-to-Peer Computing",
+      "url": "https://dblp.org/db/conf/p2p/index.html"
+    },
+    {
+      "id": "conf/ipccc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "IPCCC",
+      "name": "IEEE International Performance Computing and Communications Conference",
+      "url": "https://dblp.org/db/conf/ipccc/index.html"
+    },
+    {
+      "id": "conf/wowmom",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "WoWMoM",
+      "name": "IEEE International Symposium on a World of Wireless, Mobile and Multimedia Networks",
+      "url": "https://dblp.org/db/conf/wowmom/index.html"
+    },
+    {
+      "id": "conf/iscc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "ISCC",
+      "name": "IEEE Symposium on Computers and Communications",
+      "url": "https://dblp.org/db/conf/iscc/index.html"
+    },
+    {
+      "id": "conf/wcnc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "WCNC",
+      "name": "IEEE Wireless Communications and Networking Conference",
+      "url": "https://dblp.org/db/conf/wcnc/index.html"
+    },
+    {
+      "id": "conf/networking",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "Networking",
+      "name": "IFIP International Conferences on Networking",
+      "url": "https://dblp.org/db/conf/networking/index.html"
+    },
+    {
+      "id": "conf/im",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "IM",
+      "name": "IFIP/IEEE International Symposium on Integrated Network Management",
+      "url": "https://dblp.org/db/conf/im/index.html"
+    },
+    {
+      "id": "conf/msn",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "MSN",
+      "name": "International Conference on Mobility, Sensing and Networking",
+      "url": "https://dblp.org/db/conf/msn/index.html"
+    },
+    {
+      "id": "conf/mswim",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "MSWiM",
+      "name": "International Conference on Modeling, Analysis and Simulation of Wireless and Mobile Systems",
+      "url": "https://dblp.org/db/conf/mswim/index.html"
+    },
+    {
+      "id": "conf/wasa",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "WASA",
+      "name": "The International Conference on Wireless Artificial Intelligent Computing Systems and Applications",
+      "url": "https://dblp.org/db/conf/wasa/index.html"
+    },
+    {
+      "id": "conf/hotnets",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "HotNets",
+      "name": "ACM The Workshop on Hot Topics in Networks",
+      "url": "https://dblp.org/db/conf/hotnets/index.html"
+    },
+    {
+      "id": "conf/apnet",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机网络",
+      "short": "APNet",
+      "name": "Asia-Pacific Workshop on Networking",
+      "url": "https://dblp.org/db/conf/apnet/index.html"
+    },
+    {
+      "id": "journals/clsr",
+      "kind": "journal",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "CLSR",
+      "name": "Computer Law & Security Review",
+      "url": "https://dblp.org/db/journals/clsr/index.html"
+    },
+    {
+      "id": "journals/ejisec",
+      "kind": "journal",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "EURASIP Journal on Information Security",
+      "name": "EURASIP Journal on Information Security",
+      "url": "https://dblp.org/db/journals/ejisec/index.html"
+    },
+    {
+      "id": "journals/iet-ifs",
+      "kind": "journal",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "IET Information Security",
+      "name": "IET Information Security",
+      "url": "https://dblp.org/db/journals/iet-ifs/index.html"
+    },
+    {
+      "id": "journals/imcs",
+      "kind": "journal",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "IMCS",
+      "name": "Information and Computer Security",
+      "url": "https://dblp.org/db/journals/imcs/index.html"
+    },
+    {
+      "id": "journals/ijics",
+      "kind": "journal",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "IJICS",
+      "name": "International Journal of Information and Computer Security",
+      "url": "https://dblp.org/db/journals/ijics/index.html"
+    },
+    {
+      "id": "journals/ijisp",
+      "kind": "journal",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "IJISP",
+      "name": "International Journal of Information Security and Privacy",
+      "url": "https://dblp.org/db/journals/ijisp/index.html"
+    },
+    {
+      "id": "journals/istr",
+      "kind": "journal",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "JISA",
+      "name": "Journal of Information Security and Applications",
+      "url": "https://dblp.org/db/journals/istr/index.html"
+    },
+    {
+      "id": "journals/scn",
+      "kind": "journal",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "SCN",
+      "name": "Security and Communication Networks",
+      "url": "https://dblp.org/db/journals/scn/index.html"
+    },
+    {
+      "id": "journals/hcc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "HCC",
+      "name": "High-Confidence Computing",
+      "url": "https://dblp.org/db/journals/hcc/index.html"
+    },
+    {
+      "id": "conf/wisec",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "WiSec",
+      "name": "ACM Conference on Security and Privacy in Wireless and Mobile Networks",
+      "url": "https://dblp.org/db/conf/wisec/index.html"
+    },
+    {
+      "id": "conf/sacmat",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "SACMAT",
+      "name": "ACM Symposium on Access Control Models and Technologies",
+      "url": "https://dblp.org/db/conf/sacmat/index.html"
+    },
+    {
+      "id": "conf/drm",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "DRM",
+      "name": "ACM Workshop on Digital Rights Management",
+      "url": "https://dblp.org/db/conf/drm/index.html"
+    },
+    {
+      "id": "conf/ih",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "IH&MMSec",
+      "name": "ACM Workshop on Information Hiding and Multimedia Security",
+      "url": "https://dblp.org/db/conf/ih/index.html"
+    },
+    {
+      "id": "conf/acns",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "ACNS",
+      "name": "International Conference on Applied Cryptography and Network Security",
+      "url": "https://dblp.org/db/conf/acns/index.html"
+    },
+    {
+      "id": "conf/asiaccs",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "AsiaCCS",
+      "name": "ACM Asia Conference on Computer and Communications Security",
+      "url": "https://dblp.org/db/conf/asiaccs/index.html"
+    },
+    {
+      "id": "conf/acisp",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "ACISP",
+      "name": "Australasia Conference on Information Security and Privacy",
+      "url": "https://dblp.org/db/conf/acisp/index.html"
+    },
+    {
+      "id": "conf/ctrsa",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "CT-RSA",
+      "name": "The Cryptographer's Track at RSA Conference",
+      "url": "https://dblp.org/db/conf/ctrsa/index.html"
+    },
+    {
+      "id": "conf/dimva",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "DIMVA",
+      "name": "Conference on Detection of Intrusions and Malware & Vulnerability Assessment",
+      "url": "https://dblp.org/db/conf/dimva/index.html"
+    },
+    {
+      "id": "conf/dfrws",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "DFRWS",
+      "name": "Digital Forensic Research Workshop",
+      "url": "https://dblp.org/db/conf/dfrws/index.html"
+    },
+    {
+      "id": "conf/fc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "FC",
+      "name": "Financial Cryptography and Data Security",
+      "url": "https://dblp.org/db/conf/fc/index.html"
+    },
+    {
+      "id": "conf/trustcom",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "TrustCom",
+      "name": "IEEE International Conference on Trust, Security and Privacy in Computing and Communications",
+      "url": "https://dblp.org/db/conf/trustcom/index.html"
+    },
+    {
+      "id": "conf/sec",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "SEC",
+      "name": "IFIP International Information Security Conference",
+      "url": "https://dblp.org/db/conf/sec/index.html"
+    },
+    {
+      "id": "conf/ifip11-9",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "IFIP WG 11.9",
+      "name": "IFIP Working Group 11.9 International Conference on Digital Forensics",
+      "url": "https://dblp.org/db/conf/ifip11-9/index.html"
+    },
+    {
+      "id": "conf/isw",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "ISC",
+      "name": "Information Security Conference",
+      "url": "https://dblp.org/db/conf/isw/index.html"
+    },
+    {
+      "id": "conf/icdf2c",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "ICDF2C",
+      "name": "International Conference on Digital Forensics & Cyber Crime",
+      "url": "https://dblp.org/db/conf/icdf2c/index.html"
+    },
+    {
+      "id": "conf/icics",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "ICICS",
+      "name": "International Conference on Information and Communications Security",
+      "url": "https://dblp.org/db/conf/icics/index.html"
+    },
+    {
+      "id": "conf/securecomm",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "SecureComm",
+      "name": "International Conference on Security and Privacy in Communication Networks",
+      "url": "https://dblp.org/db/conf/securecomm/index.html"
+    },
+    {
+      "id": "conf/nspw",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "NSPW",
+      "name": "New Security Paradigms Workshop",
+      "url": "https://dblp.org/db/conf/nspw/index.html"
+    },
+    {
+      "id": "conf/pam",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "PAM",
+      "name": "Passive and Active Measurement Conference",
+      "url": "https://dblp.org/db/conf/pam/index.html"
+    },
+    {
+      "id": "conf/pet",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "PETS",
+      "name": "Privacy Enhancing Technologies Symposium",
+      "url": "https://dblp.org/db/conf/pet/index.html"
+    },
+    {
+      "id": "conf/sacrypt",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "SAC",
+      "name": "Selected Areas in Cryptography",
+      "url": "https://dblp.org/db/conf/sacrypt/index.html"
+    },
+    {
+      "id": "conf/soups",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "SOUPS",
+      "name": "Symposium On Usable Privacy and Security",
+      "url": "https://dblp.org/db/conf/soups/index.html"
+    },
+    {
+      "id": "conf/hotsec",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "HotSec",
+      "name": "USENIX Workshop on Hot Topics in Security",
+      "url": "https://dblp.org/search?q=HotSec"
+    },
+    {
+      "id": "conf/eurosp",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "EuroS&P",
+      "name": "IEEE European Symposium on Security and Privacy",
+      "url": "https://dblp.org/db/conf/eurosp/index.html"
+    },
+    {
+      "id": "conf/cisc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "Inscrypt",
+      "name": "International Conference on Information Security and Cryptology",
+      "url": "https://dblp.org/db/conf/cisc/index.html"
+    },
+    {
+      "id": "conf/codaspy",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "CODASPY",
+      "name": "Conference on Data and Application Security and Privacy",
+      "url": "https://dblp.org/db/conf/codaspy/index.html"
+    },
+    {
+      "id": "conf/blocksys",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "BlockSys",
+      "name": "International Conference on Blockchain, Artificial Intelligence, and Trustworthy Systems",
+      "url": "https://dblp.org/db/conf/blocksys/index.html"
+    },
+    {
+      "id": "conf/cscloud",
+      "kind": "conference",
+      "rank": "C",
+      "area": "网络与信息安全",
+      "short": "CSCloud",
+      "name": "International Conference on Cyber Security and Cloud Computing",
+      "url": "https://dblp.org/db/conf/cscloud/index.html"
+    },
+    {
+      "id": "journals/cl",
+      "kind": "journal",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "CL",
+      "name": "Computer Languages, Systems and Structures",
+      "url": "https://dblp.org/db/journals/cl/index.html"
+    },
+    {
+      "id": "journals/ijseke",
+      "kind": "journal",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "IJSEKE",
+      "name": "International Journal of Software Engineering and Knowledge Engineering",
+      "url": "https://dblp.org/db/journals/ijseke/index.html"
+    },
+    {
+      "id": "journals/sttt",
+      "kind": "journal",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "STTT",
+      "name": "International Journal of Software Tools for Technology Transfer",
+      "url": "https://dblp.org/db/journals/sttt/index.html"
+    },
+    {
+      "id": "journals/jlap",
+      "kind": "journal",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "JLAMP",
+      "name": "Journal of Logical and Algebraic Methods in Programming",
+      "url": "https://dblp.org/db/journals/jlap/index.html"
+    },
+    {
+      "id": "journals/jwe",
+      "kind": "journal",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "JWE",
+      "name": "Journal of Web Engineering",
+      "url": "https://dblp.org/db/journals/jwe/index.html"
+    },
+    {
+      "id": "journals/soca",
+      "kind": "journal",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SOCA",
+      "name": "Service Oriented Computing and Applications",
+      "url": "https://dblp.org/db/journals/soca/index.html"
+    },
+    {
+      "id": "journals/sqj",
+      "kind": "journal",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SQJ",
+      "name": "Software Quality Journal",
+      "url": "https://dblp.org/db/journals/sqj/index.html"
+    },
+    {
+      "id": "journals/tplp",
+      "kind": "journal",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "TPLP",
+      "name": "Theory and Practice of Logic Programming",
+      "url": "https://dblp.org/db/journals/tplp/index.html"
+    },
+    {
+      "id": "journals/pacmpl",
+      "kind": "journal",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "PACM PL",
+      "name": "Proceedings of the ACM on Programming Languages",
+      "url": "https://dblp.org/db/journals/pacmpl/index.html"
+    },
+    {
+      "id": "conf/pepm",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "PEPM",
+      "name": "ACM SIGPLAN Workshop on Partial Evaluation and Program Manipulation",
+      "url": "https://dblp.org/db/conf/pepm/index.html"
+    },
+    {
+      "id": "conf/paste",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "PASTE",
+      "name": "ACMSIGPLAN-SIGSOFT Workshop on Program Analysis for Software Tools and Engineering",
+      "url": "https://dblp.org/db/conf/paste/index.html"
+    },
+    {
+      "id": "conf/aplas",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "APLAS",
+      "name": "Asian Symposium on Programming Languages and Systems",
+      "url": "https://dblp.org/db/conf/aplas/index.html"
+    },
+    {
+      "id": "conf/apsec",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "APSEC",
+      "name": "Asia-Pacific Software Engineering Conference",
+      "url": "https://dblp.org/db/conf/apsec/index.html"
+    },
+    {
+      "id": "conf/ease",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "EASE",
+      "name": "International Conference on Evaluation and Assessment in Software Engineering",
+      "url": "https://dblp.org/db/conf/ease/index.html"
+    },
+    {
+      "id": "conf/iceccs",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICECCS",
+      "name": "International Conference on Engineering of Complex Computer Systems",
+      "url": "https://dblp.org/db/conf/iceccs/index.html"
+    },
+    {
+      "id": "conf/icst",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICST",
+      "name": "IEEE International Conference on Software Testing, Verification and Validation",
+      "url": "https://dblp.org/db/conf/icst/index.html"
+    },
+    {
+      "id": "conf/ispass",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ISPASS",
+      "name": "IEEE International Symposium on Performance Analysis of Systems and Software",
+      "url": "https://dblp.org/db/conf/ispass/index.html"
+    },
+    {
+      "id": "conf/scam",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SCAM",
+      "name": "IEEE International Working Conference on Source Code Analysis and Manipulation",
+      "url": "https://dblp.org/db/conf/scam/index.html"
+    },
+    {
+      "id": "conf/compsac",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "COMPSAC",
+      "name": "International Computer Software and Applications Conference",
+      "url": "https://dblp.org/db/conf/compsac/index.html"
+    },
+    {
+      "id": "conf/icfem",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICFEM",
+      "name": "International Conference on Formal Engineering Methods",
+      "url": "https://dblp.org/db/conf/icfem/index.html"
+    },
+    {
+      "id": "conf/IEEEscc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SSE",
+      "name": "IEEE International Conference on Software Services Engineering",
+      "url": "https://dblp.org/db/conf/IEEEscc/index.html"
+    },
+    {
+      "id": "conf/ispw",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICSSP",
+      "name": "International Conference on Software and System Process",
+      "url": "https://dblp.org/db/conf/ispw/index.html"
+    },
+    {
+      "id": "conf/seke",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SEKE",
+      "name": "International Conference on Software Engineering and Knowledge Engineering",
+      "url": "https://dblp.org/db/conf/seke/index.html"
+    },
+    {
+      "id": "conf/qrs",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "QRS",
+      "name": "International Conference on Software Quality, Reliability and Security",
+      "url": "https://dblp.org/db/conf/qrs/index.html"
+    },
+    {
+      "id": "conf/icsr",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICSR",
+      "name": "International Conference on Software Reuse",
+      "url": "https://dblp.org/db/conf/icsr/index.html"
+    },
+    {
+      "id": "conf/icwe",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ICWE",
+      "name": "International Conference on Web Engineering",
+      "url": "https://dblp.org/db/conf/icwe/index.html"
+    },
+    {
+      "id": "conf/spin",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "SPIN",
+      "name": "International Symposium on Model Checking of Software",
+      "url": "https://dblp.org/db/conf/spin/index.html"
+    },
+    {
+      "id": "conf/atva",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "ATVA",
+      "name": "International Symposium on Automated Technology for Verification and Analysis",
+      "url": "https://dblp.org/db/conf/atva/index.html"
+    },
+    {
+      "id": "conf/lopstr",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "LOPSTR",
+      "name": "International Symposium on Logic-based Program Synthesis and Transformation",
+      "url": "https://dblp.org/db/conf/lopstr/index.html"
+    },
+    {
+      "id": "conf/tase",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "TASE",
+      "name": "Theoretical Aspects of Software Engineering Conference",
+      "url": "https://dblp.org/db/conf/tase/index.html"
+    },
+    {
+      "id": "conf/msr",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "MSR",
+      "name": "Mining Software Repositories",
+      "url": "https://dblp.org/db/conf/msr/index.html"
+    },
+    {
+      "id": "conf/refsq",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "REFSQ",
+      "name": "Requirements Engineering: Foundation for Software Quality",
+      "url": "https://dblp.org/db/conf/refsq/index.html"
+    },
+    {
+      "id": "conf/wicsa",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "WICSA",
+      "name": "Working IEEE/IFIP Conference on Software Architecture",
+      "url": "https://dblp.org/db/conf/wicsa/index.html"
+    },
+    {
+      "id": "conf/internetware",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "Internetware",
+      "name": "Asia-Pacific Symposium on Internetware",
+      "url": "https://dblp.org/db/conf/internetware/index.html"
+    },
+    {
+      "id": "conf/rv",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "RV",
+      "name": "International Conference on Runtime Verification",
+      "url": "https://dblp.org/db/conf/rv/index.html"
+    },
+    {
+      "id": "conf/memocode",
+      "kind": "conference",
+      "rank": "C",
+      "area": "软件工程/系统软件/程序设计语言",
+      "short": "MEMOCODE",
+      "name": "International Conference on Formal Methods and Models for Co-Design",
+      "url": "https://dblp.org/db/conf/memocode/index.html"
+    },
+    {
+      "id": "journals/dpd",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "DPD",
+      "name": "Distributed and Parallel Databases",
+      "url": "https://dblp.org/db/journals/dpd/index.html"
+    },
+    {
+      "id": "journals/iam",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "I&M",
+      "name": "Information & Management",
+      "url": "https://dblp.org/db/journals/iam/index.html"
+    },
+    {
+      "id": "journals/ipl",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "IPL",
+      "name": "Information Processing Letters",
+      "url": "https://dblp.org/db/journals/ipl/index.html",
+      "otherAreas": [
+        "计算机科学理论"
+      ]
+    },
+    {
+      "id": "journals/ir",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "Discover Computing",
+      "name": "Discover Computing",
+      "url": "https://dblp.org/db/journals/ir/index.html"
+    },
+    {
+      "id": "journals/ijcis",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "IJCIS",
+      "name": "International Journal of Cooperative Information Systems",
+      "url": "https://dblp.org/db/journals/ijcis/index.html"
+    },
+    {
+      "id": "journals/gis",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "IJGIS",
+      "name": "International Journal of Geographical Information Science",
+      "url": "https://dblp.org/db/journals/gis/index.html"
+    },
+    {
+      "id": "journals/ijis",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "IJIS",
+      "name": "International Journal of Intelligent Systems",
+      "url": "https://dblp.org/db/journals/ijis/index.html",
+      "otherAreas": [
+        "人工智能"
+      ]
+    },
+    {
+      "id": "journals/ijkm",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "IJKM",
+      "name": "International Journal of Knowledge Management",
+      "url": "https://dblp.org/db/journals/ijkm/index.html"
+    },
+    {
+      "id": "journals/ijswis",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "IJSWIS",
+      "name": "International Journal on Semantic Web and Information Systems",
+      "url": "https://dblp.org/db/journals/ijswis/index.html"
+    },
+    {
+      "id": "journals/jcis",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "JCIS",
+      "name": "Journal of Computer Information Systems",
+      "url": "https://dblp.org/db/journals/jcis/index.html"
+    },
+    {
+      "id": "journals/jdm",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "JDM",
+      "name": "Journal of Database Management",
+      "url": "https://dblp.org/db/journals/jdm/index.html"
+    },
+    {
+      "id": "journals/jgim",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "JGITM",
+      "name": "Journal of Global Information Technology Management",
+      "url": "https://dblp.org/db/journals/jgim/index.html"
+    },
+    {
+      "id": "journals/jiis",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "JIIS",
+      "name": "Journal of Intelligent Information Systems",
+      "url": "https://dblp.org/db/journals/jiis/index.html"
+    },
+    {
+      "id": "journals/jsis",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "JSIS",
+      "name": "The Journal of Strategic Information Systems",
+      "url": "https://dblp.org/db/journals/jsis/index.html"
+    },
+    {
+      "id": "journals/tist",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "TIST",
+      "name": "ACM Transactions on Intelligent Systems and Technology",
+      "url": "https://dblp.org/db/journals/tist/index.html"
+    },
+    {
+      "id": "journals/tors",
+      "kind": "journal",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "TORS",
+      "name": "ACM Transactions on Recommender Systems",
+      "url": "https://dblp.org/db/journals/tors/index.html"
+    },
+    {
+      "id": "conf/apweb",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "APWeb",
+      "name": "Asia Pacific Web Conference",
+      "url": "https://dblp.org/db/conf/apweb/index.html"
+    },
+    {
+      "id": "conf/dexa",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "DEXA",
+      "name": "International Conference on Database and Expert System Applications",
+      "url": "https://dblp.org/db/conf/dexa/index.html"
+    },
+    {
+      "id": "conf/ecir",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "ECIR",
+      "name": "European Conference on Information Retrieval",
+      "url": "https://dblp.org/db/conf/ecir/index.html"
+    },
+    {
+      "id": "conf/esws",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "ESWC",
+      "name": "Extended Semantic Web Conference",
+      "url": "https://dblp.org/db/conf/esws/index.html"
+    },
+    {
+      "id": "conf/webdb",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "WebDB",
+      "name": "International Workshop on Web and Databases",
+      "url": "https://dblp.org/db/conf/webdb/index.html"
+    },
+    {
+      "id": "conf/er",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "ER",
+      "name": "International Conference on Conceptual Modeling",
+      "url": "https://dblp.org/db/conf/er/index.html"
+    },
+    {
+      "id": "conf/mdm",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "MDM",
+      "name": "International Conference on Mobile Data Management",
+      "url": "https://dblp.org/db/conf/mdm/index.html"
+    },
+    {
+      "id": "conf/ssdbm",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "SSDBM",
+      "name": "International Conference on Scientific and Statistical Database Management",
+      "url": "https://dblp.org/db/conf/ssdbm/index.html"
+    },
+    {
+      "id": "conf/waim",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "WAIM",
+      "name": "International Conference on Web Age Information Management",
+      "url": "https://dblp.org/db/conf/waim/index.html"
+    },
+    {
+      "id": "conf/ssd",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "SSTD",
+      "name": "International Symposium on Spatial and Temporal Databases",
+      "url": "https://dblp.org/db/conf/ssd/index.html"
+    },
+    {
+      "id": "conf/pakdd",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "PAKDD",
+      "name": "Pacific-Asia Conference on Knowledge Discovery and Data Mining",
+      "url": "https://dblp.org/db/conf/pakdd/index.html"
+    },
+    {
+      "id": "conf/adma",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "ADMA",
+      "name": "International Conference on Advanced Data Mining and Applications",
+      "url": "https://dblp.org/db/conf/adma/index.html"
+    },
+    {
+      "id": "conf/IEEEwisa",
+      "kind": "conference",
+      "rank": "C",
+      "area": "数据库/数据挖掘/内容检索",
+      "short": "WISA",
+      "name": "Web Information Systems and Applications",
+      "url": "https://dblp.org/db/conf/IEEEwisa/index.html"
+    },
+    {
+      "id": "journals/acta",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "ACTA",
+      "name": "Acta Informatica",
+      "url": "https://dblp.org/db/journals/acta/index.html"
+    },
+    {
+      "id": "journals/apal",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "APAL",
+      "name": "Annals of Pure and Applied Logic",
+      "url": "https://dblp.org/db/journals/apal/index.html"
+    },
+    {
+      "id": "journals/dam",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "DAM",
+      "name": "Discrete Applied Mathematics",
+      "url": "https://dblp.org/db/journals/dam/index.html"
+    },
+    {
+      "id": "journals/fuin",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "FUIN",
+      "name": "Fundamenta Informaticae",
+      "url": "https://dblp.org/db/journals/fuin/index.html"
+    },
+    {
+      "id": "journals/jc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "JCOMPLEXITY",
+      "name": "Journal of Complexity",
+      "url": "https://dblp.org/db/journals/jc/index.html"
+    },
+    {
+      "id": "journals/logcom",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "LOGCOM",
+      "name": "Journal of Logic and Computation",
+      "url": "https://dblp.org/db/journals/logcom/index.html"
+    },
+    {
+      "id": "journals/jsyml",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "JSL",
+      "name": "The Journal of Symbolic Logic",
+      "url": "https://dblp.org/db/journals/jsyml/index.html"
+    },
+    {
+      "id": "journals/lmcs",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "LMCS",
+      "name": "Logical Methods in Computer Science",
+      "url": "https://dblp.org/db/journals/lmcs/index.html"
+    },
+    {
+      "id": "journals/siamdm",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "SIDMA",
+      "name": "SIAM Journal on Discrete Mathematics",
+      "url": "https://dblp.org/db/journals/siamdm/index.html"
+    },
+    {
+      "id": "journals/mst",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "Theory of Computing Systems",
+      "name": "Theory of Computing Systems",
+      "url": "https://dblp.org/db/journals/mst/index.html"
+    },
+    {
+      "id": "journals/tqc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "TQC",
+      "name": "ACM Transactions in Quantum Computing",
+      "url": "https://dblp.org/db/journals/tqc/index.html"
+    },
+    {
+      "id": "conf/csl",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "CSL",
+      "name": "Computer Science Logic",
+      "url": "https://dblp.org/db/conf/csl/index.html"
+    },
+    {
+      "id": "conf/fsttcs",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "FSTTCS",
+      "name": "Foundations of Software Technology and Theoretical Computer Science",
+      "url": "https://dblp.org/db/conf/fsttcs/index.html"
+    },
+    {
+      "id": "conf/dsaa",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "DSAA",
+      "name": "IEEE International Conference on Data Science and Advanced Analytics",
+      "url": "https://dblp.org/db/conf/dsaa/index.html"
+    },
+    {
+      "id": "conf/ictac",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "ICTAC",
+      "name": "International Colloquium on Theoretical Aspects of Computing",
+      "url": "https://dblp.org/db/conf/ictac/index.html"
+    },
+    {
+      "id": "conf/ipco",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "IPCO",
+      "name": "International Conference on Integer Programming and Combinatorial Optimization",
+      "url": "https://dblp.org/db/conf/ipco/index.html"
+    },
+    {
+      "id": "conf/rta",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "FSCD",
+      "name": "International Conference on Formal Structures for Computation and Deduction",
+      "url": "https://dblp.org/db/conf/rta/index.html"
+    },
+    {
+      "id": "conf/isaac",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "ISAAC",
+      "name": "International Symposium on Algorithms and Computation",
+      "url": "https://dblp.org/db/conf/isaac/index.html"
+    },
+    {
+      "id": "conf/mfcs",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "MFCS",
+      "name": "International Conference on Mathematical Foundations of Computer Science",
+      "url": "https://dblp.org/db/conf/mfcs/index.html"
+    },
+    {
+      "id": "conf/stacs",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "STACS",
+      "name": "Symposium on Theoretical Aspects of Computer Science",
+      "url": "https://dblp.org/db/conf/stacs/index.html"
+    },
+    {
+      "id": "conf/setta",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机科学理论",
+      "short": "SETTA",
+      "name": "International Symposium on Software Engineering: Theories, Tools, and Applications",
+      "url": "https://dblp.org/db/conf/setta/index.html"
+    },
+    {
+      "id": "journals/comgeo",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "CGTA",
+      "name": "Computational Geometry: Theory and Applications",
+      "url": "https://dblp.org/db/journals/comgeo/index.html"
+    },
+    {
+      "id": "journals/jvca",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "CAVW",
+      "name": "Computer animation & virtual worlds",
+      "url": "https://dblp.org/db/journals/jvca/index.html"
+    },
+    {
+      "id": "journals/cg",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "C&G",
+      "name": "Computers & Graphics",
+      "url": "https://dblp.org/db/journals/cg/index.html"
+    },
+    {
+      "id": "journals/dcg",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "DCG",
+      "name": "Discrete & Computational Geometry",
+      "url": "https://dblp.org/db/journals/dcg/index.html"
+    },
+    {
+      "id": "journals/spl",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "SPL",
+      "name": "IEEE Signal Processing Letters",
+      "url": "https://dblp.org/db/journals/spl/index.html"
+    },
+    {
+      "id": "journals/iet-ipr",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "IET-IPR",
+      "name": "IET Image Processing",
+      "url": "https://dblp.org/db/journals/iet-ipr/index.html"
+    },
+    {
+      "id": "journals/jvcir",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "JVCIR",
+      "name": "Journal of Visual Communication and Image Representation",
+      "url": "https://dblp.org/db/journals/jvcir/index.html"
+    },
+    {
+      "id": "journals/mms",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "MS",
+      "name": "Multimedia Systems",
+      "url": "https://dblp.org/db/journals/mms/index.html"
+    },
+    {
+      "id": "journals/mta",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "MTA",
+      "name": "Multimedia Tools and Applications",
+      "url": "https://dblp.org/db/journals/mta/index.html"
+    },
+    {
+      "id": "journals/sigpro",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "SIGPRO",
+      "name": "Signal Processing",
+      "url": "https://dblp.org/db/journals/sigpro/index.html"
+    },
+    {
+      "id": "journals/spic",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "IMAGE",
+      "name": "Signal Processing: Image Communication",
+      "url": "https://dblp.org/db/journals/spic/index.html"
+    },
+    {
+      "id": "journals/vc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "TVC",
+      "name": "The Visual Computer",
+      "url": "https://dblp.org/db/journals/vc/index.html"
+    },
+    {
+      "id": "journals/vi",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "VI",
+      "name": "Visual Informatics",
+      "url": "https://dblp.org/db/journals/vi/index.html"
+    },
+    {
+      "id": "journals/vrih",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "VRIH",
+      "name": "Virtual Reality & Intelligent Hardware",
+      "url": "https://dblp.org/db/journals/vrih/index.html"
+    },
+    {
+      "id": "journals/cvgip",
+      "kind": "journal",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "GMOD",
+      "name": "Graphical Models",
+      "url": "https://dblp.org/db/journals/cvgip/index.html"
+    },
+    {
+      "id": "conf/vrst",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "VRST",
+      "name": "ACM Symposium on Virtual Reality Software and Technology",
+      "url": "https://dblp.org/db/conf/vrst/index.html"
+    },
+    {
+      "id": "conf/ca",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "CASAXR",
+      "name": "International Conference on Computer Animation, Social Agents, and Extended Reality",
+      "url": "https://dblp.org/db/conf/ca/index.html"
+    },
+    {
+      "id": "conf/cgi",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "CGI",
+      "name": "Computer Graphics International",
+      "url": "https://dblp.org/db/conf/cgi/index.html"
+    },
+    {
+      "id": "conf/gmp",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "GMP",
+      "name": "Geometric Modeling and Processing",
+      "url": "https://dblp.org/db/conf/gmp/index.html"
+    },
+    {
+      "id": "conf/apvis",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "PacificVis",
+      "name": "IEEE Pacific Visualization Symposium",
+      "url": "https://dblp.org/db/conf/apvis/index.html"
+    },
+    {
+      "id": "conf/3dim",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "3DV",
+      "name": "International Conference on 3D Vision",
+      "url": "https://dblp.org/db/conf/3dim/index.html"
+    },
+    {
+      "id": "conf/cadgraphics",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "CAD/Graphics",
+      "name": "International Conference on Computer-Aided Design and Computer Graphics Processing",
+      "url": "https://dblp.org/db/conf/cadgraphics/index.html"
+    },
+    {
+      "id": "conf/icip",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "ICIP",
+      "name": "IEEE International Conference on Image Processing",
+      "url": "https://dblp.org/db/conf/icip/index.html"
+    },
+    {
+      "id": "conf/mmm",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "MMM",
+      "name": "International Conference on Multimedia Modeling",
+      "url": "https://dblp.org/db/conf/mmm/index.html"
+    },
+    {
+      "id": "conf/mmasia",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "MMAsia",
+      "name": "ACM Multimedia Asia",
+      "url": "https://dblp.org/db/conf/mmasia/index.html"
+    },
+    {
+      "id": "conf/smi",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "SMI",
+      "name": "Shape Modeling International",
+      "url": "https://dblp.org/db/conf/smi/index.html"
+    },
+    {
+      "id": "conf/cvm",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "CVM",
+      "name": "Computational Visual Media",
+      "url": "https://dblp.org/db/conf/cvm/index.html"
+    },
+    {
+      "id": "conf/prcv",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "PRCV",
+      "name": "Chinese Conference on Pattern Recognition and Computer Vision",
+      "url": "https://dblp.org/db/conf/prcv/index.html"
+    },
+    {
+      "id": "conf/icig",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "ICIG",
+      "name": "International Conference on Image and Graphics",
+      "url": "https://dblp.org/db/conf/icig/index.html"
+    },
+    {
+      "id": "conf/ncmmsc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "NCMMSC",
+      "name": "National Conference on Man-Machine Speech Communication",
+      "url": "https://dblp.org/search?q=NCMMSC"
+    },
+    {
+      "id": "conf/asru",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "ASRU",
+      "name": "Automatic Speech Recognition and Understanding Workshop",
+      "url": "https://dblp.org/db/conf/asru/index.html"
+    },
+    {
+      "id": "conf/slt",
+      "kind": "conference",
+      "rank": "C",
+      "area": "计算机图形学与多媒体",
+      "short": "SLT",
+      "name": "Spoken Language Technology",
+      "url": "https://dblp.org/db/conf/slt/index.html"
+    },
+    {
+      "id": "journals/talip",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "TALLIP",
+      "name": "ACM Transactions on Asian and Low-Resource Language Information Processing",
+      "url": "https://dblp.org/db/journals/talip/index.html"
+    },
+    {
+      "id": "journals/apin",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Applied Intelligence",
+      "name": "Applied Intelligence",
+      "url": "https://dblp.org/db/journals/apin/index.html"
+    },
+    {
+      "id": "journals/artmed",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "AIM",
+      "name": "Artificial Intelligence in Medicine",
+      "url": "https://dblp.org/db/journals/artmed/index.html"
+    },
+    {
+      "id": "journals/alife",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Artificial Life",
+      "name": "Artificial Life",
+      "url": "https://dblp.org/db/journals/alife/index.html"
+    },
+    {
+      "id": "journals/ci",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Computational Intelligence",
+      "name": "Computational Intelligence",
+      "url": "https://dblp.org/db/journals/ci/index.html"
+    },
+    {
+      "id": "journals/csl",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Computer Speech & Language",
+      "name": "Computer Speech & Language",
+      "url": "https://dblp.org/db/journals/csl/index.html"
+    },
+    {
+      "id": "journals/connection",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Connection Science",
+      "name": "Connection Science",
+      "url": "https://dblp.org/db/journals/connection/index.html"
+    },
+    {
+      "id": "journals/dss",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "DSS",
+      "name": "Decision Support Systems",
+      "url": "https://dblp.org/db/journals/dss/index.html"
+    },
+    {
+      "id": "journals/eaai",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "EAAI",
+      "name": "Engineering Applications of Artificial Intelligence",
+      "url": "https://dblp.org/db/journals/eaai/index.html"
+    },
+    {
+      "id": "journals/es",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Expert Systems",
+      "name": "Expert Systems",
+      "url": "https://dblp.org/db/journals/es/index.html"
+    },
+    {
+      "id": "journals/eswa",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ESWA",
+      "name": "Expert Systems with Applications",
+      "url": "https://dblp.org/db/journals/eswa/index.html"
+    },
+    {
+      "id": "journals/fss",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Fuzzy Sets and Systems",
+      "name": "Fuzzy Sets and Systems",
+      "url": "https://dblp.org/db/journals/fss/index.html"
+    },
+    {
+      "id": "journals/tciaig",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "TG",
+      "name": "IEEE Transactions on Games",
+      "url": "https://dblp.org/db/journals/tciaig/index.html"
+    },
+    {
+      "id": "journals/iet-cvi",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IET-CVI",
+      "name": "IET Computer Vision",
+      "url": "https://dblp.org/db/journals/iet-cvi/index.html"
+    },
+    {
+      "id": "journals/iet-spr",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IET Signal Processing",
+      "name": "IET Signal Processing",
+      "url": "https://dblp.org/db/journals/iet-spr/index.html"
+    },
+    {
+      "id": "journals/ivc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IVC",
+      "name": "Image and Vision Computing",
+      "url": "https://dblp.org/db/journals/ivc/index.html"
+    },
+    {
+      "id": "journals/ida",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IDA",
+      "name": "Intelligent Data Analysis",
+      "url": "https://dblp.org/db/journals/ida/index.html"
+    },
+    {
+      "id": "journals/ijcia",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IJCIA",
+      "name": "International Journal of Computational Intelligence and Applications",
+      "url": "https://dblp.org/db/journals/ijcia/index.html"
+    },
+    {
+      "id": "journals/ijns",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IJNS",
+      "name": "International Journal of Neural Systems",
+      "url": "https://dblp.org/db/journals/ijns/index.html"
+    },
+    {
+      "id": "journals/ijprai",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IJPRAI",
+      "name": "International Journal of Pattern Recognition and Artificial Intelligence",
+      "url": "https://dblp.org/db/journals/ijprai/index.html"
+    },
+    {
+      "id": "journals/ijufks",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IJUFKS",
+      "name": "International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems",
+      "url": "https://dblp.org/db/journals/ijufks/index.html"
+    },
+    {
+      "id": "journals/ijdar",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IJDAR",
+      "name": "International Journal on Document Analysis and Recognition",
+      "url": "https://dblp.org/db/journals/ijdar/index.html"
+    },
+    {
+      "id": "journals/jetai",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "JETAI",
+      "name": "Journal of Experimental and Theoretical Artificial Intelligence",
+      "url": "https://dblp.org/db/journals/jetai/index.html"
+    },
+    {
+      "id": "journals/kbs",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "KBS",
+      "name": "Knowledge-Based Systems",
+      "url": "https://dblp.org/db/journals/kbs/index.html"
+    },
+    {
+      "id": "journals/mt",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Machine Translation",
+      "name": "Machine Translation",
+      "url": "https://dblp.org/db/journals/mt/index.html"
+    },
+    {
+      "id": "journals/mva",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Machine Vision and Applications",
+      "name": "Machine Vision and Applications",
+      "url": "https://dblp.org/db/journals/mva/index.html"
+    },
+    {
+      "id": "journals/nc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Natural Computing",
+      "name": "Natural Computing",
+      "url": "https://dblp.org/db/journals/nc/index.html"
+    },
+    {
+      "id": "journals/nle",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "NLE",
+      "name": "Natural Language Engineering",
+      "url": "https://dblp.org/db/journals/nle/index.html"
+    },
+    {
+      "id": "journals/nca",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "NCA",
+      "name": "Neural Computing and Applications",
+      "url": "https://dblp.org/db/journals/nca/index.html"
+    },
+    {
+      "id": "journals/npl",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "NPL",
+      "name": "Neural Processing Letters",
+      "url": "https://dblp.org/db/journals/npl/index.html"
+    },
+    {
+      "id": "journals/ijon",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Neurocomputing",
+      "name": "Neurocomputing",
+      "url": "https://dblp.org/db/journals/ijon/index.html"
+    },
+    {
+      "id": "journals/paa",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "PAA",
+      "name": "Pattern Analysis and Applications",
+      "url": "https://dblp.org/db/journals/paa/index.html"
+    },
+    {
+      "id": "journals/prl",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "PRL",
+      "name": "Pattern Recognition Letters",
+      "url": "https://dblp.org/db/journals/prl/index.html"
+    },
+    {
+      "id": "journals/soco",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "Soft Computing",
+      "name": "Soft Computing",
+      "url": "https://dblp.org/db/journals/soco/index.html"
+    },
+    {
+      "id": "journals/wias",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "WI",
+      "name": "Web Intelligence",
+      "url": "https://dblp.org/db/journals/wias/index.html"
+    },
+    {
+      "id": "journals/tiis",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "TIIS",
+      "name": "ACM Transactions on Interactive Intelligent Systems",
+      "url": "https://dblp.org/db/journals/tiis/index.html"
+    },
+    {
+      "id": "journals/telo",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "TELO",
+      "name": "ACM Transactions on Evolutionary Learning and Optimization",
+      "url": "https://dblp.org/db/journals/telo/index.html"
+    },
+    {
+      "id": "journals/jats",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "JATS",
+      "name": "ACM Journal on Autonomous Transportation Systems",
+      "url": "https://dl.acm.org/journal/jats"
+    },
+    {
+      "id": "conf/aistats",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "AISTATS",
+      "name": "International Conference on Artificial Intelligence and Statistics",
+      "url": "https://dblp.org/db/conf/aistats/index.html"
+    },
+    {
+      "id": "conf/accv",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ACCV",
+      "name": "Asian Conference on Computer Vision",
+      "url": "https://dblp.org/db/conf/accv/index.html"
+    },
+    {
+      "id": "conf/acml",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ACML",
+      "name": "Asian Conference on Machine Learning",
+      "url": "https://dblp.org/db/conf/acml/index.html"
+    },
+    {
+      "id": "conf/bmvc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "BMVC",
+      "name": "British Machine Vision Conference",
+      "url": "https://dblp.org/db/conf/bmvc/index.html"
+    },
+    {
+      "id": "conf/nlpcc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "NLPCC",
+      "name": "CCF International Conference on Natural Language Processing and Chinese Computing",
+      "url": "https://dblp.org/db/conf/nlpcc/index.html"
+    },
+    {
+      "id": "conf/conll",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "CoNLL",
+      "name": "Conference on Computational Natural Language Learning",
+      "url": "https://dblp.org/db/conf/conll/index.html"
+    },
+    {
+      "id": "conf/gecco",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "GECCO",
+      "name": "Genetic and Evolutionary Computation Conference",
+      "url": "https://dblp.org/db/conf/gecco/index.html"
+    },
+    {
+      "id": "conf/ictai",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ICTAI",
+      "name": "IEEE International Conference on Tools with Artificial Intelligence",
+      "url": "https://dblp.org/db/conf/ictai/index.html"
+    },
+    {
+      "id": "conf/iros",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IROS",
+      "name": "IEEE\\RSJ International Conference on Intelligent Robots and Systems",
+      "url": "https://dblp.org/db/conf/iros/index.html"
+    },
+    {
+      "id": "conf/alt",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ALT",
+      "name": "International Conference on Algorithmic Learning Theory",
+      "url": "https://dblp.org/db/conf/alt/index.html"
+    },
+    {
+      "id": "conf/icann",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ICANN",
+      "name": "International Conference on Artificial Neural Networks",
+      "url": "https://dblp.org/db/conf/icann/index.html"
+    },
+    {
+      "id": "conf/fgr",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "FG",
+      "name": "IEEE International Conference on Automatic Face and Gesture Recognition",
+      "url": "https://dblp.org/db/conf/fgr/index.html"
+    },
+    {
+      "id": "conf/icdar",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ICDAR",
+      "name": "International Conference on Document Analysis and Recognition",
+      "url": "https://dblp.org/db/conf/icdar/index.html"
+    },
+    {
+      "id": "conf/ilp",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ILP",
+      "name": "International Conference on Inductive Logic Programming",
+      "url": "https://dblp.org/db/conf/ilp/index.html"
+    },
+    {
+      "id": "conf/ksem",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "KSEM",
+      "name": "International conference on Knowledge Science, Engineering and Management",
+      "url": "https://dblp.org/db/conf/ksem/index.html"
+    },
+    {
+      "id": "conf/iconip",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ICONIP",
+      "name": "International Conference on Neural Information Processing",
+      "url": "https://dblp.org/db/conf/iconip/index.html"
+    },
+    {
+      "id": "conf/icpr",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "ICPR",
+      "name": "International Conference on Pattern Recognition",
+      "url": "https://dblp.org/db/conf/icpr/index.html"
+    },
+    {
+      "id": "conf/icb",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IJCB",
+      "name": "International Joint Conference on Biometrics",
+      "url": "https://dblp.org/db/conf/icb/index.html"
+    },
+    {
+      "id": "conf/ijcnn",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IJCNN",
+      "name": "International Joint Conference on Neural Networks",
+      "url": "https://dblp.org/db/conf/ijcnn/index.html"
+    },
+    {
+      "id": "conf/pricai",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "PRICAI",
+      "name": "Pacific Rim International Conference on Artificial Intelligence",
+      "url": "https://dblp.org/db/conf/pricai/index.html"
+    },
+    {
+      "id": "conf/cec",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "IEEE CEC",
+      "name": "Congress on Evolutionary Computation",
+      "url": "https://dblp.org/db/conf/cec/index.html"
+    },
+    {
+      "id": "conf/dai2",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人工智能",
+      "short": "DAI",
+      "name": "International Conference on Distributed Artificial Intelligence",
+      "url": "https://dblp.org/db/conf/dai2/index.html"
+    },
+    {
+      "id": "journals/behaviourIT",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "BIT",
+      "name": "Behaviour & Information Technology",
+      "url": "https://dblp.org/db/journals/behaviourIT/index.html"
+    },
+    {
+      "id": "journals/puc",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "PUC",
+      "name": "Personal and Ubiquitous Computing",
+      "url": "https://dblp.org/db/journals/puc/index.html"
+    },
+    {
+      "id": "journals/percom",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "PMC",
+      "name": "Pervasive and Mobile Computing",
+      "url": "https://dblp.org/db/journals/percom/index.html"
+    },
+    {
+      "id": "journals/pacmhci",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "PACMHCI",
+      "name": "Proceedings of the ACM on Human-Computer Interaction",
+      "url": "https://dblp.org/db/journals/pacmhci/index.html"
+    },
+    {
+      "id": "journals/thri",
+      "kind": "journal",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "THRI",
+      "name": "ACM Transactions on Human-Robot Interaction",
+      "url": "https://dblp.org/db/journals/thri/index.html"
+    },
+    {
+      "id": "conf/ACMdis",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "DIS",
+      "name": "ACM SIGCHI Conference on Designing Interactive Systems",
+      "url": "https://dblp.org/db/conf/ACMdis/index.html"
+    },
+    {
+      "id": "conf/icmi",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "ICMI",
+      "name": "ACM International Conference on Multimodal Interaction",
+      "url": "https://dblp.org/db/conf/icmi/index.html"
+    },
+    {
+      "id": "conf/assets",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "ASSETS",
+      "name": "International ACM SIGACCESS Conference on Computers and Accessibility",
+      "url": "https://dblp.org/db/conf/assets/index.html"
+    },
+    {
+      "id": "conf/graphicsinterface",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "GI",
+      "name": "Graphics Interface",
+      "url": "https://dblp.org/db/conf/graphicsinterface/index.html"
+    },
+    {
+      "id": "conf/uic",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "UIC",
+      "name": "IEEE International Conference on Ubiquitous Intelligence and Computing",
+      "url": "https://dblp.org/db/conf/uic/index.html"
+    },
+    {
+      "id": "conf/haptics",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "IEEE World Haptics Conference",
+      "name": "IEEE World Haptics Conference",
+      "url": "https://dblp.org/db/conf/haptics/index.html"
+    },
+    {
+      "id": "conf/interact",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "INTERACT",
+      "name": "International Conference on Human-Computer Interaction of International Federation for Information Processing",
+      "url": "https://dblp.org/db/conf/interact/index.html"
+    },
+    {
+      "id": "conf/acmidc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "IDC",
+      "name": "ACM Interaction Design and Children",
+      "url": "https://dblp.org/db/conf/acmidc/index.html"
+    },
+    {
+      "id": "conf/colcom",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "CollaborateCom",
+      "name": "International Conference on Collaborative Computing: Networking, Applications and Worksharing",
+      "url": "https://dblp.org/db/conf/colcom/index.html"
+    },
+    {
+      "id": "conf/cscwd",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "CSCWD",
+      "name": "International Conference on Computer Supported Cooperative Work in Design",
+      "url": "https://dblp.org/db/conf/cscwd/index.html"
+    },
+    {
+      "id": "conf/coopis",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "CoopIS",
+      "name": "International Conference on Cooperative Information Systems",
+      "url": "https://dblp.org/db/conf/coopis/index.html"
+    },
+    {
+      "id": "conf/mobiquitous",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "MobiQuitous",
+      "name": "International Conference on Mobile and Ubiquitous Systems: Computing, Networking and Services",
+      "url": "https://dblp.org/db/conf/mobiquitous/index.html"
+    },
+    {
+      "id": "conf/avi",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "AVI",
+      "name": "International Working Conference on Advanced Visual Interfaces",
+      "url": "https://dblp.org/db/conf/avi/index.html"
+    },
+    {
+      "id": "conf/gpc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "GPC",
+      "name": "Conference on Green, Pervasive and Cloud Computing",
+      "url": "https://dblp.org/db/conf/gpc/index.html"
+    },
+    {
+      "id": "conf/icxr",
+      "kind": "conference",
+      "rank": "C",
+      "area": "人机交互与普适计算",
+      "short": "ICXR",
+      "name": "CCF International Conference on Extended Reality",
+      "url": "https://dblp.org/db/conf/icxr/index.html"
+    },
+    {
+      "id": "journals/bmcbi",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "BMC Bioinformatics",
+      "name": "BMC Bioinformatics",
+      "url": "https://dblp.org/db/journals/bmcbi/index.html"
+    },
+    {
+      "id": "journals/cas",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "Cybernetics and Systems",
+      "name": "Cybernetics and Systems",
+      "url": "https://dblp.org/db/journals/cas/index.html"
+    },
+    {
+      "id": "journals/lgrs",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "IEEE Geoscience and Remote Sensing Letters",
+      "name": "IEEE Geoscience and Remote Sensing Letters",
+      "url": "https://dblp.org/db/journals/lgrs/index.html"
+    },
+    {
+      "id": "journals/titb",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "JBHI",
+      "name": "IEEE Journal of Biomedical and Health Informatics",
+      "url": "https://dblp.org/db/journals/titb/index.html"
+    },
+    {
+      "id": "journals/tbd",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "TBD",
+      "name": "IEEE Transactions on Big Data",
+      "url": "https://dblp.org/db/journals/tbd/index.html"
+    },
+    {
+      "id": "journals/iet-its",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "IET Intelligent Transport Systems",
+      "name": "IET Intelligent Transport Systems",
+      "url": "https://ietresearch.onlinelibrary.wiley.com/journal/17519578"
+    },
+    {
+      "id": "journals/jbi",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "JBI",
+      "name": "Journal of Biomedical Informatics",
+      "url": "https://dblp.org/db/journals/jbi/index.html"
+    },
+    {
+      "id": "journals/mia",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "Medical Image Analysis",
+      "name": "Medical Image Analysis",
+      "url": "https://dblp.org/db/journals/mia/index.html"
+    },
+    {
+      "id": "journals/tii",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "TII",
+      "name": "IEEE Transactions on Industrial Informatics",
+      "url": "https://dblp.org/db/journals/tii/index.html"
+    },
+    {
+      "id": "journals/tcps",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "TCPS",
+      "name": "ACM Transactions on Cyber-Physical Systems",
+      "url": "https://dblp.org/db/journals/tcps/index.html"
+    },
+    {
+      "id": "journals/jeric",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "TOCE",
+      "name": "ACM Transactions on Computing Education",
+      "url": "https://dblp.org/db/journals/jeric/index.html"
+    },
+    {
+      "id": "journals/eitee",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "EITEE",
+      "name": "ENGINEERING Information Technology & Electronic Engineering",
+      "url": "https://www.academax.com/EITEE/home"
+    },
+    {
+      "id": "journals/tcss",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "TCSS",
+      "name": "IEEE Transactions on Computational Social Systems",
+      "url": "https://dblp.org/db/journals/tcss/index.html"
+    },
+    {
+      "id": "journals/tr",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "IEEE Transactions on Reliability",
+      "name": "IEEE Transactions on Reliability",
+      "url": "https://dblp.org/db/journals/tr/index.html"
+    },
+    {
+      "id": "journals/health",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "HEALTH",
+      "name": "ACM Transactions on Computing for Healthcare",
+      "url": "https://dblp.org/db/journals/health/index.html"
+    },
+    {
+      "id": "journals/distribledger",
+      "kind": "journal",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "ACM DLT",
+      "name": "ACM Distributed Ledger Technologies: Research and Practice",
+      "url": "https://dblp.org/db/journals/distribledger/index.html"
+    },
+    {
+      "id": "conf/amia",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "AMIA",
+      "name": "American Medical Informatics Association Annual Symposium",
+      "url": "https://dblp.org/db/conf/amia/index.html"
+    },
+    {
+      "id": "conf/apbc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "APBC",
+      "name": "Asia Pacific Bioinformatics Conference",
+      "url": "https://dblp.org/db/conf/apbc/index.html"
+    },
+    {
+      "id": "conf/bigdataconf",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "IEEE BigData",
+      "name": "IEEE International Conference on Big Data",
+      "url": "https://dblp.org/db/conf/bigdataconf/index.html"
+    },
+    {
+      "id": "conf/IEEEcloud",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "IEEE CLOUD",
+      "name": "IEEE International Conference on Cloud Computing",
+      "url": "https://dblp.org/db/conf/IEEEcloud/index.html"
+    },
+    {
+      "id": "conf/smc",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "SMC",
+      "name": "IEEE International Conference on Systems, Man, and Cybernetics",
+      "url": "https://dblp.org/db/conf/smc/index.html"
+    },
+    {
+      "id": "conf/cosit",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "COSIT",
+      "name": "International Conference on Spatial Information Theory",
+      "url": "https://dblp.org/db/conf/cosit/index.html"
+    },
+    {
+      "id": "conf/isbra",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "ISBRA",
+      "name": "International Symposium on Bioinformatics Research and Applications",
+      "url": "https://dblp.org/db/conf/isbra/index.html"
+    },
+    {
+      "id": "conf/sagt",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "SAGT",
+      "name": "International Symposium on Algorithmic Game Theory",
+      "url": "https://dblp.org/db/conf/sagt/index.html"
+    },
+    {
+      "id": "conf/gis",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "SIGSPATIAL",
+      "name": "ACM Special Interest Group on Spatial Information",
+      "url": "https://dblp.org/db/conf/gis/index.html"
+    },
+    {
+      "id": "conf/icic",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "ICIC",
+      "name": "International Conference on Intelligent Computing",
+      "url": "https://dblp.org/db/conf/icic/index.html"
+    },
+    {
+      "id": "conf/service",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "ICSS",
+      "name": "International Conference on Service Science",
+      "url": "https://dblp.org/db/conf/service/index.html"
+    },
+    {
+      "id": "conf/aft",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "AFT",
+      "name": "Advances in Financial Technologies",
+      "url": "https://dblp.org/db/conf/aft/index.html"
+    },
+    {
+      "id": "conf/faw",
+      "kind": "conference",
+      "rank": "C",
+      "area": "交叉/综合/新兴",
+      "short": "IJTCS-FAW",
+      "name": "International Joint Conference on Theoretical Computer Science - Frontier of Algorithmic Wisdom",
+      "url": "https://dblp.org/db/conf/faw/index.html"
+    }
+  ]
+}

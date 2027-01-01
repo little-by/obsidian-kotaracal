@@ -1,8 +1,12 @@
 import { App, Modal, Notice, Setting, type DropdownComponent, type ToggleComponent } from "obsidian";
 import { settingFields } from "./setting-fields";
+import { allowedDefault, methodLabel } from "./default-lists";
 import { DEFAULT_NOTE_PREFIX, validateNotePrefix } from "./note-keys";
 import type { DavKind } from "./dav-client";
-import { canMove, dav, didaList, listLabel } from "./routing";
+import { canMove, dav, didaList, didaSelected, inactiveService, listLabel, serviceActive, syncedLists, syncLabel, didaEntrySelected, workspaceLists } from "./routing";
+import { bindingSnapshot } from "./dida-scope";
+import { listTable } from "./list-table";
+import { mergeable } from "./list-merge";
 import { DIDA_ENABLED, localList } from "./features";
 import { guideButton } from "./guide";
 import { ApprovalCancelled } from "./upload-review";
@@ -13,7 +17,7 @@ import { projectForm, type ListLocation, type ProjectDraft } from "./project-for
 import { applyTheme, themeNames } from "./themes";
 import type { DescriptionSnapshot, NoteMode } from "./notes";
 import { parentProblem } from "./hierarchy";
-import { fileActions } from "./removal";
+import { fileActions, reviewIssueNote, type ReviewedNote } from "./removal";
 import { labels, differences, type Field } from "./merge";
 import { hasProblem, historyDays, message, pending, type Entry, type State, type FileAction } from "./sync";
 
@@ -40,11 +44,12 @@ function select(parent: HTMLElement, options: [string, string][], value: string)
 }
 
 export interface UploadReview {
+  lists?: { names: string[]; future: boolean; reimport?: boolean };
   notePrefix?: string;
   resumeCount?: number;
   body?: boolean;
   notes?: { count: number; pending: number; future: boolean };
-  when?: "sync" | "manual" | "auto";
+  when?: "sync" | "manual" | "auto" | "transfer";
   native?: { path: string; list: string; summary: string };
 }
 
@@ -68,13 +73,25 @@ class UploadReviewDialog extends Modal {
       "同步只涉及任务和下方选定的内容，不会上传整个笔记库。数据从本机直达所选服务，不经过开发者服务器。共享清单成员可能看到任务和描述。",
       "KotaraCal connects directly to your chosen service without uploading your whole vault. The developer receives no notes or credentials. People sharing a list may see its tasks and descriptions.") });
     const choices: HTMLInputElement[] = [];
-    const consent = (section: HTMLElement, scope: "body" | "native" | "account", caption: string) => {
+    const consent = (section: HTMLElement, scope: "body" | "native" | "account" | "lists", caption: string) => {
       const label = section.createEl("label", { cls: "dida-check" });
       const input = label.createEl("input", { type: "checkbox" });
       input.dataset.upload = scope;
       label.createSpan({ text: caption });
       choices.push(input);
     };
+    if (DIDA_ENABLED && this.review.lists) {
+      const { names, future } = this.review.lists;
+      const section = group.createEl("section");
+      section.createEl("strong", { text: this.review.lists.reimport ? t("重新下载滴答任务", "Download Dida365 tasks again")
+        : t("开启滴答同步", "Enable Dida365 sync") });
+      if (names.length) section.createEl("p", { text: names.join(t("、", ", ")) });
+      section.createEl("p", { text: this.review.lists.reimport ? t("下次同步会下载这份清单里现有的任务。本机已有任务和笔记原样保留，可能看到两份同名任务。已从滴答删除的任务不会恢复。",
+        "The next sync downloads tasks still in this list. Local tasks and notes stay here, so you may see duplicates. Tasks deleted from Dida365 won’t be restored.") : t("下次同步会合并暂停期间的修改，包括待上传的任务和已授权的笔记正文。",
+        "The next sync will reconcile edits made while paused, including pending tasks and approved note bodies.") });
+      consent(section, "lists", future ? t("同步全部滴答清单，包括以后新增的清单", "Sync all Dida365 lists, including future lists")
+        : t("启用上方清单的双向同步", "Enable two-way sync for the listed items"));
+    }
     if (DIDA_ENABLED && this.review.resumeCount) {
       const section = group.createEl("section");
       const count = this.review.resumeCount;
@@ -118,14 +135,16 @@ class UploadReviewDialog extends Modal {
       section.createEl("p", { text: t(
         "包含已完成和今后新增的任务。选择文件夹时也包括子文件夹。确认后会在任务行添加隐藏标识，双向更新标题、日期和勾选状态，按缩进建立层级。其他段落不上传。",
         "Includes completed and future tasks and any subfolders. KotaraCal adds hidden IDs to task lines, syncs titles, dates and completion both ways, and uses indentation for subtasks. Other paragraphs stay out of task descriptions.") });
-      section.createEl("p", { cls: "dida-help", text: t("已关联的任务保留在原清单，新纳入的任务才会发到上方清单。",
-        "Linked tasks keep their original lists. Only newly imported tasks go to the list above.") });
+      section.createEl("p", { cls: "dida-help", text: t("已关联的任务保留在原清单。新子任务跟随父任务，其他服务的任务和子任务等切回后再同步。",
+        "Linked tasks keep their lists. New subtasks follow their parent. Tasks and subtasks on other services wait until you switch back.") });
       consent(section, "native", t("允许同步所选范围内的复选框任务", "Allow sync for checkboxes in this scope"));
     }
     const info = group.createEl("details");
     info.createEl("summary", { text: t("本地恢复副本保存在哪里？", "Where are local backups stored?") });
     backupNotice(info);
-    group.createEl("p", { cls: "dida-help", text: when === "manual"
+    group.createEl("p", { cls: "dida-help", text: when === "transfer"
+      ? t("保存连接后会立即执行这次迁移和同步。取消会保留原设置。", "Saving starts this transfer and sync now. Cancel to keep your settings.")
+      : when === "manual"
       ? t("保存后，点「立即同步」才会同步到服务器。取消会保留原设置。",
         "After saving, choose Sync now to sync with the server. Cancel keeps your current settings.")
       : when === "auto"
@@ -223,10 +242,11 @@ export class ConfirmRemoval extends Modal {
 
 export class ProjectDialog extends Modal {
   constructor(app: App, private project: Project | undefined, private defaultId: string,
-    private location: ListLocation, private save: (draft: ProjectDraft) => Promise<void>) { super(app); }
+    private location: ListLocation, private save: (draft: ProjectDraft) => Promise<void>,
+    private preference?: State["newListPreference"]) { super(app); }
   onOpen() {
     this.setTitle(this.project ? t("编辑清单", "Edit list") : t("新建清单", "New list"));
-    projectForm(this.contentEl, this.project, this.defaultId, this.save, () => this.close(), false, this.location);
+    projectForm(this.contentEl, this.project, this.defaultId, this.save, () => this.close(), false, this.location, this.preference);
   }
   onClose() { this.contentEl.empty(); }
 }
@@ -237,7 +257,7 @@ export class TaskDialog extends Modal {
     private save: (next: Task, open: boolean) => Promise<void>,
     private removal?: Removal, private tasks: Task[] = [],
     private newProject?: (choose: (project: Project) => void) => void,
-    private source?: string,
+    private source?: string, private destination?: (id: string) => string,
   ) { super(app); }
 
   onOpen() {
@@ -257,8 +277,15 @@ export class TaskDialog extends Modal {
     if (!this.projects.some(p => p.id === task.projectId)) choices.push([task.projectId, t("原清单不可用", "Original list unavailable")]);
     const projectSlot = row.createDiv("dida-project-picker");
     const project = select(field(projectSlot, t("清单", "List")), choices, task.projectId);
+    const destination = this.destination && form.createDiv("dida-help kc-destination");
+    const describe = () => destination?.setText(this.destination?.(project.value) ?? "");
+    describe();
     const hasChildren = this.tasks.some(candidate => candidate.parentId === task.id);
-    if (hasChildren || this.source) {
+    const inherited = this.creating && !!task.parentId;
+    if (inherited) {
+      project.disabled = true;
+      form.createDiv({ cls: "dida-help", text: t("子任务会保存在父任务所在的清单。", "Subtasks use their parent’s list.") });
+    } else if (hasChildren || this.source) {
       project.disabled = true;
       form.createDiv({ cls: "dida-help", text: t("要更换清单，请在任务详情中点清单名。有父子关系时可整组移动。",
         "Select the list name in task details to change lists. You can move parents and subtasks together.") });
@@ -277,10 +304,10 @@ export class TaskDialog extends Modal {
       return select(parentSlot, choices, value);
     };
     let parent = parentPicker(task.parentId || "");
-    parent.disabled = !!this.source;
-    const changeProject = () => { parent.remove(); parent = parentPicker(""); };
+    parent.disabled = !!this.source || inherited;
+    const changeProject = () => { parent.remove(); parent = parentPicker(""); describe(); };
     project.onchange = changeProject;
-    if (this.newProject && !hasChildren && !this.source) button(projectSlot, t("＋ 新建", "+ New"), () => this.newProject?.(created => {
+    if (this.newProject && !hasChildren && !this.source && !inherited) button(projectSlot, t("＋ 新建", "+ New"), () => this.newProject?.(created => {
       project.createEl("option", { value: created.id, text: listLabel(created) });
       project.value = created.id;
       changeProject();
@@ -322,7 +349,7 @@ export class TaskDialog extends Modal {
     const tags = field(bottom, t("标签", "Tags")).createEl("input", { type: "text", placeholder: t("用逗号分隔", "Separate with commas") });
     const initialTags = task.tags.join(t("，", ", "));
     tags.value = initialTags;
-    const content = field(form, t("描述（本地清单不会上传）", "Description (local lists stay offline)")).createEl("textarea");
+    const content = field(form, t("描述", "Description")).createEl("textarea");
     content.rows = 3;
     content.value = task.content;
     const items = checklistEditor(form, task.items || []);
@@ -456,25 +483,31 @@ export class DescriptionDialog extends Modal {
   onClose() { this.contentEl.empty(); }
 }
 
-export type PreferencesValues = Pick<State, "syncMethod" | "language" | "folder" | "interval" | "historyDays" | "defaultProject" | "newNoteMode" | "onDelete" |
+export type PreferencesValues = Pick<State, "syncMethod" | "language" | "folder" | "interval" | "historyDays" | "defaultProject" | "didaProjectIds" | "newNoteMode" | "onDelete" |
   "notePrefix" | "autoLinkNotes" | "theme" | "background" | "backgroundOpacity" | "continuous" | "levels" |
-  "nativeEnabled" | "nativePath" | "nativeProject">;
+  "nativeEnabled" | "nativePath" | "nativeProject" | "newListPreference" | "ccfEnabled">;
 
 export interface Preferences {
+  browseCcf?: () => void;
   guide: () => void;
   manageDav: (kind: DavKind, closed: () => void) => void;
   state: State;
   connected: boolean;
+  setListMode(id: string, sync: boolean): Promise<void>;
+  mergeLists(ids: string[]): Promise<void>;
+  davConnected(id: string): boolean;
+  changeBinding: (id: string, restore: boolean, snapshot: string) => Promise<void>;
+  listStatus: (id: string) => string;
   canResume?: boolean;
   leftovers: () => void;
   choosePath: (type: "background" | "native", select: (path: string) => void) => void;
   backgroundUrl: (path: string) => string;
   hotkeys: () => void;
   countNative: (path: string, folder: string) => Promise<string>;
-  configure: (changes: Partial<PreferencesValues>, credential?: string | { reuse: true }) => Promise<void>;
+  configure: (changes: Partial<PreferencesValues>, credential?: string | { reuse: true }, chooseLists?: boolean) => Promise<void>;
 }
 
-export function settings(el: HTMLElement, prefs: Preferences) {
+export function settings(el: HTMLElement, prefs: Preferences, hotkeys = prefs.hotkeys) {
   const { state } = prefs;
   let connected = prefs.connected;
   el.empty();
@@ -500,44 +533,107 @@ export function settings(el: HTMLElement, prefs: Preferences) {
     .setDesc(t("日历可离线使用。任务和清单保存在本库的插件数据文件 data.json 中。创建任务后，可按需关联 Markdown 笔记。",
       "The calendar works offline. Tasks and lists are stored in the plugin’s data.json file in this vault. You can link a Markdown note to a task at any time."))
     .addButton(btn => btn.setButtonText(t("使用教程", "User guide")).onClick(prefs.guide));
-  let syncMethod = DIDA_ENABLED ? state.syncMethod ?? "dida" : state.syncMethod === "caldav" ? "caldav" : "webdav";
+  let syncMethod = state.syncMethod ?? "local";
+  let refreshConnection = () => {};
   const listFields: { input: DropdownComponent; value: () => string; native?: boolean }[] = [];
-  const canSync = (id: string) => dav(id) ? state.davLists?.some(l => l.id === id && l.enabled)
-    : DIDA_ENABLED && connected && didaList(id);
+  const canSync = (id: string) => serviceActive(state, id) && (dav(id) ? state.davLists?.some(l => l.id === id && l.enabled) && prefs.davConnected(id)
+    : DIDA_ENABLED && connected && didaSelected(state, id));
   function listOptions(input: DropdownComponent, native?: boolean) {
-    if (native) input.addOption("", t("请选择已连接的清单", "Choose a connected list"));
-    for (const p of state.projects) {
+    if (native) input.addOption("", syncMethod === "local"
+      ? t("本地使用 · 已暂停", "Local use · Paused") : t("请选择已连接的清单", "Choose a connected list"));
+    const lists = workspaceLists(state).filter(p => allowedDefault(state, p.id));
+    if (!native && !lists.some(p => p.id === defaultProject)) {
+      input.addOption(defaultProject, t("原清单不可用，请重新选择", "List unavailable. Choose again."));
+      input.selectEl.options[0].disabled = true;
+    }
+    for (const p of lists) {
       if (native && !canSync(p.id)) continue;
-      input.addOption(p.id, listLabel(p));
+      const label = didaList(p.id) && (!connected || !didaSelected(state, p.id))
+        ? p.name + " · " + syncLabel(state, p.id, connected) : listLabel(p);
+      input.addOption(p.id, label);
     }
   }
-  const selector = row("syncMethod", t("双向同步方式", "Two-way sync method"), sync)
-    .setDesc(t("选择要配置的服务。可同时连接多种服务，任务只同步到所属清单。切换此选项不会移动任务或断开其他连接。",
-      "Choose a service to configure. Connected services work together. Each task syncs only with its own list. Switching here keeps other connections and tasks intact."));
-  row("interval", t("自动同步间隔", "Automatic sync interval"), sync)
-    .setDesc(t("对所有已启用的连接生效。开启定时同步后，编辑任务也会触发同步。仅手动模式下，管理清单和确认删除仍会连接相应服务。",
-      "Applies to all active connections. Scheduled sync also runs after edits. In manual mode, list changes and confirmed deletions still contact the service."))
+  const selector = row("syncMethod", t("双向同步方式", "Two-way sync method"), sync);
+  const interval = row("interval", t("自动同步间隔", "Automatic sync interval"), sync)
+    .setDesc(t("仅对当前服务生效。自动模式下，切回该服务、编辑任务和网络恢复时也会同步。仅手动模式下，管理清单和确认删除仍会连接相应服务。",
+      "Only the selected service syncs. Auto sync runs when you switch back, edit tasks or go back online. In manual mode, list changes and confirmed deletions still contact the service."))
     .addDropdown(input => input.addOptions({ "0": t("仅手动", "Manual only"), "5": t("每 5 分钟", "Every 5 minutes"),
       "15": t("每 15 分钟", "Every 15 minutes"), "30": t("每 30 分钟", "Every 30 minutes"), "60": t("每小时", "Hourly") })
-      .setValue(String(state.interval)).onChange(value => save("interval", { interval: Number(value) }, "now", () => input.setValue(String(state.interval)))));
+      .setValue(String(state.interval)).onChange(value => save("interval", { interval: Number(value) }, "now",
+        () => input.setValue(String(state.interval)), () => {
+          defaultProject = state.defaultProject;
+          refreshLists();
+        })));
   const didaPanel = DIDA_ENABLED ? sync.createDiv("dida-service") : undefined;
   const davPanel = sync.createDiv("dida-service");
+  const syncTargets = () => syncedLists(state, DIDA_ENABLED && connected, id => prefs.davConnected(id));
+  function describeMethod() {
+    const local = syncMethod === "local";
+    interval.settingEl.hidden = local;
+    if (!local) {
+      selector.setDesc(t("一次只同步一个服务。切换时恢复该服务的默认清单、复选框目标和开关，其他服务暂停同步。已有任务不会移动。",
+        "One service syncs at a time. Switching restores its default list, checkbox list and sync toggle. Other services pause. Existing tasks stay in place."));
+    } else if (state.didaInbox || state.davLists?.length) {
+      selector.setDesc(t("所有任务同步已停止。清单和修改保存在本地。切回原服务后，清单和原生复选框按原设置继续同步，已暂停的清单仍暂停。",
+        "Task sync is off. Lists and edits stay in your vault. Switch back to resume enabled lists and checkboxes. Paused lists stay paused."));
+    } else {
+      selector.setDesc(t("无需账号，可离线使用。任务保存在当前库中，不会上传。需要跨设备同步时，请选择一个同步服务。",
+        "Use the calendar offline without an account. Tasks stay in this vault. Choose a service to sync across devices."));
+    }
+  }
   let folder = state.folder, defaultProject = state.defaultProject;
+  const scope = sync.createDiv("kc-dida-scope");
+  const uploadHint = sync.createEl("p", { cls: "dida-help" });
+  function renderScope() {
+    const picked = new Set([...scope.querySelectorAll<HTMLInputElement>(".kc-list-pick:checked")].map(input => input.value));
+    scope.empty();
+    function updated(warning?: string) {
+      if (!el.isConnected) return;
+      defaultProject = state.defaultProject;
+      refreshLists();
+      renderSource();
+      if (warning) scope.querySelector<HTMLElement>(".kc-list-table > .kc-list-error")?.setText(warning);
+    }
+    const moving = new Set(state.entries.map(e => e.migratingFrom));
+    listTable(scope, state, connected, {
+      mode: (id, enabled) => prefs.setListMode(id, enabled), merge: ids => prefs.mergeLists(ids), refresh: updated,
+      binding: (id, restore) => prefs.changeBinding(id, restore, bindingSnapshot(state, id)),
+      canMerge: id => mergeable(state, connected, id, moving),
+      canSync: id => dav(id) ? prefs.davConnected(id) : connected && !moving.has(id),
+    }, picked);
+    uploadHint.hidden = syncMethod === "local";
+    if (!uploadHint.hidden) {
+      const targets = new Set(syncTargets().map(p => p.id));
+      const count = state.entries.filter(e => pending(e) && targets.has(e.task.projectId) &&
+        (!didaList(e.task.projectId) || didaEntrySelected(state, e))).length;
+      uploadHint.setText(t("本地清单不会自动上传。共享清单的成员可能看到任务描述，包括正文模式下的完整笔记正文。",
+        "Local lists stay offline by default. Members of shared lists may see task descriptions, including complete note bodies in body mode.")
+        + (count ? t(` 当前服务有 ${count} 项本地修改待同步。`, ` Pending changes for this service · ${count}`) : ""));
+    }
+  }
+  let renderDefault = () => {};
   let descriptionMode: DropdownComponent;
   let nativeToggle: ToggleComponent, nativeInput: HTMLInputElement;
   let theme = state.theme || "default", background = state.background || "", backgroundOpacity = state.backgroundOpacity ?? 30;
   let nativeEnabled = !!state.nativeEnabled, nativePath = state.nativePath || "";
-  let nativeProject = state.nativeProject || (canSync(defaultProject) ? defaultProject : "");
+  let nativeProject = state.nativeProject || "";
   const validNativeList = () => canSync(nativeProject) && state.projects.some(p => p.id === nativeProject);
   function showNativeList(input: DropdownComponent) {
     // Preserve the saved destination for a future reconnect. Never silently
     // switch checkbox uploads to another account after a list is disconnected.
     const available = validNativeList();
+    input.selectEl.disabled = syncMethod === "local";
     input.setValue(available ? nativeProject : "");
-    if (available) feedback("nativeProject");
-    else if (nativeEnabled) feedback("nativeProject", t(
-      "复选框同步的目标清单不可用。请恢复该清单的连接，或选择其他已连接的清单。",
-      "The destination for checkbox sync is unavailable. Reconnect that list or choose another connected list."));
+    if (syncMethod === "local") feedback("nativeProject", t(
+      "原生复选框同步已暂停。切回原服务后会恢复该服务的目标清单和开关。",
+      "Checkbox sync is paused. Switch back to restore the list and toggle for that service."), false);
+    else if (nativeProject && !available) {
+      const saved = state.projects.find(p => p.id === nativeProject);
+      if (saved) input.selectEl.options[0].text = saved.name;
+      feedback("nativeProject", t(
+        "复选框同步的目标清单不可用。已保留选择，请恢复该清单的同步或改选其他清单。",
+        "The saved checkbox list is unavailable. Resume sync for that list or choose another connected list."));
+    } else feedback("nativeProject");
   }
   function refreshLists() {
     for (const { input, value, native } of listFields) {
@@ -546,11 +642,13 @@ export function settings(el: HTMLElement, prefs: Preferences) {
       if (native) showNativeList(input);
       else input.setValue(value());
     }
+    renderDefault();
+    renderScope();
   }
   if (DIDA_ENABLED && didaPanel) {
     didaPanel.createEl("p", { cls: "dida-help", text: t(
-      "KotaraCal 是独立开发的第三方插件，与滴答清单官方无隶属或合作关系。本地清单和 DAV 清单不会上传到滴答。",
-      "KotaraCal is an independent plugin, unaffiliated with Dida365. Local and DAV lists are never sent to Dida365.") });
+      "KotaraCal 是独立开发的第三方插件，与滴答清单官方无隶属或合作关系。本地清单需单独确认迁移。DAV 清单不会上传到滴答。",
+      "KotaraCal is an independent plugin, unaffiliated with Dida365. Transferring local lists requires separate confirmation. DAV tasks stay separate.") });
     const help = didaPanel.createEl("p");
     help.createEl("a", { href: "https://dida365.com/webapp/", text: t("滴答清单网页版", "Dida365 web app") });
     help.appendText(t(" → 头像 → 设置 → 账户与安全 → API 口令。个人口令仅供自用或测试，请勿分享。每个库请始终使用同一账号，口令保存在 Obsidian 密钥库中。",
@@ -589,18 +687,14 @@ export function settings(el: HTMLElement, prefs: Preferences) {
       token.disabled = true;
       feedback("token", action === "disconnect" ? t("正在断开…", "Disconnecting…") : t("正在验证…", "Verifying…"), false);
       try {
-        await prefs.configure({}, action === "verify" ? value : action === "resume" ? { reuse: true } : "");
+        await prefs.configure({}, action === "verify" ? value : action === "resume" ? { reuse: true } : "", true);
         connected = action !== "disconnect";
         canResume = false;
         defaultProject = state.defaultProject;
-        if (!connected && didaList(nativeProject)) {
-          nativeProject = "";
-          nativeEnabled = false;
-          nativeToggle.setValue(false);
-        }
         feedback("token");
         showConnection();
-        refreshLists();
+        restoreNative();
+        describeMethod();
       } catch (error) {
         failure("token", error);
       } finally {
@@ -608,13 +702,16 @@ export function settings(el: HTMLElement, prefs: Preferences) {
         for (const b of buttons) b.disabled = false;
       }
     }
+    refreshConnection = showConnection;
     showConnection();
   }
+  renderScope();
   const renderSource = () => {
+    describeMethod();
     if (didaPanel) didaPanel.hidden = syncMethod !== "dida";
-    davPanel.hidden = syncMethod === "dida";
+    davPanel.hidden = syncMethod !== "caldav" && syncMethod !== "webdav";
     davPanel.empty();
-    if (syncMethod === "dida") return;
+    if (syncMethod === "dida" || syncMethod === "local") return;
     const kind = syncMethod;
     const info = kind === "caldav"
       ? t("连接支持 VTODO 的 CalDAV 任务日历。请使用具体日历的地址。", "Connect a CalDAV task calendar that supports VTODO. Use its collection URL.")
@@ -624,37 +721,118 @@ export function settings(el: HTMLElement, prefs: Preferences) {
       .addButton(btn => btn.setButtonText(lists.length ? t("管理清单", "Manage lists") : t("连接清单", "Connect list"))
         .onClick(() => prefs.manageDav(kind, () => {
           if (!el.isConnected) return;
-          refreshLists();
+          defaultProject = state.defaultProject;
+          restoreNative();
           renderSource();
         })));
-    for (const list of lists) davPanel.createEl("p", { cls: "dida-help", text:
-      [list.name, list.host, list.error || (list.enabled ? t("已启用", "Enabled") : t("已暂停", "Paused"))].join(" · ") });
   };
-  const methods: Record<string, string> = DIDA_ENABLED ? { dida: t("滴答清单", "Dida365"), caldav: "CalDAV", webdav: "WebDAV" }
-    : { webdav: "WebDAV", caldav: "CalDAV" };
+  const methods: Record<string, string> = { local: methodLabel("local") };
+  if (DIDA_ENABLED) methods.dida = methodLabel("dida");
+  methods.caldav = methodLabel("caldav");
+  methods.webdav = methodLabel("webdav");
   selector.addDropdown(input => input.addOptions(methods)
     .setValue(syncMethod).onChange(value => {
-      syncMethod = value === "caldav" || value === "webdav" ? value : DIDA_ENABLED ? "dida" : "webdav";
-      renderSource();
-      save("syncMethod", { syncMethod });
+      const next = value === "caldav" || value === "webdav" || (DIDA_ENABLED && value === "dida") ? value : "local";
+      if (next === syncMethod) return;
+      flush("nativePath");
+      flush("folder");
+      // Keep showing the committed service until any in-flight sync finishes
+      // and the new choice is safely saved. Never advertise a failed pause.
+      input.selectEl.disabled = true;
+      input.setValue(syncMethod);
+      const refreshMethod = () => {
+        syncMethod = state.syncMethod ?? "local";
+        input.setValue(syncMethod);
+        input.selectEl.disabled = false;
+        connected = prefs.connected;
+        defaultProject = state.defaultProject;
+        refreshConnection();
+        feedback("nativeEnabled");
+        feedback("nativePath");
+        restoreNative();
+        report.setDesc(reportHint);
+        renderSource();
+        feedback("syncMethod");
+      };
+      save("syncMethod", { syncMethod: next }, "now", refreshMethod, refreshMethod);
+      feedback("syncMethod", t("正在切换，请稍候…", "Switching services…"), false);
     }));
   renderSource();
-  row("defaultProject", t("默认清单", "Default list"), general)
-    .setDesc(t("未指定清单时，新建任务会保存到这里。更改默认值不会移动已有任务。", "New tasks go here when no list is selected. Changing this keeps existing tasks in place."))
+  function chooseDefault(value: string) {
+    defaultProject = value;
+    save("defaultProject", { defaultProject }, "now", () => { defaultProject = state.defaultProject; refreshLists(); }, refreshLists);
+  }
+  const defaultRow = row("defaultProject", t("默认清单", "Default list"), general)
     .addDropdown(input => {
       listOptions(input);
-      input.setValue(defaultProject).onChange(value => { defaultProject = value; save("defaultProject", { defaultProject }); });
+      input.setValue(defaultProject).onChange(chooseDefault);
       listFields.push({ input, value: () => defaultProject });
     });
+  const defaultHint = general.createDiv("kc-default-hint");
+  defaultHint.setAttribute("role", "status");
+  renderDefault = () => {
+    const method = methodLabel(syncMethod);
+    defaultRow.setDesc(t(`当前为「${method}」。每种方式单独记住默认清单，切换时自动恢复。日历单选清单时优先存入所选清单。已有任务不会移动。`,
+      `Current method · ${method}. Each method remembers its default. Selecting one list in the calendar overrides it. Existing tasks stay in place.`));
+    defaultHint.empty();
+    const targets = syncTargets();
+    const current = workspaceLists(state).find(p => p.id === defaultProject);
+    const warn = targets.length > 0 && !targets.some(p => p.id === defaultProject);
+    defaultHint.classList.toggle("is-warning", warn);
+    let text = current ? prefs.listStatus(defaultProject) : t("默认清单不可用，请重新选择。", "Default list unavailable. Choose again.");
+    if (warn && current) {
+      if (localList(defaultProject)) {
+        text = t("已启用同步，但默认清单为仅本地清单。存到「" + current.name + "」的新任务不会同步。",
+          "Sync is on, but the default list is local only. New tasks saved to “" + current.name + "” won’t sync.");
+      } else if (!serviceActive(state, defaultProject)) {
+        text = inactiveService(state, defaultProject);
+      } else {
+        const linked = dav(defaultProject) ? prefs.davConnected(defaultProject) : connected;
+        text = linked
+          ? t("已启用同步，但默认清单已暂停同步。新任务会在恢复后同步。",
+            "Sync is on, but your default list is paused. New tasks will sync when you resume it.")
+          : t("已启用同步，但默认清单已断开连接。存到这里的新任务暂时不会同步。",
+            "Sync is on, but your default list is disconnected. New tasks here won’t sync until you reconnect.");
+      }
+    }
+    defaultHint.createSpan({ text });
+    if (warn) {
+      const suggested = targets[0];
+      const label = suggested.id === "inbox" ? t("设滴答收集箱为默认", "Default to Dida365 Inbox")
+        : t("改用「" + listLabel(suggested) + "」", "Use “" + listLabel(suggested) + "”");
+      button(defaultHint, label, () => chooseDefault(suggested.id));
+    }
+  };
+  renderDefault();
+  if (DIDA_ENABLED) row("newListPreference", t("新建清单时的默认同步方式", "Sync for new lists"), general)
+    .setDesc(t("只影响新建清单的预选位置，保存前可以更改。跟随服务时，只有当前启用并连接滴答时才预选滴答，其余情况预选本地。DAV 请在「连接与同步」中单独绑定。",
+      "Sets the initial choice for new lists. Follow service selects Dida365 only when active and connected. Otherwise it selects local. Connect DAV collections separately in Connections and sync."))
+    .addDropdown(input => input.addOptions({
+      ask: t("每次询问", "Ask each time"), follow: t("跟随同步服务", "Follow service"), local: t("仅本地", "Local only"),
+    }).setValue(state.newListPreference ?? "ask").onChange(value => save("newListPreference",
+      { newListPreference: value === "follow" || value === "local" ? value : "ask" }, "now",
+      () => input.setValue(state.newListPreference ?? "ask"))));
   row("language", t("界面语言", "Interface language"), general)
     .setDesc(t("重新加载插件或重启 Obsidian 后生效。",
       "Reload the plugin or restart Obsidian to apply the language."))
     .addDropdown(input => input.addOptions({ auto: t("跟随 Obsidian", "Match Obsidian"), zh: "简体中文", en: "English" })
       .setValue(state.language ?? "auto").onChange(value => save("language", { language: value === "zh" || value === "en" ? value : "auto" })));
+  if (prefs.browseCcf) {
+    const academic = row("ccfEnabled", t("CCF A/B/C 投稿日历", "CCF A/B/C submission calendar"), views)
+      .setDesc(t("默认显示 A、B 类，可多选加入 C 类。勾选刊会只控制显示。确认「关注截稿」才会将该轮加入 CCF 清单并按清单设置同步。关闭此处的总开关会暂停跟踪改期，保留任务、订阅和笔记。",
+        "A and B are shown by default. Select C venues as needed. Checking venues controls visibility. Confirm Follow deadline to add one round to the CCF list for normal list sync. Turning this off pauses deadline tracking and keeps tasks, selections and notes."));
+    academic.addButton(btn => {
+      btn.setButtonText(t("选择刊会与更新", "Venues & updates")).onClick(() => prefs.browseCcf?.());
+      btn.buttonEl.hidden = !state.ccfEnabled;
+      academic.addToggle(input => input.setValue(!!state.ccfEnabled).onChange(ccfEnabled =>
+        save("ccfEnabled", { ccfEnabled }, "now", () => input.setValue(!!state.ccfEnabled),
+          () => { btn.buttonEl.hidden = !state.ccfEnabled; })));
+    });
+  }
   new Setting(views).setName(t("快速唤出日历", "Calendar shortcuts"))
     .setDesc(t("默认按 Alt+K 打开日历。可在 Obsidian 快捷键中搜索「KotaraCal」更改或移除此按键，也可为月视图、周视图、今日待办和清单单独绑定快捷键。",
       "Alt+K opens the calendar by default. Search for KotaraCal in Obsidian’s hotkeys to change or remove it, or assign shortcuts for month, week, today and lists."))
-    .addButton(btn => btn.setButtonText(t("设置快捷键", "Set hotkeys")).onClick(prefs.hotkeys));
+    .addButton(btn => btn.setButtonText(t("设置快捷键", "Set hotkeys")).onClick(hotkeys));
   row("continuous", t("月历和周历连续滚动", "Continuous scrolling in month and week views"), views)
     .setDesc(t("用滚轮、触控板或拖动空白处连续浏览，也可在日历上直接切换。",
       "Scroll with a mouse wheel or trackpad, or drag an empty area. You can also switch modes in the calendar."))
@@ -746,9 +924,10 @@ export function settings(el: HTMLElement, prefs: Preferences) {
     });
   }
   function restoreNative() {
+    nativeToggle.setDisabled(syncMethod === "local");
     nativeToggle.setValue(nativeEnabled = !!state.nativeEnabled);
     nativeInput.value = nativePath = state.nativePath || "";
-    nativeProject = state.nativeProject || (canSync(defaultProject) ? defaultProject : "");
+    nativeProject = state.nativeProject || "";
     refreshLists();
   }
   nativeInput = pathPicker(t("复选框扫描范围", "Checkbox scan scope"), t(
@@ -756,8 +935,8 @@ export function settings(el: HTMLElement, prefs: Preferences) {
     "Choose a Markdown file or a folder below the vault root. For example, if task notes are in Work/Tasks, scanning Work includes checkboxes in Work/Journal but skips Work/Tasks, linked notes and code blocks."),
     "native", nativePath, path => { nativePath = path; report.setDesc(reportHint); updateNative("nativePath"); });
   row("nativeProject", t("原生任务的目标清单", "List for new checkbox tasks"), checkboxes)
-    .setDesc(t("选择已连接的滴答或 DAV 清单。仅影响首次纳入的复选框，建议选个人清单。",
-      "Choose a connected Dida365 or DAV list for newly imported checkboxes. A private list is recommended."))
+    .setDesc(t("各服务分别记住目标清单和开关，扫描范围共用。新复选框进入所选清单，已关联的任务留在原清单。范围变化后需重新确认。",
+      "Each service remembers its list and toggle. New checkboxes go to that list. Linked tasks stay put. The scan scope is shared and changes require review."))
     .addDropdown(input => {
       listOptions(input, true);
       showNativeList(input);
@@ -782,6 +961,7 @@ export function settings(el: HTMLElement, prefs: Preferences) {
       "After confirmation, standard checkboxes get hidden IDs and sync titles, dates and completion, including completed tasks. Other paragraphs stay local. Turning this off pauses sync and keeps your files and cloud tasks."))
     .addToggle(input => {
       nativeToggle = input;
+      input.setDisabled(syncMethod === "local");
       input.setValue(nativeEnabled).onChange(value => { nativeEnabled = value; updateNative("nativeEnabled"); });
     });
   row("folder", t("任务笔记目录", "Task notes folder"), notes)
@@ -844,17 +1024,12 @@ export function settings(el: HTMLElement, prefs: Preferences) {
       "Find notes with a task ID but no matching calendar task. Review one or more notes together. Cloud tasks stay unchanged."))
     .addButton(btn => btn.setButtonText(t("检查笔记", "Check notes")).onClick(prefs.leftovers));
   if (DIDA_ENABLED && didaPanel) row("historyDays", t("已完成任务回溯范围", "Completed task history"), didaPanel)
-    .setDesc(t("仅限滴答清单。首次、修改范围后、每天及手动同步时查询完整范围，其余自动同步只查最近 7 天。DAV 清单不受此限制。",
-      "Dida365 only. The full range is checked on first sync, after changes, daily and on manual sync. Other polls check the past 7 days. DAV lists have no history cutoff."))
+    .setDesc(t("仅限滴答清单。首次同步、修改范围、恢复联网、每天首次同步及手动同步时查询完整范围。其余自动同步只查最近 7 天。DAV 清单不受此限制。",
+      "Dida365 only. The full range is checked on first sync, after changes, on reconnect, daily and on manual sync. Other polls check the past 7 days. DAV lists have no history cutoff."))
     .addDropdown(input => input.addOptions({ 7: t("最近 7 天", "Last 7 days"), 30: t("最近 30 天", "Last 30 days"),
       90: t("最近 90 天（默认）", "Last 90 days (default)"), 180: t("最近 180 天", "Last 180 days"),
       365: t("最近 1 年", "Last year"), 730: t("最近 2 年", "Last 2 years") })
       .setValue(String(historyDays(state.historyDays))).onChange(value => save("historyDays", { historyDays: historyDays(Number(value)) })));
-  const count = state.entries.filter(pending).length;
-  sync.createEl("p", { cls: "dida-help", text: (DIDA_ENABLED ? t("本地清单不会上传。同步时，共享清单的成员可能看到任务描述，包括正文模式下的完整笔记正文。",
-    "Local lists stay offline. Members of shared lists may see task descriptions, including complete note bodies in body mode.")
-    : t("本地清单不会上传。正文模式下，共享 DAV 清单成员可能看到完整正文。", "Local lists stay offline. Members of shared DAV lists may see entire note bodies in body mode."))
-    + (count ? t(` 当前有 ${count} 项本地修改待同步。`, ` Pending local changes · ${count}`) : "") });
   return finish;
 }
 
@@ -863,7 +1038,7 @@ export class SettingsDialog extends Modal {
   constructor(app: App, private prefs: Preferences) { super(app); }
   onOpen() {
     this.setTitle(t("KotaraCal 设置", "KotaraCal settings"));
-    this.finish = settings(this.contentEl, { ...this.prefs, hotkeys: () => { this.close(); this.prefs.hotkeys(); } });
+    this.finish = settings(this.contentEl, this.prefs, () => { this.close(); this.prefs.hotkeys(); });
     button(this.contentEl.createDiv("dida-controls"), t("关闭", "Close"), () => this.close());
   }
   onClose() {
@@ -873,7 +1048,8 @@ export class SettingsDialog extends Modal {
   }
 }
 
-export type Decision = "mine" | "theirs" | "retry" | "forget" | "file" | "calendar" | FileAction;
+export type Decision = "mine" | "theirs" | "retry" | "forget" | "file" | "calendar" | "keep"
+  | { action: "trash" | "archive"; note: ReviewedNote };
 function showValue(state: State, task: Task, field: Field): string {
   switch (field) {
     case "project": return state.projects.find(p => p.id === task.projectId)?.name ?? task.projectId;
@@ -911,6 +1087,7 @@ export class IssuesDialog extends Modal {
         }
       }
       const error = card.createDiv("dida-error");
+      error.setAttribute("role", "alert");
       const bar = card.createDiv("dida-controls");
       const act = (title: string, choice: Decision) => button(bar, title, async () => {
         try {
@@ -918,12 +1095,14 @@ export class IssuesDialog extends Modal {
           this.onOpen();
         } catch (e) { error.setText(message(e)); }
       });
-      if (entry.cleanup || (entry.problem?.missing && !entry.noteError && entry.path)) {
-        const picker = removalPicker(card, entry.cleanup || this.state.onDelete, entry.path || t("原关联文件", "Previously linked file"));
-        button(bar, entry.cleanup ? t("重新处理笔记", "Retry note action")
-          : t("确认云端已删除，执行所选操作", "Confirm cloud deletion and apply action"), async () => {
-          if (!picker.value) return error.setText(t("请先选择如何处理笔记。", "Choose what to do with the note."));
-          try { await this.decide(entry, picker.value as FileAction, snapshot); this.onOpen(); }
+      if (entry.cleanup) {
+        const picker = removalPicker(card, entry.cleanup, entry.path || t("原关联文件", "Previously linked file"));
+        button(bar, t("重新处理笔记", "Retry note action"), async () => {
+          if (picker.value === "archive" || picker.value === "trash") {
+            return this.reviewRemoval(entry, snapshot, bar, error, picker.value, picker);
+          }
+          if (picker.value !== "keep") return error.setText(t("请先选择如何处理笔记。", "Choose what to do with the note."));
+          try { await this.decide(entry, "keep", snapshot); this.onOpen(); }
           catch (e) { error.setText(message(e)); }
         });
         card.append(error, bar);
@@ -942,8 +1121,69 @@ export class IssuesDialog extends Modal {
         if (entry.problem?.fields) act(t("保留本地修改", "Keep local changes"), "mine");
         if (entry.problem?.remote) act(!DIDA_ENABLED || dav(entry.task.projectId) ? t("使用 DAV 版本", "Use DAV version") : t("使用滴答", "Use Dida365"), "theirs");
         if (entry.sending || entry.problem?.canRetry) act(t("已核对，重新提交", "Verified, retry now"), "retry");
-        if (entry.sending === "create" || entry.problem?.missing) act(t("仅移除本地记录，保留笔记", "Remove local record and keep note"), "forget");
+        if (entry.sending === "create" || entry.problem?.missing) {
+          act(t("仅移除本地记录，保留笔记", "Remove local record and keep note"),
+            entry.problem?.missing && entry.path && !entry.checkbox ? "keep" : "forget");
+          if (!entry.checkbox) {
+            if (entry.problem?.missing && entry.path) {
+              button(bar, t("归档笔记并移除记录", "Archive note and remove record"),
+                () => this.reviewRemoval(entry, snapshot, bar, error, "archive"));
+            }
+            button(bar, t("同时删除笔记和记录（不推荐）", "Delete note and record (not recommended)"),
+              () => this.reviewRemoval(entry, snapshot, bar, error, "trash")).addClass("kc-issue-trash");
+          }
+        }
       }
+    }
+  }
+  private async reviewRemoval(entry: Entry, snapshot: string, bar: HTMLElement, error: HTMLElement,
+    action: "archive" | "trash", picker?: HTMLSelectElement) {
+    const controls = bar.querySelectorAll("button");
+    const lock = (busy: boolean) => {
+      controls.forEach(btn => { btn.disabled = busy; });
+      if (picker) picker.disabled = busy;
+    };
+    lock(true);
+    error.setText("");
+    try {
+      const note = await reviewIssueNote(this.app, entry, this.state);
+      if (!this.contentEl.contains(bar)) return;
+      const trash = action === "trash";
+      const review = bar.createDiv("kc-issue-confirm");
+      review.createEl("strong", { text: note.path });
+      review.createEl("p", { text: trash
+        ? t("将整篇笔记移到库内回收站，并移除这条本地日历记录。", "Move the entire note to the vault trash and remove this local calendar record.")
+        : t("将笔记移入原目录下的「已归档」，并移除这条本地日历记录。", "Move the note to the Archived subfolder and remove this local calendar record.") });
+      review.createEl("p", { text: t("不会删除云端任务或子任务。若云端任务仍存在，下次同步时可能重新出现。",
+        "Cloud tasks and subtasks will be kept. If the task still exists on the server, it may reappear after sync.") });
+      review.createEl("p", { text: t("操作前会在本地备份记录和笔记。", "The record and note will be backed up locally first.") });
+      const actions = review.createDiv("dida-controls");
+      const reset = () => {
+        review.remove();
+        lock(false);
+      };
+      const cancel = button(actions, t("取消", "Cancel"), reset);
+      const confirm = button(actions, trash ? t("移到回收站并移除记录", "Move to trash and remove record")
+        : t("确认归档并移除记录", "Confirm archive and remove record"), async () => {
+        confirm.disabled = cancel.disabled = true;
+        try {
+          await this.decide(entry, { action, note }, snapshot);
+          this.onOpen();
+        } catch (e) {
+          if (this.state.entries.includes(entry) && JSON.stringify(entry) === snapshot) {
+            reset();
+            error.setText(message(e));
+          } else {
+            this.onOpen();
+            this.contentEl.prepend(this.contentEl.createDiv({ cls: "dida-error", text: message(e) }));
+          }
+        }
+      });
+      if (trash) confirm.addClass("mod-warning");
+      cancel.focus();
+    } catch (e) {
+      error.setText(message(e));
+      lock(false);
     }
   }
   onClose() { this.contentEl.empty(); }

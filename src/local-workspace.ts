@@ -1,4 +1,6 @@
 import { LOCAL_INBOX, localList } from "./features";
+import { loadDefaults, rememberedDefaults } from "./default-lists";
+import { loadNativeTargets, rememberedNativeTargets } from "./native-targets";
 import { t } from "./i18n";
 import { assertRoute, dav, didaList, withDav } from "./routing";
 import { emptyState, type Entry, type State } from "./sync";
@@ -9,7 +11,7 @@ import { DEFAULT_NOTE_PREFIX, validateNotePrefix } from "./note-keys";
 // DAV entries are shared. The running plugin gets no inactive entries, pending
 // changes, account-specific approvals or credential IDs.
 type Profile = Pick<State, "entries" | "projects" | "folder" | "defaultProject" |
-  "syncMethod" | "nativeEnabled" | "nativePath" | "nativeProject" | "uploads" | "interval" | "didaInbox">;
+  "syncMethod" | "defaultProjects" | "nativeTargets" | "nativeEnabled" | "nativePath" | "nativeProject" | "uploads" | "interval" | "didaInbox"> & { exclusiveSync?: boolean };
 type Cache = State & { local?: Profile };
 
 // 0.10.0 did not save its version. Only recognise a signature of the shipped
@@ -28,6 +30,9 @@ export function isWorkspaceCache(value: unknown): value is Cache {
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
   return Array.isArray(record.entries) && Array.isArray(record.projects) &&
+    [record.didaProjectIds, record.didaDetachedIds].every(ids => ids === undefined ||
+      (Array.isArray(ids) && ids.every(id => typeof id === "string" && didaList(id)))) &&
+    (record.newListPreference === undefined || ["local", "follow", "ask"].some(mode => mode === record.newListPreference)) &&
     (record.language == null || ["auto", "en", "zh"].some(lang => record.language === lang)) &&
     (record.pluginVersion == null || typeof record.pluginVersion === "string") &&
     (record.notePrefix == null || typeof record.notePrefix === "string") &&
@@ -76,18 +81,19 @@ export function localWorkspace(stored?: Cache | null, supportDida = false) {
   if (entries.some(e => protectedIds.has(e.task.id) || (e.written && protectedIds.has(e.written.id)) ||
       (e.checkbox && protectedKeys.has(e.checkbox.key)))) invalid();
   const profile = saved ?? original;
-  const nativeProject = profile.nativeProject || profile.defaultProject;
+  const nativeProject = profile.nativeProject || (profile.nativeEnabled ? profile.defaultProject : "");
   const nativeList = lists.find(l => l.id === nativeProject);
   const state: State = {
     ...defaults,
+    ccfEnabled: original.ccfEnabled === true, ccf: original.ccf,
     language: original.language, newNoteMode: original.newNoteMode ?? defaults.newNoteMode,
+    newListPreference: original.newListPreference,
     onDelete: original.onDelete ?? defaults.onDelete, autoLinkNotes: original.autoLinkNotes !== false,
     continuous: original.continuous, levels: original.levels, theme: original.theme,
     background: original.background, backgroundOpacity: original.backgroundOpacity,
     entries, projects, davLists: lists, interval: profile.interval ?? defaults.interval,
     folder: !saved && ["滴答任务", "Dida Tasks"].includes(profile.folder) ? "KotaraCal" : profile.folder ?? "KotaraCal",
     defaultProject: projects.some(p => p.id === profile.defaultProject) ? profile.defaultProject : LOCAL_INBOX,
-    syncMethod: profile.syncMethod === "caldav" ? "caldav" : "webdav",
     nativePath: saved || nativeList ? profile.nativePath ?? "" : "", nativeProject: nativeList?.id ?? "",
     nativeEnabled: !!nativeList && !!profile.nativeEnabled,
     uploads: nativeList && profile.uploads?.native ? { native: profile.uploads.native } : undefined,
@@ -100,10 +106,7 @@ export function localWorkspace(stored?: Cache | null, supportDida = false) {
   // Only the marker written in the local profile by an explicit connection
   // makes that account part of the running workspace.
   const active = supportDida && !!saved?.didaInbox;
-  if (supportDida) {
-    state.historyDays = original.historyDays ?? defaults.historyDays;
-    if (saved?.syncMethod === "dida" || (!saved && !lists.length)) state.syncMethod = "dida";
-  }
+  if (supportDida) state.historyDays = original.historyDays ?? defaults.historyDays;
   if (active) {
     dormant.forEach(assertRoute);
     const { local, ...account } = stored!;
@@ -113,8 +116,23 @@ export function localWorkspace(stored?: Cache | null, supportDida = false) {
       entries: [...entries, ...dormant],
       ignoredCheckboxes: [...(original.ignoredCheckboxes ?? [])],
     });
-    if (!state.projects.some(p => p.id === state.defaultProject)) state.defaultProject = LOCAL_INBOX;
+    if (state.entries.some(e => state.didaDetachedIds?.includes(e.task.projectId) ||
+        (e.base && state.didaDetachedIds?.includes(e.base.projectId)))) invalid();
   }
+  // Older builds stored a settings panel, not consent to prefer one service
+  // over another. Never guess between multiple previously active services.
+  const method = profile.syncMethod;
+  const services = new Set<NonNullable<State["syncMethod"]>>(lists.filter(l => l.enabled).map(l => l.kind));
+  if (active && original.secretId && original.didaProjectIds?.length !== 0) services.add("dida");
+  const chooseService = !saved?.exclusiveSync && services.size > 1;
+  state.syncMethod = "local";
+  if (method !== "local" && !chooseService) {
+    if (!saved?.exclusiveSync && services.size === 1) state.syncMethod = [...services][0];
+    else if (method === "caldav" || method === "webdav" || (supportDida && saved && method === "dida")) state.syncMethod = method;
+  }
+  state.syncDefaultPrompted = original.syncDefaultPrompted === true;
+  loadNativeTargets(state, saved?.nativeTargets, active);
+  loadDefaults(state, saved?.defaultProjects);
   // Prefixes belong to the vault, independently of the active account.
   state.pluginVersion = original.pluginVersion;
   state.notePrefix = validateNotePrefix(original.notePrefix ?? DEFAULT_NOTE_PREFIX);
@@ -124,6 +142,9 @@ export function localWorkspace(stored?: Cache | null, supportDida = false) {
     const keys = new Set(reserved);
     return {
       entries: [...state.entries, ...dormant],
+      projects: [...state.projects.filter(p => !didaList(p.id)), ...original.projects.filter(p => didaList(p.id))],
+      didaProjectIds: original.didaProjectIds,
+      didaDetachedIds: original.didaDetachedIds,
       ignoredCheckboxes: state.ignoredCheckboxes?.filter(key => !keys.has(key) || original.ignoredCheckboxes?.includes(key)),
     };
   }
@@ -133,11 +154,17 @@ export function localWorkspace(stored?: Cache | null, supportDida = false) {
       theme, background, backgroundOpacity, davLists } = value;
     const local = {
       entries: entries.filter(e => localList(e.task.projectId)), projects: projects.filter(p => localList(p.id)),
-      folder, defaultProject, syncMethod, nativeEnabled, nativePath, nativeProject, uploads, interval,
+      defaultProjects: rememberedDefaults(value),
+      nativeTargets: rememberedNativeTargets(value),
+      folder, defaultProject, syncMethod, exclusiveSync: true, nativeEnabled, nativePath, nativeProject, uploads, interval,
     };
     if (supportDida && value.didaInbox) {
+      // Preserve the required empty offline inbox for older plugin builds.
+      if (value.localInboxHidden && !local.projects.some(p => p.id === LOCAL_INBOX)) {
+        local.projects.unshift({ id: LOCAL_INBOX, name: t("本地收件箱", "Local inbox") });
+      }
       // Keep local lists outside the Dida365 upload queue on disk, too.
-      const { didaInbox, ...account } = value;
+      const { didaInbox, defaultProjects, nativeTargets, ...account } = value;
       return {
         ...account, entries: entries.filter(e => !localList(e.task.projectId)),
         projects: projects.filter(p => !localList(p.id)), local: { ...local, didaInbox },
@@ -146,7 +173,10 @@ export function localWorkspace(stored?: Cache | null, supportDida = false) {
     if (entries.some(e => !localList(e.task.projectId) && !dav(e.task.projectId))) invalid();
     const added = value.ignoredCheckboxes?.slice(startIgnored) ?? [];
     return {
-      ...original, language, newNoteMode, onDelete, autoLinkNotes, continuous, levels, theme, background, backgroundOpacity,
+      ...original, language, newNoteMode, newListPreference: value.newListPreference,
+      syncDefaultPrompted: value.syncDefaultPrompted,
+      ccfEnabled: value.ccfEnabled, ccf: value.ccf,
+      onDelete, autoLinkNotes, continuous, levels, theme, background, backgroundOpacity,
       pluginVersion: value.pluginVersion, notePrefix: value.notePrefix, notePrefixHistory: value.notePrefixHistory,
       davLists, entries: [...dormant, ...entries.filter(e => dav(e.task.projectId))],
       projects: [...original.projects.filter(p => !dav(p.id)), ...projects.filter(p => dav(p.id))],
@@ -154,7 +184,7 @@ export function localWorkspace(stored?: Cache | null, supportDida = false) {
       historyDays: supportDida ? value.historyDays : original.historyDays, local,
     };
   }
-  return { state, cache, dormant: active ? [] : dormant, resume };
+  return { state, cache, dormant: active ? [] : dormant, resume, chooseService };
 }
 
 export function preservedEntries(data?: Cache | null): Entry[] {

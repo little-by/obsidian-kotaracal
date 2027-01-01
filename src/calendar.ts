@@ -1,4 +1,7 @@
 import type { Project, Task } from "./model";
+import type { FollowRequest, FollowView } from "./ccf-follow";
+import type { SyncMethod } from "./sync";
+import { classification, localLabel, pastLabel, seriesNote, sourceTime, webLink, type CcfLayer, type CcfOccurrence } from "./ccf";
 import { isEnglish, locale, t } from "./i18n";
 import { DIDA_ENABLED, LOCAL_INBOX, localList } from "./features";
 import { canMove, dav, didaList, listLabel } from "./routing";
@@ -12,6 +15,9 @@ import {
 } from "./calendar-dates";
 
 export interface CalendarData {
+  ccf?: CcfLayer;
+  ccfHidden?: boolean;
+  ccfFollowing?: FollowView[];
   appearance?: ThemeOptions;
   levels?: number;
   nativeSources?: ReadonlyMap<string, string>;
@@ -19,6 +25,9 @@ export interface CalendarData {
   continuous?: boolean;
   linkedIds?: string[];
   projects: Project[];
+  defaultProject?: string;
+  syncMethod?: SyncMethod;
+  listStatus?: Record<string, string>;
   syncing: boolean;
   paused?: string;
   connected: boolean;
@@ -29,6 +38,11 @@ export interface CalendarData {
 }
 
 export interface CalendarActions {
+  browseCcf?(visit: (day: string) => void): void;
+  setCcfVisible?(visible: boolean): void;
+  followCcf?(request: FollowRequest): void;
+  openCcf?(event: CcfOccurrence): void;
+  rolloverCcf?(): void;
   quickEdit?: QuickEdit;
   setContinuous?(value: boolean): void;
   open(id: string): void;
@@ -104,6 +118,11 @@ function projectColor(project?: Project) {
   return project?.color && /^#[a-f0-9]{6}$/i.test(project.color) ? project.color : "var(--dc-accent)";
 }
 
+// The DAV picker label already includes the service and pause status.
+function projectName(project: Project) {
+  return dav(project.id) ? project.name.replace(/ · (?:CalDAV|WebDAV)(?:（暂停）| \(paused\))?$/, "") : project.name;
+}
+
 function timeLabel({ first, last, startTime, endTime }: Span, day: string): string {
   if (!startTime) return "";
   if (first === last) {
@@ -125,9 +144,18 @@ export class CalendarView {
   private readonly nav: HTMLElement;
   private readonly tabs: HTMLElement;
   private readonly search: HTMLInputElement;
-  private readonly project: HTMLSelectElement;
+  private readonly project: HTMLButtonElement;
+  private readonly projectSummary: HTMLElement;
+  private readonly projectMenu: HTMLElement;
+  // Undefined follows all lists, including new ones. An empty set shows none.
+  private visibleProjects?: Set<string>;
   private readonly projectTools: HTMLElement;
+  private readonly destination: HTMLElement;
   private readonly completed: HTMLInputElement;
+  private readonly academic: HTMLButtonElement;
+  private readonly ccfSwitch: HTMLButtonElement;
+  private followedTasks = new Map<string, FollowView>();
+  private followedCalls = new Map<string, FollowView>();
   private readonly board: HTMLElement;
   private continuous = false;
   private stream?: CalendarScroll;
@@ -171,9 +199,15 @@ export class CalendarView {
 
     const filters = this.add(this.root, "div", "dc-filters");
     const picker = this.add(filters, "div", "dc-picker");
-    this.project = this.add(picker, "select", "dropdown");
-    this.project.setAttribute("aria-label", t("按清单筛选", "Filter by list"));
-    this.project.onchange = () => this.refilter();
+    this.project = this.button(picker, t("按清单筛选", "Filter by list"), "list-filter",
+      () => this.toggleProjectMenu(this.projectMenu.hidden), "dc-filter-toggle");
+    this.project.setAttribute("aria-expanded", "false");
+    this.projectSummary = this.add(this.project, "span", "dc-label");
+    this.icon(this.project, "chevron-down");
+    this.projectMenu = this.add(picker, "div", "dc-filter-menu");
+    this.projectMenu.hidden = true;
+    this.projectMenu.setAttribute("role", "group");
+    this.projectMenu.setAttribute("aria-label", t("在日历中显示清单", "Lists visible in the calendar"));
     this.projectTools = this.add(picker, "div", "dc-project-tools");
     const searchBox = this.add(filters, "label", "dc-search");
     this.icon(searchBox, "search");
@@ -182,18 +216,44 @@ export class CalendarView {
     this.search.placeholder = t("搜索任务或标签", "Search tasks or tags");
     this.search.setAttribute("aria-label", this.search.placeholder);
     this.search.oninput = () => this.refilter();
+    this.destination = this.add(filters, "div", "dc-destination");
+    this.destination.hidden = true;
+    this.destination.setAttribute("role", "status");
+    const ccfTools = this.add(filters, "div", "dc-ccf-tools");
+    this.academic = this.button(ccfTools, t("CCF 投稿日历 · 选择刊会与更新", "CCF submissions · Venues & updates"),
+      "graduation-cap", () => this.actions.browseCcf?.(day => {
+        this.search.value = "";
+        this.navigate("day", day);
+      }), "dc-ccf-button", "CCF");
+    this.academic.hidden = true;
+    this.ccfSwitch = this.makeCcfSwitch(ccfTools);
     const done = this.add(filters, "label", "dc-done");
+    this.icon(done, "circle-check");
+    const doneLabel = t("显示已完成", "Show completed");
+    this.add(done, "span", "dc-label", doneLabel);
+    done.title = doneLabel;
     this.completed = this.add(done, "input");
     this.completed.type = "checkbox";
-    this.completed.onchange = () => this.refilter();
-    done.append(t("显示已完成", "Show completed"));
+    this.completed.setAttribute("role", "switch");
+    this.completed.setAttribute("aria-label", doneLabel);
+    const doneTrack = this.addTrack(done, this.completed, () => this.completed.checked, value => {
+      this.completed.checked = value;
+      this.refilter();
+    });
+    this.completed.onchange = () => {
+      doneTrack.classList.toggle("is-on", this.completed.checked);
+      this.refilter();
+    };
     this.board = this.add(this.root, "div", "dc-board");
     this.detail = this.add(this.root, "aside", "dc-detail");
     this.detail.hidden = true;
     this.detail.setAttribute("aria-label", t("任务详情", "Task details"));
     this.detailBody = this.add(this.detail, "div", "dc-detail-body");
     this.root.onkeydown = event => {
-      if (event.key === "Escape" && this.selected && !event.isComposing) {
+      if (event.key === "Escape" && !this.projectMenu.hidden && !event.isComposing) {
+        event.stopPropagation();
+        this.toggleProjectMenu(false, true);
+      } else if (event.key === "Escape" && this.selected && !event.isComposing) {
         event.stopPropagation();
         if (this.editor) this.closeEditor();
         else this.dismiss(true);
@@ -216,15 +276,20 @@ export class CalendarView {
     this.footerStatus = this.add(footer, "div", "dc-footer-status");
     this.footerStatus.setAttribute("aria-live", "polite");
     const tools = this.add(footer, "div", "dc-footer-tools");
-    this.streamToggle = this.button(tools, t("连续滚动", "Continuous scroll"), "", () => {
-      this.continuous = !this.continuous;
+    const setContinuous = (value: boolean) => {
+      this.continuous = value;
       this.navigate(this.mode);
       this.actions.setContinuous?.(this.continuous);
-    }, "dc-stream-switch", t("连续滚动", "Continuous scroll"));
+    };
+    const scrollLabel = t("连续滚动", "Continuous scroll");
+    this.streamToggle = this.button(tools, scrollLabel, "move-vertical", () => setContinuous(!this.continuous),
+      "dc-stream-switch", scrollLabel);
+    this.addTrack(this.streamToggle, this.streamToggle, () => this.continuous, setContinuous);
     this.footerSync = this.add(tools, "div", "dc-footer-sync");
     this.clearFooterInset = this.observeFooter(container);
 
     this.clock = container.ownerDocument.defaultView?.setInterval(() => {
+      if (this.data?.ccf && this.today !== localDay(new Date())) this.actions.rolloverCcf?.();
       if (this.data && (this.mode === "today" || this.today !== localDay(new Date()))) this.refresh();
     }, 60000);
     const Observer = container.ownerDocument.defaultView?.ResizeObserver;
@@ -233,6 +298,7 @@ export class CalendarView {
       this.detailResize = new Observer(() => {
         this.stream?.resize();
         this.positionDetail();
+        if (!this.projectMenu.hidden) this.sizeProjectMenu();
       });
       this.detailResize.observe(this.root);
       this.detailResize.observe(this.board);
@@ -273,7 +339,77 @@ export class CalendarView {
     return el;
   }
 
+  private makeCcfSwitch(parent: HTMLElement) {
+    const toggle = this.add(parent, "button", "dc-ccf-switch");
+    toggle.type = "button";
+    toggle.hidden = true;
+    toggle.setAttribute("role", "switch");
+    toggle.setAttribute("aria-label", t("在日历上显示 CCF 截稿日期", "Show CCF deadlines on the calendar"));
+    const checked = () => toggle.getAttribute("aria-checked") === "true";
+    const set = (visible: boolean) => {
+      this.paintCcfSwitch(visible);
+      this.actions.setCcfVisible?.(visible);
+    };
+    this.addTrack(toggle, toggle, checked, set);
+    toggle.onclick = event => { event.stopPropagation(); set(!checked()); };
+    return toggle;
+  }
+
+  // Keep the native click and keyboard semantics of both buttons and inputs.
+  private addTrack(parent: HTMLElement, toggle: HTMLElement, checked: () => boolean, set: (value: boolean) => void) {
+    const track = this.add(parent, "span", "dc-track");
+    track.setAttribute("aria-hidden", "true");
+    let start: { id: number; x: number } | undefined;
+    let swiped = false;
+    toggle.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || start) return;
+      start = { id: event.pointerId, x: event.clientX };
+      swiped = false;
+      toggle.setPointerCapture?.(event.pointerId);
+    });
+    toggle.addEventListener("pointermove", event => {
+      if (!start || event.pointerId !== start.id) return;
+      const delta = event.clientX - start.x;
+      if (Math.abs(delta) >= 5) swiped = true;
+      if (swiped) track.classList.toggle("is-on", Math.abs(delta) < 5 ? checked() : delta > 0);
+    });
+    toggle.addEventListener("pointerup", event => {
+      if (!start || event.pointerId !== start.id) return;
+      const delta = event.clientX - start.x;
+      start = undefined;
+      if (Math.abs(delta) >= 5) {
+        swiped = true;
+        if (checked() !== (delta > 0)) set(delta > 0);
+      }
+      track.classList.toggle("is-on", checked());
+    });
+    const cancel = (event: PointerEvent) => {
+      if (!start || start.id !== event.pointerId) return;
+      start = undefined;
+      track.classList.toggle("is-on", checked());
+    };
+    toggle.addEventListener("pointercancel", cancel);
+    toggle.addEventListener("lostpointercapture", cancel);
+    toggle.addEventListener("click", event => {
+      // A drag may generate a click as well. Keyboard clicks have detail 0.
+      if (swiped && event.detail > 0) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      swiped = false;
+    }, true);
+    return track;
+  }
+
+  private paintCcfSwitch(visible: boolean) {
+    this.ccfSwitch.setAttribute("aria-checked", String(visible));
+    this.ccfSwitch.firstElementChild?.classList.toggle("is-on", visible);
+    this.ccfSwitch.title = visible ? t("隐藏 CCF 截稿日期，保留订阅", "Hide CCF deadlines and keep subscriptions") :
+      t("显示 CCF 截稿日期", "Show CCF deadlines");
+  }
+
   render(data: CalendarData) {
+    const switched = this.data?.syncMethod !== undefined && this.data.syncMethod !== data.syncMethod;
     if (data.levels !== this.data?.levels) {
       this.collapsed.clear();
       this.openedBranches.clear();
@@ -283,16 +419,40 @@ export class CalendarView {
       this.continuous = data.continuous;
     }
     this.data = data;
+    this.academic.hidden = !data.ccf;
+    this.ccfSwitch.hidden = !data.ccf || !this.actions.setCcfVisible;
+    this.paintCcfSwitch(!data.ccfHidden);
+    this.followedTasks.clear();
+    this.followedCalls.clear();
+    for (const item of data.ccfFollowing ?? []) {
+      this.followedTasks.set(item.taskId, item);
+      if (item.key) this.followedCalls.set(item.key, item);
+    }
     this.projects = new Map(data.projects.map(project => [project.id, project]));
     this.byId = new Map(data.tasks.map(task => [task.id, task]));
     this.children = childIndex(data.tasks);
     this.spans = data.tasks.map(taskSpan);
     this.datedSpans = withParentDates(this.spans, this.children);
-    const selection = this.project.value;
-    this.project.replaceChildren();
-    this.add(this.project, "option", "", t("全部清单", "All lists")).value = "";
-    for (const project of data.projects) this.add(this.project, "option", "", DIDA_ENABLED ? listLabel(project) : project.name).value = project.id;
-    if (this.projects.has(selection)) this.project.value = selection;
+    if (data.ccf && !data.ccfHidden) {
+      // Keep this virtual calendar out of the lists, creation destinations,
+      // checkboxes and all account sync operations.
+      this.datedSpans = this.datedSpans.slice();
+      for (const { task } of data.ccf.values()) {
+        this.byId.set(task.id, task);
+        this.datedSpans.push(taskSpan(task));
+      }
+    }
+    if (this.visibleProjects?.size) {
+      for (const id of this.visibleProjects) if (!this.projects.has(id)) this.visibleProjects.delete(id);
+      // A disappearing list must not turn an explicit filter into "include future lists".
+      if (!this.visibleProjects.size) this.visibleProjects = undefined;
+      // A single filter overrides the default for double-click creation.
+      // Don't silently send the first new task to the previous service.
+      if (switched && this.visibleProjects?.size === 1 && !this.visibleProjects.has(data.defaultProject ?? "")) {
+        this.visibleProjects = undefined;
+      }
+    }
+    if (!this.projectMenu.hidden) this.drawProjectMenu();
     this.refresh();
     if (this.selected) {
       const task = this.byId.get(this.selected);
@@ -303,6 +463,7 @@ export class CalendarView {
   }
 
   destroy() {
+    this.toggleProjectMenu(false);
     this.stream?.destroy();
     this.dismiss();
     this.clearFooterInset?.();
@@ -318,7 +479,12 @@ export class CalendarView {
 
   private create(day: string) {
     this.dismiss();
-    this.actions.create(day, this.project.value || undefined);
+    const project = this.singleProject();
+    if (!project && this.data.defaultProject !== undefined && !this.projects.has(this.data.defaultProject)) {
+      this.actions.settings();
+      return;
+    }
+    this.actions.create(day, project?.id);
   }
 
   private refilter() {
@@ -347,10 +513,142 @@ export class CalendarView {
     }, "dc-project-edit");
   }
 
+  private singleProject() {
+    return this.visibleProjects?.size === 1 ? this.projects.get([...this.visibleProjects][0]) : undefined;
+  }
+
+  private closeFilterOutside = (event: Event) => {
+    const path = event.composedPath();
+    if (!path.includes(this.project) && !path.includes(this.projectMenu)) this.toggleProjectMenu(false);
+  };
+
+  private toggleProjectMenu(open: boolean, returnFocus = false) {
+    const doc = this.root.ownerDocument;
+    this.project.setAttribute("aria-expanded", String(open));
+    this.projectMenu.hidden = !open;
+    if (open) {
+      this.dismiss();
+      this.drawProjectMenu();
+      this.sizeProjectMenu();
+      doc.addEventListener("click", this.closeFilterOutside, true);
+      doc.addEventListener("focusin", this.closeFilterOutside, true);
+      this.projectMenu.querySelector("input")?.focus({ preventScroll: true });
+    } else {
+      doc.removeEventListener("click", this.closeFilterOutside, true);
+      doc.removeEventListener("focusin", this.closeFilterOutside, true);
+      if (returnFocus) this.project.focus({ preventScroll: true });
+    }
+  }
+
+  private sizeProjectMenu() {
+    const pane = this.root.getBoundingClientRect();
+    const room = pane.bottom - this.project.getBoundingClientRect().bottom - 8;
+    const lift = Math.max(0, Math.min(pane.height - 8, 220) - room);
+    this.projectMenu.style.setProperty("--dc-menu-height", (room + lift) + "px");
+    this.projectMenu.style.setProperty("--dc-menu-lift", lift + "px");
+  }
+
+  private drawProjectMenu() {
+    const panel = this.projectMenu;
+    const active = panel.querySelector<HTMLElement>(":focus")?.dataset;
+    const scroll = panel.querySelector(".dc-filter-rows")?.scrollTop ?? 0;
+    panel.replaceChildren();
+    const top = this.add(panel, "div", "dc-filter-head");
+    const label = this.add(top, "label");
+    const all = this.add(label, "input", "dc-filter-all");
+    all.type = "checkbox";
+    label.title = t("显示全部清单，包括以后新增的清单", "Show all lists, including future lists");
+    label.append(t("全选", "Select all"));
+    const count = this.add(top, "span", "dc-filter-count");
+    const close = this.button(top, t("收起清单筛选", "Close list filter"), "", () => this.toggleProjectMenu(false, true),
+      "dc-filter-close", t("收起", "Done"));
+    const rows = this.add(panel, "div", "dc-filter-rows");
+    const checks: HTMLInputElement[] = [];
+    const update = () => {
+      all.checked = !this.visibleProjects;
+      all.indeterminate = !!this.visibleProjects?.size;
+      count.textContent = (this.visibleProjects?.size ?? this.projects.size) + "/" + this.projects.size;
+      for (const check of checks) check.checked = this.visibleProjects?.has(check.value) ?? true;
+    };
+    const choose = (ids?: Set<string>, only = false) => {
+      this.visibleProjects = !only && ids?.size === this.projects.size ? undefined : ids;
+      update();
+      this.refilter();
+    };
+    all.onchange = () => choose(all.checked ? undefined : new Set());
+    let focus: HTMLElement = active?.close ? close : all;
+    close.dataset.close = "true";
+    // Count each open task once, even if it spans several days or is filtered out.
+    const counts = new Map<string, number>();
+    for (const task of this.data.tasks) {
+      if (!task.status) counts.set(task.projectId, (counts.get(task.projectId) ?? 0) + 1);
+    }
+    for (const project of this.projects.values()) {
+      const name = DIDA_ENABLED ? listLabel(project) : project.name;
+      const row = this.add(rows, "div", "dc-filter-row");
+      const item = this.add(row, "label");
+      const check = this.add(item, "input");
+      check.type = "checkbox";
+      check.value = check.dataset.list = project.id;
+      checks.push(check);
+      this.add(item, "span", "dc-filter-dot").style.setProperty("--dc-color", projectColor(project));
+      const info = this.add(item, "span", "dc-filter-info");
+      const status = this.data.listStatus?.[project.id];
+      this.add(info, "span", "dc-filter-name", status ? projectName(project) : name).title = name;
+      if (status) this.add(info, "span", "dc-filter-status", status);
+      if (project.id === this.data.defaultProject) {
+        this.add(item, "span", "dc-filter-default", t("默认", "Default"));
+      }
+      const open = counts.get(project.id) ?? 0;
+      const badge = this.add(item, "span", "dc-filter-open", String(open));
+      badge.title = t(`${open} 项未完成`, `${open} open ${open === 1 ? "task" : "tasks"}`);
+      badge.setAttribute("aria-label", badge.title);
+      check.onchange = () => {
+        const ids = new Set(this.visibleProjects ?? this.projects.keys());
+        if (check.checked) ids.add(project.id);
+        else ids.delete(project.id);
+        choose(ids);
+      };
+      const only = this.button(row, t("只看 ", "Show only ") + name, "", () => {
+        choose(new Set([project.id]), true);
+        this.toggleProjectMenu(false, true);
+      }, "dc-filter-only", t("只看", "Only"));
+      only.dataset.only = project.id;
+      if (active?.list === project.id) focus = check;
+      if (active?.only === project.id) focus = only;
+    }
+    const footer = this.add(panel, "div", "dc-filter-footer");
+    this.add(footer, "div", "dc-filter-help", t("数字为未完成任务数。筛选不改变同步范围。",
+      "Counts show open tasks. Your sync settings stay unchanged."));
+    const links = this.add(footer, "div", "dc-filter-actions");
+    const action = (key: string, icon: string, text: string, run: () => void) => {
+      const button = this.button(links, text, icon, () => {
+        this.toggleProjectMenu(false, true);
+        run();
+      }, "", text);
+      button.dataset.action = key;
+      if (active?.action === key) focus = button;
+    };
+    if (this.actions.createProject) action("new", "plus", t("新建清单", "New list"), () => this.actions.createProject?.());
+    action("settings", "settings", t("管理清单与同步", "Manage lists and sync"), () => this.actions.settings());
+    update();
+    rows.scrollTop = scroll;
+    if (active) focus.focus({ preventScroll: true });
+  }
+
   private drawProjectTools() {
     const tools = this.projectTools;
     tools.replaceChildren();
-    const project = this.projects.get(this.project.value);
+    const project = this.singleProject();
+    const total = this.projects.size;
+    const count = this.visibleProjects?.size;
+    const label = project ? DIDA_ENABLED ? listLabel(project) : project.name
+      : count === undefined ? t("全部清单", "All lists") : count === 0 ? t("未选清单", "No lists")
+      : t(`已选 ${count}/${total} 个清单`, `${count}/${total} lists`);
+    this.projectSummary.textContent = label;
+    this.project.title = label;
+    this.project.setAttribute("aria-description", label);
+    this.drawDestination(project ?? this.projects.get(this.data.defaultProject ?? ""));
     if (project) this.projectEditButton(tools, project);
     if (this.actions.createProject) {
       this.button(tools, t("新建清单", "New list"), "plus", () => {
@@ -360,11 +658,46 @@ export class CalendarView {
     }
   }
 
+  private drawDestination(project?: Project) {
+    const status = project && this.data.listStatus?.[project.id];
+    const hint = this.destination;
+    if (!project && this.data.defaultProject !== undefined) {
+      const warning = t("默认清单不可用，请重新选择", "Default list unavailable. Choose another");
+      if (hint.title === warning) return;
+      hint.hidden = false;
+      hint.title = warning;
+      hint.replaceChildren();
+      this.button(hint, warning, "alert-triangle", () => this.actions.settings(), "dc-warning", warning);
+      return;
+    }
+    if (!project || !status) {
+      hint.hidden = true;
+      hint.replaceChildren();
+      hint.removeAttribute("title");
+      return;
+    }
+    const name = projectName(project);
+    const label = t("新建到", "New in");
+    const hidden = this.visibleProjects && !this.visibleProjects.has(project.id);
+    const title = t(`新建任务将保存到「${name}」`, `New tasks go to “${name}”`) + " · " + status
+      + (hidden ? t("。当前筛选未显示此清单。", ". The current filter hides this list.") : "");
+    hint.style.setProperty("--dc-color", projectColor(project));
+    if (hint.title === title) return;
+    hint.hidden = false;
+    hint.title = title;
+    hint.replaceChildren();
+    this.add(hint, "span", "dc-destination-label", label);
+    this.add(hint, "span", "dc-destination-name", name);
+    if (hidden) this.add(hint, "span", "dc-destination-hidden", t("未显示", "Hidden"));
+    this.add(hint, "span", "dc-destination-status", status);
+  }
+
   private drawNav(late: number) {
     const { mode, anchor } = this;
     if (mode === "month" || mode === "week") {
       if (!this.streamToggle.parentElement) this.footerSync.before(this.streamToggle);
       this.streamToggle.setAttribute("aria-pressed", String(this.continuous));
+      this.streamToggle.lastElementChild?.classList.toggle("is-on", this.continuous);
       this.streamToggle.title = this.continuous
         ? t("滚轮或拖动空白处浏览，点击恢复分页", "Scroll or drag an empty area to browse. Click to return to pages.")
         : t("开启连续滚动", "Enable continuous scrolling");
@@ -402,9 +735,10 @@ export class CalendarView {
     const shift = (n: number) => this.navigate(mode, mode === "week" || isDay
       ? addDays(this.anchor, n * (isDay ? 1 : 7)) : addMonths(this.anchor, n));
     const unit = mode === "week" ? t("周", "week") : isDay ? t("天", "day") : t("个月", "month");
-    this.button(this.nav, t("上一", "Previous ") + unit, "chevron-left", () => shift(-1));
-    this.button(this.nav, t("今天", "Go to today"), "", () => this.navigate(mode, localDay(new Date())), "dc-today", t("今天", "Today"));
-    this.button(this.nav, t("下一", "Next ") + unit, "chevron-right", () => shift(1));
+    const steps = this.add(this.nav, "div", "dc-steps");
+    this.button(steps, t("上一", "Previous ") + unit, "chevron-left", () => shift(-1));
+    this.button(steps, t("今天", "Go to today"), "", () => this.navigate(mode, localDay(new Date())), "dc-today", t("今天", "Today"));
+    this.button(steps, t("下一", "Next ") + unit, "chevron-right", () => shift(1));
   }
 
   private observeFooter(pane: HTMLElement) {
@@ -468,12 +802,22 @@ export class CalendarView {
     this.today = localDay(now);
     const text = this.search.value.trim().toLowerCase();
     const source = mode === "lists" || mode === "undated" ? this.spans : this.datedSpans;
-    const events = source.filter(({ task }) =>
+    const filtered = source.filter(({ task }) =>
       (this.completed.checked || !task.status) &&
-      (!this.project.value || task.projectId === this.project.value) &&
+      (this.data.ccf?.has(task.id) ? mode !== "today" : !this.visibleProjects || this.visibleProjects.has(task.projectId)) &&
       (!text || [task.title, task.content, ...task.tags.map(tag => "#" + tag), ...(task.items ?? []).map(item => item.title)]
         .some(value => value.toLowerCase().includes(text))));
-    const { overdue, current } = todayAgenda(events, now);
+    // A followed deadline is a real, editable task. Don't place a second
+    // read-only copy beside it. Keep the call when the list is filtered out.
+    const represented = new Set<string>();
+    if (this.followedCalls.size) {
+      for (const { task } of filtered) {
+        const follow = this.followedTasks.get(task.id);
+        if (follow?.key && follow.call?.slot.day === task.startDate.slice(0, 10)) represented.add(follow.key);
+      }
+    }
+    const events = represented.size ? filtered.filter(s => !represented.has(s.task.id)) : filtered;
+    const { overdue, current } = todayAgenda(events.filter(s => !this.data.ccf?.has(s.task.id)), now);
     const late = overdue.filter(span => !span.dateSource).length;
     this.drawNav(late);
     this.drawProjectTools();
@@ -519,7 +863,7 @@ export class CalendarView {
           sections.get(project)!.push(span);
         }
         for (const [projectId, spans] of sections) {
-          if (!spans.length && (text || (this.project.value && this.project.value !== projectId))) continue;
+          if (!spans.length && (text || (this.visibleProjects && !this.visibleProjects.has(projectId)))) continue;
           this.drawProject(list, projectId, spans, !!text);
         }
       }
@@ -542,7 +886,7 @@ export class CalendarView {
       if (!list.childElementCount) {
         const empty = this.add(list, "div", "dc-empty");
         this.icon(empty, "calendar-days");
-        this.add(empty, "span", "", text || this.project.value ? t("没有匹配的任务", "No matching tasks") :
+        this.add(empty, "span", "", text || this.visibleProjects ? t("没有匹配的任务", "No matching tasks") :
           mode === "undated" ? t("暂无未安排日期的任务", "No unscheduled tasks") : mode === "day" ? t("这一天还没有任务", "No tasks for this day") :
             mode === "today" ? t("今天没有待办或逾期任务", "No tasks due today or overdue") :
               mode === "lists" ? t("清单里还没有任务", "No tasks in these lists") : t("这个月还没有任务", "No tasks this month"));
@@ -690,15 +1034,24 @@ export class CalendarView {
       if (atLimit) fold.title = t("在日视图展开 ", "Expand in day view · ") + task.title;
       fold.setAttribute("aria-expanded", String(!folded));
     }
-    row.style.setProperty("--dc-color", projectColor(project));
+    const academic = this.data.ccf?.get(task.id);
+    row.style.setProperty("--dc-color", academic
+      ? { A: "#0d9488", B: "#7962c6", C: "#b46318" }[academic.record.venue.rank]
+      : projectColor(project));
     row.classList.toggle("dc-finished", !!task.status);
-    const check = this.add(row, "input");
-    check.type = "checkbox";
-    check.checked = !!task.status;
-    check.disabled = !!task.status && !this.canReopen(task);
-    check.title = check.disabled ? this.reopenHint(task) : (task.status ? t("取消完成 ", "Reopen ") : t("完成 ", "Complete ")) + task.title;
-    check.setAttribute("aria-label", check.title);
-    check.onchange = () => { check.checked = !!task.status; this.actions.toggle(task.id); };
+    if (academic) {
+      row.classList.add("dc-ccf");
+      row.classList.toggle("is-history", academic.slot.past);
+      this.add(row, "span", "dc-ccf-rank", (academic.slot.past ? t("参考 ", "Past ") : "") + academic.record.venue.rank);
+    } else {
+      const check = this.add(row, "input");
+      check.type = "checkbox";
+      check.checked = !!task.status;
+      check.disabled = !!task.status && !this.canReopen(task);
+      check.title = check.disabled ? this.reopenHint(task) : (task.status ? t("取消完成 ", "Reopen ") : t("完成 ", "Complete ")) + task.title;
+      check.setAttribute("aria-label", check.title);
+      check.onchange = () => { check.checked = !!task.status; this.actions.toggle(task.id); };
+    }
     let time = timeLabel(span, day);
     if (this.mode === "lists" && span.first) {
       time = dateLabel(span.first) + (span.startTime ? " " + span.startTime : "");
@@ -714,20 +1067,23 @@ export class CalendarView {
       .filter(Boolean).join(" · ");
     const open = this.add(row, "button", "dc-open");
     open.type = "button";
-    open.setAttribute("aria-label", t("查看任务 ", "View task ") + task.title);
+    open.setAttribute("aria-label", (academic ? pastLabel(academic.slot) + " · CCF " + academic.record.venue.rank + " " :
+      t("查看任务 ", "View task ")) + task.title);
     const source = this.data.nativeSources?.get(task.id);
     open.setAttribute("aria-description", t(
       "单击或按空格查看详情，上下键切换任务，双击或按 Enter " + (source ? "定位原复选框" : "打开笔记"),
       "Click or press Space for details. Use the arrow keys to browse tasks. Double-click or press Enter to " +
         (source ? "go to the checkbox." : "open the note."),
     ));
-    open.title = summary + (source ? " · " + source + t(" · 双击定位复选框", " · Double-click to go to the checkbox")
+    open.title = (academic ? [classification(academic.record.venue), task.title, pastLabel(academic.slot), sourceTime(academic.slot.row)].join(" · ") : summary) +
+      (source ? " · " + source + t(" · 双击定位复选框", " · Double-click to go to the checkbox")
       : t(" · 双击打开笔记", " · Double-click to open the note"));
     if (source) this.icon(open, "file-text");
     this.setExpanded(row, this.origin?.row === row);
     if (task.parentId && !branch.depth) this.icon(open, "corner-down-right");
-    if (time) this.add(open, "span", "dc-time", grid ? time.split("–")[0] : time);
-    this.add(open, "span", "dc-title", task.title);
+    if (time && !(academic && grid)) this.add(open, "span", "dc-time", grid ? time.split("–")[0] : time);
+    const title = this.add(open, "span", "dc-title", task.title);
+    if (this.followedTasks.has(task.id) || this.followedCalls.has(task.id)) title.classList.add("dc-followed-title");
     if (task.repeatFlag) this.icon(open, "repeat");
     const children = this.children.get(task.id) ?? [];
     const items = task.items ?? [];
@@ -785,6 +1141,7 @@ export class CalendarView {
       event.stopPropagation();
       if (!event.repeat) this.openNote(task);
     };
+    if (academic) return;
     this.button(row, t("编辑 ", "Edit ") + task.title, "pencil", () => this.actions.edit(task.id), "dc-edit");
     if (grid && !task.status) {
       row.draggable = true;
@@ -811,6 +1168,8 @@ export class CalendarView {
 
   private openNote(task: Task) {
     this.dismiss();
+    const event = this.data.ccf?.get(task.id);
+    if (event) return this.actions.openCcf?.(event);
     this.actions.open(task.id);
   }
 
@@ -978,6 +1337,14 @@ export class CalendarView {
     heading.style.setProperty("--dc-progress", 100 * done / total + "%");
   }
 
+  private followButton(parent: HTMLElement, request: FollowRequest) {
+    if (!this.actions.followCcf) return;
+    const active = "taskId" in request;
+    const label = active ? t("取消关注", "Stop following") : t("关注截稿", "Follow deadline");
+    this.button(parent, label, active ? "star-off" : "star", () => this.actions.followCcf?.(request),
+      "dc-ccf-follow", label);
+  }
+
   private showDetail(task: Task) {
     const box = this.detailBody;
     const scroll = this.selected === task.id ? box.scrollTop : 0;
@@ -988,6 +1355,36 @@ export class CalendarView {
     this.detail.hidden = false;
     this.root.ownerDocument.addEventListener("pointerdown", this.outside, true);
     const head = this.add(box, "div", "dc-detail-head");
+    const academic = this.data.ccf?.get(task.id);
+    if (academic) {
+      const { slot, record: { venue } } = academic;
+      this.add(head, "strong", "", task.title);
+      const close = this.button(head, t("关闭详情", "Close details"), "x", () => this.dismiss(true));
+      const section = this.add(box, "div", "dc-ccf-detail");
+      this.add(section, "div", "", classification(venue));
+      this.add(section, "div", "", venue.name);
+      this.add(section, "strong", "", pastLabel(slot) + " · " + sourceTime(slot.row));
+      if (slot.time) this.add(section, "div", "", t("本机时间 · ", "Local time · ") + localLabel(slot));
+      if (slot.row.abstract) this.add(section, "div", "", t("摘要或注册 · ", "Abstract or registration · ") + slot.row.abstract + " " + slot.row.zone);
+      this.add(section, "div", "", t("审稿周期 · ", "Review interval · ") + slot.review);
+      this.add(section, "small", "", slot.past ? seriesNote(venue.id)?.[0] ?? t("已过期，仅供参考。请核对新一轮征稿。", "Historical date only. Check the latest call.") :
+        venue.kind === "journal" ? t("仅适用于所列批次或专题。请核对是否限受邀稿或会议扩展稿。", "Applies to the named call only. Check invitation or conference extension requirements.") :
+          t("部分时间可能采用数据源默认值，请核对征稿页。", "Times may be source defaults. Verify the call."));
+      const actions = this.add(box, "div", "dc-detail-actions");
+      this.followButton(actions, this.followedCalls.get(task.id) ?? academic);
+      const label = t("打开笔记", "Open note");
+      this.button(actions, label, "file-text", () => this.openNote(task), "dc-note", label);
+      if (webLink(slot.row.link)) {
+        const link = this.add(actions, "a", "", t("查看征稿页 ↗", "View call ↗"));
+        link.href = slot.row.link;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      this.positionDetail();
+      box.scrollTop = scroll;
+      if (hadFocus) close.focus({ preventScroll: true });
+      return;
+    }
     const check = this.add(head, "input");
     check.type = "checkbox";
     check.checked = !!task.status;
@@ -1006,6 +1403,16 @@ export class CalendarView {
     const actions = this.add(box, "div", "dc-detail-actions");
     const source = this.data.nativeSources?.get(task.id);
     if (source) this.add(box, "div", "dc-source", source);
+    const follow = this.followedTasks.get(task.id);
+    if (follow) {
+      this.followButton(actions, follow);
+      const call = follow.call;
+      if (call) {
+        const caption = t("投稿资料", "Venue note");
+        this.button(actions, caption, "graduation-cap", () => this.actions.openCcf?.({ ...call, task }), "", caption);
+      }
+      this.add(box, "div", "dc-source", follow.warning ?? t("★ 正在跟随本轮截稿日期", "★ Following this submission round"));
+    }
     const label = source ? t("定位复选框", "Go to checkbox") : t("打开笔记", "Open note");
     this.button(actions, label, "file-text", () => this.openNote(task), "dc-note", label);
     this.button(actions, t("编辑任务", "Edit task"), "pencil", () => this.actions.edit(task.id), "", t("编辑", "Edit"));

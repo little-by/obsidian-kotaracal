@@ -352,13 +352,15 @@ export class NativeTasks {
     if (raw !== row.raw) await this.change(this.files.get(row.path)!, new Map([[row.line, raw]]));
   }
 
-  async stampMissing(hold: ReadonlySet<string> = new Set()): Promise<void> {
+  async stampMissing(hold: ReadonlySet<string> = new Set(), skipIds?: ReadonlySet<string>): Promise<void> {
     const failed: string[] = [];
     for (const [path, rows] of this.files) {
       if (hold.has(path)) continue;
       try {
         const changes = new Map<number, string>();
-        for (const row of rows) if (!row.key) changes.set(row.line, withKey(row, crypto.randomUUID()));
+        for (const row of rows) {
+          if (!row.key && !skipIds?.has(row.task.id)) changes.set(row.line, withKey(row, crypto.randomUUID()));
+        }
         await this.change(rows, changes);
       } catch { failed.push(path); }
     }

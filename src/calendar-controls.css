@@ -1,0 +1,179 @@
+/* The same surfaces and hit areas for date navigation, filters and sync. */
+.dida-cal {
+  --dc-control: color-mix(in srgb, var(--dc-muted) 9%, transparent);
+  --dc-control-height: 31px;
+  --dc-radius: 8px;
+}
+.dida-cal :is(.dc-steps, .dc-picker, .dc-search, .dc-ccf-tools, .dc-done, .dc-stream-switch, .dc-footer-sync) {
+  display: inline-flex;
+  align-items: center;
+  background: var(--dc-control);
+  border-radius: var(--dc-radius);
+  height: var(--dc-control-height);
+  box-sizing: border-box;
+}
+.dida-cal :is(.dc-steps, .dc-picker, .dc-ccf-tools, .dc-footer-sync) > button,
+.dida-cal .dc-project-tools button {
+  height: var(--dc-control-height);
+  padding-inline: 9px;
+  border-radius: var(--dc-radius);
+  font-weight: 500;
+}
+.dida-cal .dc-filters { display: flex; align-items: center; }
+.dida-cal .dc-filters .dc-destination-status { flex-shrink: 1; }
+.dida-cal .dc-filters .dc-destination-hidden { overflow: hidden; text-overflow: ellipsis; }
+.dida-cal .dc-steps .dc-today { color: var(--dc-ink); }
+.dida-cal .dc-footer-sync > button:first-child { color: var(--dc-accent-text); }
+.dida-cal .dc-footer-sync .dc-busy:disabled { opacity: .7; }
+.dida-cal .dc-footer-status button.dc-warning {
+  background: color-mix(in srgb, var(--text-error) 10%, transparent);
+  border-radius: var(--dc-radius);
+}
+.dida-cal :is(.dc-steps .dc-today, .dc-project-tools:not(:empty), .dc-footer-sync > button + button) {
+  position: relative;
+}
+.dida-cal :is(.dc-steps .dc-today, .dc-project-tools:not(:empty), .dc-footer-sync > button + button, .dc-track)::before,
+.dida-cal .dc-steps .dc-today::after {
+  position: absolute;
+  content: "";
+  inset-inline-start: var(--dc-divider-offset, 0);
+  top: 50%;
+  transform: translateY(-50%);
+  height: 14px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--dc-muted) 23%, transparent);
+  pointer-events: none;
+}
+.dida-cal .dc-steps .dc-today::after { inset-inline: auto 0; }
+.dida-cal .dc-ccf-tools:has(> .dc-ccf-button[hidden]), .dida-cal .dc-ccf-tools [hidden] { display: none; }
+.dida-cal :is(.dc-ccf-tools, .dc-done, .dc-stream-switch) {
+  flex: none;
+  color: var(--dc-muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dida-cal .dc-ccf-tools .dc-ccf-button { color: inherit; font-weight: 600; padding-inline: 9px 7px; }
+.dida-cal .dc-ccf-tools .dc-ccf-switch { padding-inline: 8px; }
+.dida-cal :is(.dc-ccf-tools:has([aria-checked="true"]), .dc-done:has(:checked), .dc-stream-switch[aria-pressed="true"]) {
+  color: var(--dc-accent-text);
+  background: color-mix(in srgb, var(--dc-accent-text) 11%, transparent);
+}
+.dida-cal :is(.dc-done, .dc-stream-switch) {
+  gap: 5px;
+  padding-inline: 9px;
+  cursor: pointer;
+}
+.dida-cal .dc-ccf-tools { margin-inline-start: auto; }
+.dida-cal .dc-done { position: relative; }
+.dida-cal .dc-ccf-tools:has(> .dc-ccf-button[hidden]) + .dc-done { margin-inline-start: auto; }
+/* A real checkbox keeps Tab, Space and screen-reader state in sync. */
+.dida-cal .dc-done input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+.dida-cal :is(.dc-done input, .dc-ccf-switch, .dc-stream-switch) { touch-action: pan-y; }
+.dida-cal .dc-track {
+  --dc-divider-offset: -8px;
+  display: flex;
+  flex: none;
+  position: relative;
+  direction: ltr;
+  align-items: center;
+  box-sizing: border-box;
+  width: 29px;
+  height: 17px;
+  padding: 2px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dc-muted) 68%, transparent);
+  pointer-events: none;
+}
+.dida-cal :is(.dc-done, .dc-stream-switch) .dc-track { margin-inline-start: 10px; }
+.dida-cal .dc-track::after {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 2px #0003;
+}
+.dida-cal .dc-track.is-on { background: var(--dc-accent); }
+.dida-cal .dc-track.is-on::after { transform: translateX(12px); }
+@media (hover: hover) {
+  .dida-cal :is(.dc-done, .dc-stream-switch, .dc-ccf-tools button, .dc-footer-sync button, .dc-steps button,
+    .dc-filter-toggle, .dc-project-tools button):hover:not(:disabled) {
+    color: var(--dc-accent-text);
+    background: color-mix(in srgb, var(--dc-accent-text) 15%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dida-cal :is(.dc-track, .dc-done, .dc-ccf-tools) { transition: background-color 140ms ease, color 140ms ease; }
+  .dida-cal .dc-track::after { transition: transform 150ms ease; }
+}
+@media (forced-colors: active) {
+  .dida-cal .dc-track { forced-color-adjust: none; background: GrayText; }
+  .dida-cal .dc-track.is-on { background: Highlight; }
+  .dida-cal .dc-track::after { background: Canvas; }
+}
+@media (pointer: coarse) {
+  .dida-cal { --dc-control-height: 36px; }
+  .dida-cal .dc-ccf-tools button { min-width: 44px; }
+  .dida-cal :is(.dc-footer-sync, .dc-steps, .dc-project-tools) > button { min-width: 32px; }
+}
+
+/* Preserve the list popover's positioning context and keep the destination
+   readable when the filters no longer fit beside it. */
+@container dida-calendar (max-width: 945px) {
+  .dida-cal .dc-filters { flex-wrap: wrap; row-gap: 6px; }
+  .dida-cal .dc-filters .dc-destination:not([hidden]) { order: 4; flex-basis: 100%; max-width: 100%; }
+  .dida-cal .dc-filters .dc-search { flex-basis: 110px; }
+}
+@container dida-calendar (max-width: 680px) {
+  .dida-cal .dc-filters .dc-picker { max-width: 38%; }
+  .dida-cal .dc-filters .dc-filter-toggle .dc-icon:first-child { display: none; }
+  .dida-cal .dc-filters .dc-search { flex-basis: 96px; }
+}
+@container dida-calendar (max-width: 640px) {
+  .dida-cal .dc-filters {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "lists search search search" "target target ccf done";
+  }
+  .dida-cal .dc-filters .dc-picker { grid-area: lists; max-width: 45cqi; }
+  .dida-cal .dc-filters .dc-search { grid-area: search; max-width: none; }
+  .dida-cal .dc-filters .dc-destination:not([hidden]) { grid-area: target; order: 0; }
+  .dida-cal .dc-filters .dc-ccf-tools { grid-area: ccf; }
+  .dida-cal .dc-filters .dc-done { grid-area: done; }
+  .dida-cal .dc-filters .dc-warning { height: auto; padding-inline: 0; }
+}
+@container dida-calendar (max-width: 465px) {
+  .dida-cal .dc-stream-switch .dc-label { display: none; }
+  .dida-cal .dc-footer .dc-stream-switch { padding-inline: 8px; }
+  .dida-cal .dc-filters .dc-destination:not([hidden]):has(.dc-destination-status) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 1px 4px;
+    line-height: 16px;
+  }
+  .dida-cal .dc-filters .dc-destination-status {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    padding: 0;
+    background: none;
+    line-height: 14px;
+  }
+  .dida-cal .dc-destination-hidden { max-width: 16cqi; }
+  .dida-cal .dc-filters .dc-done .dc-icon { display: none; }
+  .dida-cal .dc-filters .dc-ccf-tools .dc-ccf-button { padding-inline: 6px; }
+}
+@container dida-calendar (max-width: 380px) {
+  .dida-cal .dc-filters .dc-ccf-button .dc-icon { display: none; }
+  .dida-cal .dc-filters .dc-picker { max-width: 36cqi; }
+  .dida-cal .dc-filters:has(.dc-ccf-button:not([hidden])) .dc-destination-label::after { margin-inline-start: 4px; }
+}
+@container dida-calendar (max-width: 340px) {
+  .dida-cal .dc-filters .dc-done:has(svg) .dc-label { display: none; }
+  .dida-cal .dc-filters .dc-done .dc-icon { display: flex; }
+}

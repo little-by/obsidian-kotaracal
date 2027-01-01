@@ -1,4 +1,8 @@
 const icons: Record<string, string> = {
+  "list-filter": "M3 6h18M6 12h12M10 18h4",
+  "circle-check": "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M8 12l3 3 5-6",
+  "move-vertical": "M12 2v20M8 6l4-4 4 4M8 18l4 4 4-4",
+  "graduation-cap": "M1 9 12 4 23 9 12 14zM5 11v6q7 5 14 0v-6M23 9v7",
   "refresh-cw": "M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6M4 14a8 8 0 0 0 14 4l3-3m0 6v-6h-6",
   "trash-2": "M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7",
   flag: "M5 21V4c6-5 9 5 15 0v10c-6 5-9-5-15 0",

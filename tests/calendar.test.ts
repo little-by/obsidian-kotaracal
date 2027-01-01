@@ -54,6 +54,39 @@ test("today separates overdue tasks from active ranges, all-day tasks and comple
   assert.deepEqual(agenda.current.map(span => span.task.id), ["later", "today", "ongoing"]);
 });
 
+test("工具栏开关支持点按、横滑和取消手势，滑动后不会重复触发点击", t => {
+  const { window, doc, view, get } = setup([task({ status: 2 })]);
+  t.after(() => { view.destroy(); window.close(); });
+  const done = get("显示已完成") as HTMLInputElement;
+  const stream = get("连续滚动");
+  const swipe = (control: HTMLElement, to: number, cancel = false) => {
+    const fire = (type: string, x: number) => control.dispatchEvent(new window.MouseEvent(type,
+      { clientX: x, bubbles: true, cancelable: true, detail: 1 }));
+    fire("pointerdown", 20);
+    fire("pointermove", to);
+    fire(cancel ? "pointercancel" : "pointerup", to);
+    if (!cancel) fire("click", to);
+  };
+  assert.equal(doc.querySelector(".dc-task"), null);
+  swipe(done, 40, true);
+  assert.equal(done.checked, false);
+  swipe(done, 40);
+  assert.ok(doc.querySelector(".dc-task"));
+  assert.ok(doc.querySelector(".dc-done .dc-track.is-on"));
+  assert.equal(done.checked, true);
+  swipe(done, 40);
+  assert.equal(done.checked, true);
+  done.click();
+  assert.equal(doc.querySelector(".dc-task"), null);
+  assert.equal(doc.querySelector(".dc-done .dc-track.is-on"), null);
+  swipe(stream, 40);
+  assert.ok(stream.querySelector(".dc-track.is-on"));
+  assert.equal(stream.getAttribute("aria-pressed"), "true");
+  swipe(stream, 0);
+  assert.equal(stream.getAttribute("aria-pressed"), "false");
+  assert.equal(done.checked, false);
+});
+
 test("月周滚动开关只在底栏，快捷切换、筛选和同步刷新保留开关状态与焦点", t => {
   const { window, doc, view, data, actions, get, input } = setup([task()]);
   t.after(() => { view.destroy(); window.close(); });
@@ -166,8 +199,17 @@ function setup(tasks: Task[], quickEdit?: CalendarActions["quickEdit"]) {
     el.value = value;
     el.dispatchEvent(new window.Event(event));
   }
+  function showLists(id?: string) {
+    get("按清单筛选").click();
+    if (id) doc.querySelector<HTMLButtonElement>(`[data-only="${id}"]`)!.click();
+    else {
+      const all = doc.querySelector<HTMLInputElement>(".dc-filter-all")!;
+      if (!all.checked) all.click();
+      get("收起清单筛选").click();
+    }
+  }
   input("跳转到日期", "2024-02-28");
-  return { doc, view, data, actions, get, input, window };
+  return { doc, view, data, actions, get, input, showLists, window };
 }
 
 test("详情可直接编辑标题和标签，刷新保留草稿，Esc 只收起编辑区", async t => {
@@ -233,7 +275,7 @@ test("改期后跟随可见的新日期，并保留原选中任务", async t => 
 });
 
 test("单击详情，双击或 Enter 打开笔记，勾选、编辑和拖动不打开文件", t => {
-  const { doc, view, actions, get, input, window } = setup([task()]);
+  const { doc, view, actions, get, showLists, window } = setup([task()]);
   t.after(() => window.close());
   assert.equal(doc.querySelectorAll(".dc-task").length, 2);
   const button = get("查看任务 设计评审");
@@ -255,7 +297,7 @@ test("单击详情，双击或 Enter 打开笔记，勾选、编辑和拖动不�
   source.dispatchEvent(new window.Event("dragstart"));
   source.dispatchEvent(new window.MouseEvent("dblclick", { bubbles: true }));
   doc.querySelector('[data-day="2024-03-02"]')!.dispatchEvent(new window.Event("drop"));
-  input("按清单筛选", "home");
+  showLists("home");
   assert.equal(doc.querySelectorAll(".dc-task").length, 0);
   doc.querySelector<HTMLElement>('[data-day="2024-02-26"]')!
     .dispatchEvent(new window.MouseEvent("dblclick", { bubbles: true, detail: 2 }));
@@ -266,7 +308,7 @@ test("单击详情，双击或 Enter 打开笔记，勾选、编辑和拖动不�
 });
 
 test("月历和周历双击空白处才创建，关闭浮层、日期按钮及加号的双击不会误建", t => {
-  const { doc, actions, window, get, input } = setup([task()]);
+  const { doc, actions, window, get, showLists } = setup([task()]);
   t.after(() => window.close());
   const mouse = (element: Element, type: string, detail = 2) => {
     element.dispatchEvent(new window.MouseEvent(type, { bubbles: true, detail }));
@@ -286,7 +328,7 @@ test("月历和周历双击空白处才创建，关闭浮层、日期按钮及�
   assert.equal(doc.querySelector<HTMLElement>(".dc-detail")!.hidden, true);
   twice(cell);
   twice(cell.querySelector(".dc-add")!);
-  input("按清单筛选", "home");
+  showLists("home");
   get("周").click();
   const week = doc.querySelector<HTMLElement>('[data-day="2024-02-29"] .dc-date')!;
   week.click();
@@ -297,19 +339,201 @@ test("月历和周历双击空白处才创建，关闭浮层、日期按钮及�
   ]);
 });
 
+test("新建去向跟随筛选，全部清单时提示默认清单与同步状态", t => {
+  const { doc, view, data, actions, window, showLists } = setup([]);
+  t.after(() => { view.destroy(); window.close(); });
+  const hint = doc.querySelector<HTMLElement>(".dc-filters .dc-destination")!;
+  assert.ok(hint.hidden);
+  const config = {
+    ...data, defaultProject: "local:inbox",
+    projects: [...data.projects, { id: "local:inbox", name: "本地收件箱" },
+      { id: "dav:one", name: "工作 · 资料 · CalDAV（暂停）" }],
+    listStatus: { "local:inbox": "仅本地", work: "滴答 · 自动同步", "dav:one": "CalDAV · 已暂停" },
+  };
+  const expectHint = (name: string, status: string) => {
+    assert.equal(hint.hidden, false);
+    assert.equal(hint.querySelector(".dc-destination-name")?.textContent, name);
+    assert.equal(hint.querySelector(".dc-destination-status")?.textContent, status);
+    assert.ok(hint.title.includes(name) && hint.title.includes(status));
+  };
+  const create = () => doc.querySelector('[data-day="2024-02-26"]')!
+    .dispatchEvent(new window.MouseEvent("dblclick", { bubbles: true, detail: 2 }));
+  view.render(config);
+  expectHint("本地收件箱", "仅本地");
+  create();
+  showLists("work");
+  expectHint("工作", "滴答 · 自动同步");
+  create();
+  view.render({ ...config, listStatus: { ...config.listStatus, work: "滴答 · 已暂停" } });
+  expectHint("工作", "滴答 · 已暂停");
+  showLists("dav:one");
+  expectHint("工作 · 资料", "CalDAV · 已暂停");
+  create();
+  view.render({ ...config, defaultProject: "work" });
+  expectHint("工作 · 资料", "CalDAV · 已暂停");
+  showLists();
+  expectHint("工作", "滴答 · 自动同步");
+  showLists("home");
+  assert.ok(hint.hidden);
+  assert.equal(hint.textContent, "");
+  assert.deepEqual(actions, [
+    ["create", "2024-02-26", ""], ["create", "2024-02-26", "work"], ["create", "2024-02-26", "dav:one"],
+  ]);
+});
+
+test("切换服务时清除覆盖新默认值的旧单选，普通刷新继续保留用户单选", t => {
+  const { doc, view, data, actions, window, showLists } = setup([]);
+  t.after(() => { view.destroy(); window.close(); });
+  const config = { ...data, projects: [...data.projects, { id: "local:inbox", name: "本地收件箱" }],
+    listStatus: { "local:inbox": "仅本地", work: "滴答 · 自动同步" } };
+  const create = () => doc.querySelector('[data-day="2024-02-26"]')!
+    .dispatchEvent(new window.MouseEvent("dblclick", { bubbles: true, detail: 2 }));
+  view.render({ ...config, syncMethod: "dida", defaultProject: "work" });
+  showLists("work");
+  view.render({ ...config, syncMethod: "local", defaultProject: "local:inbox" });
+  assert.equal(doc.querySelector(".dc-destination-name")?.textContent, "本地收件箱");
+  create();
+  showLists("work");
+  view.render({ ...config, syncMethod: "local", defaultProject: "local:inbox" });
+  create();
+  assert.deepEqual(actions, [["create", "2024-02-26", ""], ["create", "2024-02-26", "work"]]);
+});
+
+test("全选、单选、多选清单只筛选显示，各视图与新建入口共用同一选择", t => {
+  const projects = [{ id: "local:inbox", name: "本地收件箱" }, { id: "work", name: "工作" },
+    { id: "dav:one", name: "日程 · WebDAV" }];
+  const tasks = projects.flatMap(({ id }, i) => ["2024-02-28", ""].map((date, n) =>
+    task({ id: `task-${i}-${n}`, title: `项目 ${i}`, projectId: id, startDate: date, dueDate: "" })));
+  const { doc, view, data, actions, window, get, input } = setup(tasks);
+  t.after(() => { view.destroy(); window.close(); });
+  const config = { ...data, projects, defaultProject: "local:inbox",
+    listStatus: { "local:inbox": "仅本地", work: "滴答 · 已暂停", "dav:one": "WebDAV · 自动同步" } };
+  view.render(config);
+  const toggle = get("按清单筛选");
+  const box = (id: string) => doc.querySelector<HTMLInputElement>(`.dc-filter-row input[value="${id}"]`)!;
+  const destination = () => doc.querySelector(".dc-destination-name")?.textContent;
+  assert.equal(toggle.textContent, "全部清单");
+  toggle.click();
+  const all = doc.querySelector<HTMLInputElement>(".dc-filter-all")!;
+  assert.equal(doc.activeElement, all);
+  assert.ok(all.checked && projects.every(p => box(p.id).checked));
+  assert.match(doc.querySelector(".dc-filter-help")!.textContent!, /不改变同步范围/);
+  all.click();
+  assert.equal(toggle.textContent, "未选清单");
+  assert.equal(doc.querySelectorAll(".dc-task").length, 0);
+  box("work").click();
+  assert.equal(destination(), "工作");
+  box("dav:one").click();
+  assert.equal(all.indeterminate, true);
+  assert.equal(toggle.textContent, "已选 2/3 个清单");
+  assert.equal(destination(), "本地收件箱");
+  assert.equal(doc.querySelector(".dc-destination-hidden")?.textContent, "未显示");
+  assert.deepEqual(actions, []);
+  box("dav:one").focus();
+  view.render({ ...config, syncing: true });
+  assert.equal(doc.activeElement, box("dav:one"));
+  box("dav:one").dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(doc.activeElement, toggle);
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  doc.querySelector('[data-day="2024-02-26"]')!.dispatchEvent(new window.MouseEvent("dblclick", { bubbles: true }));
+  for (const mode of ["月", "周", "日", "日程", "无日期", "清单"]) {
+    get(mode).click();
+    const shown = [...doc.querySelectorAll(".dc-board .dc-title")].map(el => el.textContent);
+    assert.ok(shown.includes("项目 1") && shown.includes("项目 2") && !shown.includes("项目 0"), mode);
+  }
+  assert.equal(doc.querySelectorAll(".dc-project-group").length, 2);
+  get("添加到工作").click();
+  assert.deepEqual(actions, [["create", "2024-02-26", ""], ["create", "", "work"]]);
+  input("搜索任务或标签", "项目 0", "input");
+  assert.equal(doc.querySelectorAll(".dc-task").length, 0);
+  toggle.click();
+  doc.querySelector<HTMLInputElement>(".dc-filter-all")!.click();
+  assert.equal(doc.querySelector(".dc-destination-hidden"), null);
+  get("搜索任务或标签").focus();
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(doc.querySelectorAll(".dc-task").length, 2);
+  view.render({ ...config, projects: [...projects, { id: "new", name: "新清单" }] });
+  toggle.click();
+  assert.ok(box("new").checked);
+  get("收起清单筛选").click();
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+});
+
+test("清单筛选按任务计数，展示各自的同步状态和默认位置，管理入口不改筛选", t => {
+  const { doc, view, data, window, actions, get, input } = setup([
+    task(), task({ id: "done", status: 2 }), task({ id: "b", startDate: "", dueDate: "" }),
+  ]);
+  t.after(() => { view.destroy(); window.close(); });
+  const config = {
+    ...data, defaultProject: "work", listStatus: { work: "滴答 · 已断开", home: "滴答 · 已暂停", "dav:one": "WebDAV · 已暂停" },
+    projects: [...data.projects, { id: "dav:one", name: "文档 · WebDAV（暂停）" }],
+  };
+  view.render(config);
+  input("搜索任务或标签", "无此任务", "input");
+  doc.querySelector<HTMLInputElement>(".dc-done input")!.click();
+  const toggle = get("按清单筛选");
+  toggle.click();
+  const row = (id: string) => doc.querySelector(`.dc-filter-row input[value="${id}"]`)!.closest(".dc-filter-row")!;
+  assert.equal(row("work").querySelector(".dc-filter-default")!.textContent, "默认");
+  assert.equal(row("work").querySelector(".dc-filter-open")!.textContent, "2");
+  assert.equal(row("home").querySelector(".dc-filter-open")!.textContent, "0");
+  assert.equal(row("dav:one").querySelector(".dc-filter-name")!.textContent, "文档");
+  for (const [id, status] of Object.entries(config.listStatus)) {
+    assert.equal(row(id).querySelector(".dc-filter-status")!.textContent, status);
+  }
+  row("home").querySelector("input")!.click();
+  const manage = () => get("管理清单与同步");
+  manage().focus();
+  view.render({ ...config, tasks: [task()] });
+  assert.equal(doc.activeElement, manage());
+  assert.equal(row("work").querySelector(".dc-filter-open")!.textContent, "1");
+  manage().click();
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(toggle.textContent, "已选 2/3 个清单");
+  toggle.click();
+  doc.querySelector<HTMLButtonElement>('.dc-filter-actions [data-action="new"]')!.click();
+  assert.equal(toggle.getAttribute("aria-expanded"), "false");
+  assert.deepEqual(actions, [["settings"], ["createProject"]]);
+});
+
+test("默认清单失效后提示重新选择，单选清单和清单内新建仍可用", t => {
+  const { doc, view, data, window, actions, get, showLists } = setup([]);
+  t.after(() => { view.destroy(); window.close(); });
+  const config = { ...data, defaultProject: "removed", listStatus: { work: "滴答 · 自动同步" } };
+  view.render(config);
+  get("默认清单不可用，请重新选择").click();
+  get("新建任务").click();
+  get("清单").click();
+  get("添加到家").click();
+  showLists("work");
+  assert.equal(doc.querySelector(".dc-destination .dc-warning"), null);
+  get("新建任务").click();
+  assert.deepEqual(actions, [["settings"], ["settings"], ["create", "", "home"], ["create", "", "work"]]);
+  const oneList = { ...config, projects: [data.projects[0]] };
+  view.render(oneList);
+  assert.equal(get("按清单筛选").textContent, "工作 · 滴答清单");
+  showLists();
+  assert.ok(doc.querySelector(".dc-destination .dc-warning"));
+  showLists("work");
+  view.render(config);
+  get("新建任务").click();
+  assert.deepEqual(actions.at(-1), ["create", "", "work"]);
+  assert.equal(get("按清单筛选").textContent, "工作 · 滴答清单");
+});
+
 test("清单支持新建、编辑、空清单添加任务和折叠，筛选或搜索后只显示相关清单", t => {
-  const { doc, view, data, actions, window, get, input } = setup([task()]);
+  const { doc, view, data, actions, window, get, input, showLists } = setup([task()]);
   t.after(() => window.close());
   view.render({ ...data, projects: [...data.projects, { id: "inbox123", name: "收集箱" }] });
   get("新建清单").click();
-  input("按清单筛选", "home");
+  showLists("home");
   get("编辑清单 家").click();
   get("清单").click();
   const groups = () => Array.from(doc.querySelectorAll(".dc-project-name")).map(el => el.textContent);
   assert.deepEqual(groups(), ["家"]);
   assert.equal(doc.querySelector(".dc-count")!.textContent, "0");
   get("添加到家").click();
-  input("按清单筛选", "");
+  showLists();
   assert.deepEqual(groups(), ["工作", "家", "收集箱"]);
   get("新建清单").click();
   get("编辑清单 工作").click();
@@ -324,7 +548,7 @@ test("清单支持新建、编辑、空清单添加任务和折叠，筛选或�
   input("搜索任务或标签", "", "input");
   get("展开清单 工作").click();
   assert.ok(get("查看任务 设计评审"));
-  input("按清单筛选", "inbox123");
+  showLists("inbox123");
   assert.equal(doc.querySelector(".dc-project-edit"), null);
   get("添加到收集箱").click();
   assert.deepEqual(actions, [

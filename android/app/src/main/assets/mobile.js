@@ -37,6 +37,8 @@ function update(fn) {
 const paths={
   plus:"M12 5v14M5 12h14", back:"M15 5l-7 7 7 7", next:"M9 5l7 7-7 7",close:"M6 6l12 12M18 6L6 18",
   agenda:"M3 12h5l3-8 3 16 3-8h4",search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
+  flow:"M12 2v20M8 6l4-4 4 4M8 18l4 4 4-4",
+  showDone:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M8 12l3 3 5-6",
   menu:"M4 7h8m4 0h4M4 17h3m4 0h9M16 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
   calendar:"M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M8 3v4m8-4v4M3 10h18M8 14h1m5 0h1m-7 3h1",
   lists:"M4 4h16v6H4zM4 14h16v6H4zM8 7h1m-1 10h1",
@@ -142,6 +144,14 @@ const calendarMode=()=>["week","scroll"].includes(state.calendarMode)?state.cale
 // Older builds stored only the active view. Remember the month preference
 // separately while in Week and keep the original mode values for compatibility.
 const continuousMonth=()=>calendarMode()==="scroll"||(calendarMode()==="week"&&state.continuous===true);
+// Keep completed tasks visible for existing installations until explicitly hidden.
+const calendarDone=()=>state.calendarDone!==false;
+const emptyDay=()=>calendarDone()?lang("这天还没有安排","Nothing scheduled"):lang("这天没有未完成的任务","No open tasks");
+function calendarSwitch(action,label,short,checked){
+  return '<button type="button" class="cal-switch '+(action==="flow"?"scroll-switch":"done-switch")+'" data-act="'+action+
+    '" role="switch" aria-label="'+label+'" aria-checked="'+checked+'">'+icon(action)+
+    '<span class="full">'+label+'</span><span class="short">'+short+'</span><i aria-hidden="true"></i></button>';
+}
 const monthTitle=d=>displayDate(d,{year:"numeric",month:"long"});
 const weekdays=()=> (zh?"一二三四五六日".split(""):["Mo","Tu","We","Th","Fr","Sa","Su"]).map(d=>'<small>'+d+'</small>').join("");
 function calendar(rows){
@@ -149,15 +159,14 @@ function calendar(rows){
   const tabs=[["month",lang("月历","Month")],["week",lang("周历","Week")]];
   const controls='<div class="cal-controls"><div class="line">'+
     '<strong id="calMonth">'+esc(monthTitle(focus))+'</strong>'+
-    btn("today",lang("今天","Today"),"","soft right")+ib("prev","back",lang("上一页","Previous"))+
-    ib("next","next",lang("下一页","Next"))+'</div>'+
+    '<div class="tools right">'+ib("prev","back",lang("上一页","Previous"))+
+    btn("today",lang("今天","Today"))+ib("next","next",lang("下一页","Next"))+'</div></div>'+
     '<div class="line month-options"><div class="switch cal-tabs" role="group" aria-label="'+lang("日历视图","Calendar view")+'">'+
     tabs.map(([id,label])=>{
       const active=id===(week?"week":"month");
       return '<button type="button" data-act="view" data-key="'+id+'" aria-pressed="'+active+'" class="'+(active?"active":"")+'">'+label+'</button>';
-    }).join("")+'</div>'+(week?'<small>'+lang("点日期查看当天任务","Tap a date to view tasks")+'</small>':
-      '<button type="button" class="scroll-switch" data-act="flow" role="switch" aria-checked="'+continuous+'">'+
-      lang("连续滚动","Continuous scroll")+'<i aria-hidden="true"></i></button>')+'</div></div>';
+    }).join("")+'</div>'+(week?"":calendarSwitch("flow",lang("连续滚动","Continuous scroll"),lang("连续","Scroll"),continuous))+
+    calendarSwitch("showDone",lang("显示已完成","Show completed"),lang("已完成","Done"),calendarDone())+'</div></div>';
   if(!week){
     const hint=continuous?lang("连续月历，上下滑动浏览","Continuous calendar, scroll up or down"):
       lang("整月日历，左右滑动翻月","Month calendar, swipe left or right to change months");
@@ -166,8 +175,8 @@ function calendar(rows){
   }
   return '<div class="calendar">'+controls+'<div class="grid">'+weekdays()+
     T.cells(focus,true).map(d=>{
-      const tasks=rows.filter(([,r])=>T.open(r)&&T.scheduled(r,d));
-      return btn("day",Number(d.slice(-2))+'<span>'+tasks.slice(0,3).map(([,r])=>'<i class="p'+esc(r.task.priority)+'"></i>').join("")+'</span>',
+      const tasks=rows.filter(([,r])=>T.scheduled(r,d)).sort((a,b)=>Number(T.open(b[1]))-Number(T.open(a[1])));
+      return btn("day",Number(d.slice(-2))+'<span>'+tasks.slice(0,3).map(([,r])=>'<i class="'+(T.open(r)?"p"+esc(r.task.priority):"finished")+'"></i>').join("")+'</span>',
         d+" · "+tasks.length,d===focus?"active":d===today?"today":d.slice(0,7)!==focus.slice(0,7)?"muted":"",d);
     }).join("")+'</div></div>';
 }
@@ -366,7 +375,7 @@ function showCalendarDay(day){
   const entries=monthGrid.spans.filter(s=>s.first<=day&&s.last>=day);
   const date=displayDate(day,{weekday:"short",month:"short",day:"numeric"});
   modal(date,entries.length?'<div class="rows">'+entries.map(({list,r})=>taskRow(list,r,0,false,day)).join("")+'</div>':
-    alertNote(lang("这天还没有安排","Nothing scheduled")),
+    alertNote(emptyDay()),
     primary("new",icon("plus")+lang("添加任务","Add task")),"calendar-day");
 }
 function heading(today,rows){
@@ -385,6 +394,7 @@ function listCards(){
     }).join("")+alertNote(lang("点「连接」选择滴答清单、WebDAV 专用目录或 CalDAV 任务日历。每份清单单独绑定，手动同步。","Tap Connect to choose a Dida365 list, WebDAV folder or CalDAV task calendar. Sync each list manually."));
 }
 function render(reset=false){
+  dragSwitch=null;
   const monthly=tab==="calendar"&&search===null&&calendarMode()!=="week";
   const position=!reset&&monthly?monthGrid?.getPosition():null;
   clearTimeout(monthGrid?.timer);
@@ -394,7 +404,7 @@ function render(reset=false){
   document.documentElement.lang=zh?"zh-CN":"en";
   document.documentElement.dataset.theme=state.theme;
   $("#bar").innerHTML='<span class="brand">'+mark+'KotaraCal</span>'+(!native?'<small class="demo">'+lang("演示","Demo")+'</small>':"")+
-    '<span class="right"></span>'+ib("search","search",lang("搜索","Search"))+ib("settings","menu",lang("设置","Settings"));
+    '<div class="tools right">'+ib("search","search",lang("搜索","Search"))+ib("settings","menu",lang("设置","Settings"))+'</div>';
   $("#nav").innerHTML=[["agenda",lang("日程","Agenda")],["calendar",lang("日历","Calendar")],["lists",lang("清单","Lists")]]
     .map(([id,name])=>btn("tab",icon(id)+name,"",tab===id&&search===null?"chosen":"",id)).join("")+
     btn("new",icon("plus"),lang("新建任务","Add task"),"create");
@@ -404,6 +414,7 @@ function render(reset=false){
   rows.sort((a,b)=>(T.dateOf(a[1])||"~").localeCompare(T.dateOf(b[1])||"~")||b[1].task.priority-a[1].task.priority);
   const active=rows.filter(([,r])=>T.open(r));
   const completed=rows.filter(([,r])=>!T.open(r));
+  const calendarRows=calendarDone()?rows:active;
   let content="";
   if(search!==null){
     content='<div class="line search"><input id="query" placeholder="'+lang("搜索标题、正文、标签和检查项","Search tasks, notes, tags, checklist")+'" value="'+esc(search)+'">'+ib("leaveSearch","close",lang("退出搜索","End search"))+'</div><div id="results"></div>';
@@ -413,8 +424,8 @@ function render(reset=false){
     content='<div class="line">'+ib("allLists","back",lang("返回清单","Back to lists"))+'<h2>'+esc(l.name)+(l._davAccount?'<small class="source">'+esc(source(l))+'</small>':"")+'</h2>'+syncButton(l)+'</div>';
     content+=group(lang("全部任务","All tasks"),T.tree(l.tasks.filter(r=>!r.deleted)).map(([r,d])=>[l,r,d]),true)||empty(lang("清单里还没有任务","No tasks in this list"));
   }else if(tab==="calendar"){
-    content=calendar(rows);
-    if(!monthly)content+=group(displayDate(focus,{weekday:"short",month:"short",day:"numeric"}),rows.filter(([,r])=>T.scheduled(r,focus)),false,focus)||empty(lang("这天还没有安排","Nothing scheduled"));
+    content=calendar(calendarRows);
+    if(!monthly)content+=group(displayDate(focus,{weekday:"short",month:"short",day:"numeric"}),calendarRows.filter(([,r])=>T.scheduled(r,focus)),false,focus)||empty(emptyDay());
   }else{
     const now=rows.filter(([,r])=>T.scheduled(r,today));
     const bands=[
@@ -432,7 +443,7 @@ function render(reset=false){
     content+=groups||empty(lang("这里还没有任务","No tasks here"));
   }
   page.innerHTML=content;
-  if(monthly)mountMonth(rows,position);
+  if(monthly)mountMonth(calendarRows,position);
   if(search!==null) showResults();
   if(reset)page.scrollTop=0;
 }
@@ -585,7 +596,7 @@ function settings(){
     "在「清单」中连接滴答清单、WebDAV 专用目录或支持 VTODO 的 CalDAV 任务日历。手机端按清单手动同步，每次都需确认。任务描述和检查项在服务器上可读，请先备份。",
     "In Lists, connect Dida365, a WebDAV folder or a VTODO calendar on CalDAV. You start and confirm each sync for one list. Back up first. Descriptions and checklists are readable on the server."))+
     btn("manageLists",icon("lists")+lang("管理清单","Manage lists"),"","soft")):"";
-  const about=group("KotaraCal · 0.3.3",
+  const about=group("KotaraCal · 0.4.0",
     alertNote(lang("KotaraCal 独立开发，与滴答清单官方无隶属或合作关系。权利问题可在发布仓库 Issues 或发布平台反馈，请勿公开口令或账号资料。核实后将及时更正、替换或移除相关内容。","KotaraCal is independent and unaffiliated with Dida365. Report rights concerns to the publishing platform or repository. Keep tokens and account details private. Confirmed issues will be corrected or removed."))+
     (native?btn("license",lang("开源许可","License"),"","soft"):btn("reset",lang("重置演示","Reset demo"),"","soft")));
   modal(lang("设置","Settings"),ui+connections+local+about,"","preferences");
@@ -715,6 +726,57 @@ function back(){
   return true;
 }
 window.goBack=back;
+function setCalendarSwitch(button,on){
+  const action=button.dataset.act;
+  if((action==="flow"?continuousMonth():calendarDone())===on)return;
+  const focused=button===document.activeElement;
+  if(!update(s=>{
+    if(action==="flow"){
+      s.calendarMode=on?"scroll":"month";
+      s.continuous=on;
+    }else s.calendarDone=on;
+  }))return;
+  // A filter change keeps the same week and fractional scroll offset.
+  render(action==="flow");
+  if(focused)page.querySelector('[data-act="'+action+'"]')?.focus({preventScroll:true});
+}
+// A horizontal swipe sets a direction. Swiping toward the current state does
+// not toggle it, and the WebView's compatibility click must not toggle twice.
+let dragSwitch,skipTap=false;
+page.addEventListener("pointerdown",e=>{
+  if(e.button!==0||dragSwitch)return;
+  skipTap=false;
+  const button=e.target.closest(".cal-switch");
+  if(!button||busy||!sheet.hidden)return;
+  dragSwitch={button,id:e.pointerId,x:e.clientX};
+  button.setPointerCapture?.(e.pointerId);
+});
+page.addEventListener("pointermove",e=>{
+  if(!dragSwitch||dragSwitch.id!==e.pointerId)return;
+  const delta=e.clientX-dragSwitch.x;
+  if(Math.abs(delta)>=8){
+    skipTap=true;
+    dragSwitch.button.dataset.preview=String(delta>0);
+  }else delete dragSwitch.button.dataset.preview;
+});
+function endSwitch(e){
+  if(!dragSwitch||dragSwitch.id!==e.pointerId)return;
+  const {button,x}=dragSwitch;
+  dragSwitch=null;
+  delete button.dataset.preview;
+  if(e.type==="pointerup"&&Math.abs(e.clientX-x)>=8&&button.isConnected&&!busy&&sheet.hidden){
+    skipTap=true;
+    setCalendarSwitch(button,e.clientX>x);
+  }
+}
+for(const event of ["pointerup","pointercancel","lostpointercapture"])page.addEventListener(event,endSwitch);
+page.addEventListener("click",e=>{
+  if(skipTap&&e.detail>0){
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  skipTap=false;
+},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")back();});
 document.addEventListener("input",e=>{
   if(editing)dirty=true;
@@ -732,8 +794,9 @@ document.addEventListener("click",e=>{
     case "discard":return close(true);
     case "tab":tab=key;search=null;filter="";break;
     case "mode":mode=key;break;
-    case "flow":case "view":{
-      const continuous=act==="flow"?!continuousMonth():continuousMonth();
+    case "flow":case "showDone":return setCalendarSwitch(b,b.getAttribute("aria-checked")!=="true");
+    case "view":{
+      const continuous=continuousMonth();
       const view=key==="week"?"week":continuous?"scroll":"month";
       if(view===calendarMode()||!update(s=>{s.calendarMode=view;s.continuous=continuous;}))return;
       break;
@@ -810,7 +873,7 @@ document.addEventListener("click",e=>{
 });
 let gesture;
 page.addEventListener("touchstart",e=>{
-  gesture=e.touches.length===1&&e.target.closest(".calendar,.paged")?e.touches[0]:null;
+  gesture=e.touches.length===1&&!e.target.closest(".cal-controls")&&e.target.closest(".calendar,.paged")?e.touches[0]:null;
 },{passive:true});
 page.addEventListener("touchcancel",()=>{gesture=null;});
 page.addEventListener("touchend",e=>{

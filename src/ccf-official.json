@@ -1,0 +1,579 @@
+{
+  "asOf": "2027-01-01",
+  "source": "Conference calls, organizer announcements and archives. See the link for each edition.",
+  "joint": [
+    {
+      "name": "APWeb-WAIM",
+      "ids": [
+        "conf/apweb",
+        "conf/waim"
+      ],
+      "years": [
+        2026,
+        2027
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "conf/amia",
+      "year": 2026,
+      "deadline": "2026-03-10",
+      "zone": "",
+      "link": "https://amia.org/education-events/amia-2026-annual-symposium/call-participation"
+    },
+    {
+      "id": "conf/ancs",
+      "year": 2021,
+      "deadline": "2021-09-29",
+      "zone": "",
+      "link": "https://www.ripe.net/ripe/mail/archives/raci-list/2021-September/000161.html",
+      "notification": "2021-11-15"
+    },
+    {
+      "id": "conf/apnoms",
+      "year": 2026,
+      "deadline": "2026-06-19",
+      "zone": "",
+      "link": "https://www.ieice.org/cs/icm/apnoms/2026/callForPaper.html",
+      "notification": "2026-07-17"
+    },
+    {
+      "id": "conf/apnoms",
+      "year": 2027,
+      "deadline": "2027-04-30",
+      "zone": "",
+      "link": "https://apnoms.org/2027/call-for-papers.html",
+      "notification": "2027-07-02"
+    },
+    {
+      "id": "conf/apweb",
+      "year": 2026,
+      "deadline": "2026-03-31 23:59:00",
+      "zone": "AoE",
+      "link": "https://conferences.sigappfr.org/apweb2026/call-for-papers/",
+      "notification": "2026-05-09",
+      "round": "Round 1"
+    },
+    {
+      "id": "conf/apweb",
+      "year": 2026,
+      "deadline": "2026-05-24 23:59:00",
+      "zone": "AoE",
+      "link": "https://conferences.sigappfr.org/apweb2026/call-for-papers/",
+      "notification": "2026-06-22",
+      "round": "Round 2"
+    },
+    {
+      "id": "conf/apweb",
+      "year": 2027,
+      "deadline": "2027-03-09 23:59:00",
+      "zone": "AoE",
+      "link": "https://conferences.sigappfr.org/apweb2027/call-for-papers/",
+      "notification": "2027-04-20",
+      "round": "Round 1"
+    },
+    {
+      "id": "conf/apweb",
+      "year": 2027,
+      "deadline": "2027-05-14 23:59:00",
+      "zone": "AoE",
+      "link": "https://conferences.sigappfr.org/apweb2027/call-for-papers/",
+      "notification": "2027-06-22",
+      "round": "Round 2"
+    },
+    {
+      "id": "conf/asru",
+      "year": 2025,
+      "deadline": "2025-05-28",
+      "zone": "",
+      "link": "https://2025.ieeeasru.org/calls/call-for-papers/",
+      "notification": "2025-08-06"
+    },
+    {
+      "id": "conf/avi",
+      "year": 2026,
+      "deadline": "2026-01-25 23:59:00",
+      "zone": "AoE",
+      "link": "https://www.unive.it/web/en/16576/long-and-short-research-papers",
+      "notification": "2026-03-02",
+      "abstract": "2026-01-18 23:59:00"
+    },
+    {
+      "id": "conf/cadgraphics",
+      "year": 2026,
+      "deadline": "2026-08-02",
+      "zone": "",
+      "link": "https://www.asiagraphics.org/CADGraphics2026/paper-submission",
+      "notification": "2026-09-02",
+      "abstract": "2026-07-24"
+    },
+    {
+      "id": "conf/cases",
+      "year": 2026,
+      "deadline": "2026-03-30",
+      "zone": "",
+      "link": "https://esweek.org/wp-content/uploads/2025/12/CASES_26_CFP.pdf",
+      "notification": "2026-07-17",
+      "abstract": "2026-03-23",
+      "round": "Journal track"
+    },
+    {
+      "id": "conf/cases",
+      "year": 2027,
+      "deadline": "2027-03-29",
+      "zone": "",
+      "link": "https://esweek.org/cases_cfp/",
+      "notification": "2027-07-16",
+      "abstract": "2027-03-22",
+      "round": "Journal track"
+    },
+    {
+      "id": "conf/coopis",
+      "year": 2026,
+      "deadline": "2026-07-03",
+      "zone": "",
+      "link": "https://coopis.scitevents.org/CallForPapers.aspx?y=2026",
+      "notification": "2026-09-03"
+    },
+    {
+      "id": "conf/coopis",
+      "year": 2027,
+      "deadline": "2027-07-01",
+      "zone": "",
+      "link": "https://coopis.scitevents.org/CallForPapers.aspx",
+      "notification": "2027-09-10"
+    },
+    {
+      "id": "conf/cosit",
+      "year": 2026,
+      "deadline": "2026-02-27",
+      "zone": "",
+      "link": "https://www.cosit2026.uk/",
+      "notification": "2026-04-20"
+    },
+    {
+      "id": "conf/csl",
+      "year": 2027,
+      "deadline": "2026-07-15",
+      "zone": "",
+      "link": "https://csl2027.github.io/",
+      "notification": "2026-10-15",
+      "abstract": "2026-07-08"
+    },
+    {
+      "id": "conf/drm",
+      "year": 2011,
+      "deadline": "2011-06-27",
+      "zone": "",
+      "link": "https://www.ieee-security.org/Calendar/cfps/cfp-DRM2011.html",
+      "notification": "2011-08-05"
+    },
+    {
+      "id": "conf/dsaa",
+      "year": 2026,
+      "deadline": "2026-06-07",
+      "zone": "",
+      "link": "https://dsaa-2026.vercel.app/calls/research-track",
+      "notification": "2026-08-21",
+      "round": "Research track"
+    },
+    {
+      "id": "conf/faw",
+      "year": 2026,
+      "deadline": "2026-09-07",
+      "zone": "",
+      "link": "https://ijtcs-faw2026.github.io/IJTCS-FAW2026/",
+      "notification": "2026-09-30"
+    },
+    {
+      "id": "conf/fpl",
+      "year": 2026,
+      "deadline": "2026-04-03",
+      "zone": "",
+      "link": "https://easychair.org/cfp/fpl2026",
+      "abstract": "2026-03-27"
+    },
+    {
+      "id": "conf/fsttcs",
+      "year": 2026,
+      "deadline": "2026-07-11",
+      "zone": "",
+      "link": "https://www.fsttcs.org.in/2026/",
+      "notification": "2026-09-15",
+      "abstract": "2026-07-04"
+    },
+    {
+      "id": "conf/gpc",
+      "year": 2026,
+      "deadline": "2026-08-18",
+      "zone": "",
+      "link": "https://www.crowdos.cn/GPC2026/home.html",
+      "notification": "2026-09-30"
+    },
+    {
+      "id": "conf/hipc",
+      "year": 2026,
+      "deadline": "2026-07-08",
+      "zone": "",
+      "link": "https://hipc.org/papers/",
+      "notification": "2026-09-18",
+      "abstract": "2026-07-01"
+    },
+    {
+      "id": "conf/hoti",
+      "year": 2026,
+      "deadline": "2026-05-20",
+      "zone": "",
+      "link": "https://hoti.org/2026/call-for-papers.html",
+      "notification": "2026-06-26",
+      "abstract": "2026-05-20"
+    },
+    {
+      "id": "conf/icig",
+      "year": 2025,
+      "deadline": "2025-06-02",
+      "zone": "",
+      "link": "https://asiagraphics.org/icig-2025-call-for-papers",
+      "notification": "2025-07-15"
+    },
+    {
+      "id": "conf/icsr",
+      "year": 2025,
+      "deadline": "2024-12-03",
+      "zone": "",
+      "link": "https://conf.researchr.org/home/icsr-2025",
+      "notification": "2025-01-10"
+    },
+    {
+      "id": "conf/ictac",
+      "year": 2026,
+      "deadline": "2026-06-22",
+      "zone": "",
+      "link": "https://ictac2026.github.io/",
+      "notification": "2026-08-10",
+      "abstract": "2026-06-22"
+    },
+    {
+      "id": "conf/icwe",
+      "year": 2026,
+      "deadline": "2026-02-20",
+      "zone": "",
+      "link": "https://icwe2026.webengineering.org/index.php/research-track/",
+      "abstract": "2026-02-06"
+    },
+    {
+      "id": "conf/icwe",
+      "year": 2027,
+      "deadline": "2027-02-15",
+      "zone": "",
+      "link": "https://easychair.org/cfp/ICWE2027",
+      "notification": "2027-04-05",
+      "abstract": "2027-02-08"
+    },
+    {
+      "id": "conf/icxr",
+      "year": 2026,
+      "deadline": "2026-07-07 23:59:00",
+      "zone": "AoE",
+      "link": "https://icxr.net/2026/CallForPapers.html",
+      "notification": "2026-09-03",
+      "abstract": "2026-07-01 23:59:00"
+    },
+    {
+      "id": "conf/ilp",
+      "year": 2026,
+      "deadline": "2026-06-15",
+      "zone": "",
+      "link": "https://ijclr2026.webs.upv.es/",
+      "notification": "2026-07-24",
+      "round": "IJCLR (incorporating ILP)"
+    },
+    {
+      "id": "conf/im",
+      "year": 2021,
+      "deadline": "2020-10-18",
+      "zone": "",
+      "link": "https://www.comsoc.org/conferences-events/ifipieee-international-symposium-integrated-network-management-2021"
+    },
+    {
+      "id": "conf/ipccc",
+      "year": 2026,
+      "deadline": "2026-08-22",
+      "zone": "",
+      "link": "https://ipccc.org/ipccc2026/main.php?page=3",
+      "notification": "2026-10-07",
+      "abstract": "2026-08-22"
+    },
+    {
+      "id": "conf/ipco",
+      "year": 2027,
+      "deadline": "2026-11-10",
+      "zone": "",
+      "link": "https://ieor.columbia.edu/ipco2027/ipco-2027-call-papers",
+      "notification": "2027-01-31",
+      "round": "Extended abstract (main track)"
+    },
+    {
+      "id": "conf/islped",
+      "year": 2026,
+      "deadline": "2026-03-18 23:59:00",
+      "zone": "AoE",
+      "link": "https://www.islped.org/2026/",
+      "notification": "2026-05-18",
+      "abstract": "2026-03-11 23:59:00"
+    },
+    {
+      "id": "conf/islped",
+      "year": 2027,
+      "deadline": "2027-03-15 23:59:00",
+      "zone": "AoE",
+      "link": "https://www.islped.org/2027/",
+      "notification": "2027-05-17",
+      "abstract": "2027-03-08 23:59:00"
+    },
+    {
+      "id": "conf/ispw",
+      "year": 2024,
+      "deadline": "2024-03-29",
+      "zone": "",
+      "link": "https://icssp2024.events.isspa-process.org/important-dates/",
+      "notification": "2024-05-07"
+    },
+    {
+      "id": "conf/lopstr",
+      "year": 2026,
+      "deadline": "2026-05-31",
+      "zone": "",
+      "link": "https://icfp26.sigplan.org/dates",
+      "notification": "2026-07-03",
+      "abstract": "2026-05-20",
+      "round": "LOPSTR+PPDP"
+    },
+    {
+      "id": "conf/mascots",
+      "year": 2026,
+      "deadline": "2026-06-05",
+      "zone": "",
+      "link": "https://mascots26.iitis.pl/call-for-papers/"
+    },
+    {
+      "id": "conf/mass",
+      "year": 2026,
+      "deadline": "2026-05-24",
+      "zone": "",
+      "link": "https://mass-conf.github.io/2026/callforpapers.html",
+      "notification": "2026-08-14"
+    },
+    {
+      "id": "conf/memocode",
+      "year": 2026,
+      "deadline": "2026-06-01 23:59:00",
+      "zone": "AoE",
+      "link": "https://memocode2026.github.io/callforpapers.html",
+      "notification": "2026-07-24",
+      "abstract": "2026-06-01 23:59:00"
+    },
+    {
+      "id": "conf/mfcs",
+      "year": 2026,
+      "deadline": "2026-04-24",
+      "zone": "",
+      "link": "https://mfcs2026.irif.fr/",
+      "notification": "2026-06-19",
+      "round": "Extended abstract (main track)"
+    },
+    {
+      "id": "conf/mobiquitous",
+      "year": 2026,
+      "deadline": "2026-06-14",
+      "zone": "",
+      "link": "https://mobiquitous.eai-conferences.org/2026/call-for-papers/",
+      "notification": "2026-07-31",
+      "round": "Round 1"
+    },
+    {
+      "id": "conf/mobiquitous",
+      "year": 2026,
+      "deadline": "2026-06-28",
+      "zone": "",
+      "link": "https://mobiquitous.eai-conferences.org/2026/call-for-papers/",
+      "notification": "2026-08-14",
+      "round": "Round 2"
+    },
+    {
+      "id": "conf/mobiquitous",
+      "year": 2027,
+      "deadline": "2027-01-05",
+      "zone": "",
+      "link": "https://mobiquitous.eai-conferences.org/2027/call-for-papers/",
+      "notification": "2027-02-20"
+    },
+    {
+      "id": "conf/nas",
+      "year": 2026,
+      "deadline": "2026-07-19",
+      "zone": "",
+      "link": "https://easychair.org/cfp/nas2026",
+      "notification": "2026-08-15",
+      "abstract": "2026-07-08"
+    },
+    {
+      "id": "conf/nocs",
+      "year": 2023,
+      "deadline": "2023-05-08",
+      "zone": "",
+      "link": "https://nocs2023.github.io/cfp.html",
+      "notification": "2023-07-28",
+      "abstract": "2023-05-08"
+    },
+    {
+      "id": "conf/npc",
+      "year": 2026,
+      "deadline": "2026-08-15",
+      "zone": "",
+      "link": "https://npc-conference.github.io/",
+      "notification": "2026-09-15",
+      "round": "Cycle A"
+    },
+    {
+      "id": "conf/npc",
+      "year": 2026,
+      "deadline": "2026-09-15",
+      "zone": "",
+      "link": "https://npc-conference.github.io/",
+      "notification": "2026-10-15",
+      "round": "Cycle B"
+    },
+    {
+      "id": "conf/p2p",
+      "year": 2013,
+      "deadline": "2013-04-12",
+      "zone": "",
+      "link": "https://mailarchive.ietf.org/arch/msg/p2prg/luwxAUcVaqeqY0co-IyKhXbL5os/",
+      "notification": "2013-07-12",
+      "abstract": "2013-04-05"
+    },
+    {
+      "id": "conf/paste",
+      "year": 2013,
+      "deadline": "2013-02-15",
+      "zone": "",
+      "link": "https://www.cs.williams.edu/~freund/PASTE2013/cfp.html",
+      "notification": "2013-03-29"
+    },
+    {
+      "id": "conf/sagt",
+      "year": 2026,
+      "deadline": "2026-05-26",
+      "zone": "",
+      "link": "https://www.uni-augsburg.de/de/fakultaet/fai/conferences/sagt-2026/",
+      "notification": "2026-07-09",
+      "abstract": "2026-05-20"
+    },
+    {
+      "id": "conf/service",
+      "year": 2025,
+      "deadline": "2025-03-22",
+      "zone": "",
+      "link": "https://www.ccf.org.cn/Media_list/TC/2025-03-17/839611.shtml",
+      "notification": "2025-04-15"
+    },
+    {
+      "id": "conf/service",
+      "year": 2027,
+      "deadline": "2027-03-25",
+      "zone": "",
+      "link": "https://easychair.org/cfp/icss2027",
+      "notification": "2027-04-25"
+    },
+    {
+      "id": "conf/spin",
+      "year": 2026,
+      "deadline": "2026-01-29",
+      "zone": "",
+      "link": "https://spin-web.github.io/SPIN2026/cfp",
+      "notification": "2026-03-05",
+      "abstract": "2026-01-22"
+    },
+    {
+      "id": "conf/spin",
+      "year": 2027,
+      "deadline": "2027-01-28",
+      "zone": "",
+      "link": "https://spin-web.github.io/SPIN2027/cfp",
+      "notification": "2027-03-05",
+      "abstract": "2027-01-21"
+    },
+    {
+      "id": "conf/ssdbm",
+      "year": 2026,
+      "deadline": "2026-05-10",
+      "zone": "",
+      "link": "https://ssdbm.org/2026/callpaper.html",
+      "notification": "2026-06-14",
+      "abstract": "2026-05-10"
+    },
+    {
+      "id": "conf/ssdbm",
+      "year": 2027,
+      "deadline": "2027-03-08 23:59:00",
+      "zone": "AoE",
+      "link": "https://ssdbm.org/2027/callpaper",
+      "notification": "2027-04-19",
+      "abstract": "2027-03-01 23:59:00"
+    },
+    {
+      "id": "conf/stacs",
+      "year": 2027,
+      "deadline": "2026-10-11 23:59:00",
+      "zone": "AoE",
+      "link": "https://events.gwdg.de/event/1460/",
+      "notification": "2026-12-22"
+    },
+    {
+      "id": "conf/vrst",
+      "year": 2026,
+      "deadline": "2026-06-24 23:59:59",
+      "zone": "AoE",
+      "link": "https://vrst.acm.org/vrst2026/cfp/",
+      "notification": "2026-08-28",
+      "abstract": "2026-06-17 23:59:59"
+    },
+    {
+      "id": "conf/vts",
+      "year": 2026,
+      "deadline": "2025-12-05",
+      "zone": "",
+      "link": "https://tttc-vts.org/public_html/new/2026/key-dates/",
+      "notification": "2026-01-31",
+      "abstract": "2025-12-05"
+    },
+    {
+      "id": "conf/vts",
+      "year": 2027,
+      "deadline": "2026-12-04",
+      "zone": "",
+      "link": "https://tttc-vts.org/public_html/new/2027/key-dates/",
+      "notification": "2027-01-29",
+      "abstract": "2026-11-20"
+    },
+    {
+      "id": "conf/webdb",
+      "year": 2018,
+      "deadline": "2018-02-25 23:59:00",
+      "zone": "AoE",
+      "link": "https://webdb2018.eurecom.fr/previous.html",
+      "notification": "2018-03-18"
+    },
+    {
+      "id": "conf/wicsa",
+      "year": 2016,
+      "deadline": "2016-01-21 23:59:00",
+      "zone": "AoE",
+      "link": "https://icsa-conferences.org/series/WICSA/2016/dates.html",
+      "notification": "2016-02-15",
+      "abstract": "2016-01-18 23:59:00"
+    }
+  ]
+}

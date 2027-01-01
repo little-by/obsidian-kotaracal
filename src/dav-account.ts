@@ -25,11 +25,19 @@ export class DavAccounts {
   constructor(private state: State, private secrets: Secrets, private request: DavRequest,
     private persist: () => Promise<void>) {}
 
+  private requireActive(kind: DavList["kind"]) {
+    if (this.state.syncMethod !== undefined && this.state.syncMethod !== kind) {
+      throw new Error(t("该 DAV 服务未启用，请先在「连接与同步」中切换服务。",
+        "This DAV service is inactive. Select it in Connections and sync first."));
+    }
+  }
+
   connected(list: DavList) {
     return !!this.secrets.getSecret(secretKey(list.id));
   }
 
   async open(list: DavList) {
+    this.requireActive(list.kind);
     if (!list.enabled) throw new Error(t("请先恢复此清单同步。", "Resume sync for this list first."));
     const value = this.secrets.getSecret(secretKey(list.id));
     if (!value) throw reconnect();
@@ -44,6 +52,7 @@ export class DavAccounts {
   }
 
   async test(input: DavInput) {
+    this.requireActive(input.kind);
     if (input.reconnectId) {
       const previous = this.state.davLists?.find(l => l.id === input.reconnectId);
       if (!previous || previous.identity !== await identity(input.kind, collectionUrl(input.url), input.username.trim())) throw reconnect();
@@ -54,6 +63,7 @@ export class DavAccounts {
 
   async add(input: DavInput) {
     const { kind, password } = input;
+    this.requireActive(kind);
     const url = collectionUrl(input.url), username = input.username.trim(), name = input.name.trim();
     if (!name || /[\r\n]/.test(name) || name.length > 100) throw new Error(t("请输入清单名称（最多 100 字）。", "Enter a list name up to 100 characters."));
     const key = await identity(kind, url, username);
@@ -73,21 +83,30 @@ export class DavAccounts {
 
   async setEnabled(id: string, enabled: boolean, forget = false) {
     const list = this.state.davLists?.find(l => l.id === id);
+    if (list) this.requireActive(list.kind);
     if (!list || (enabled && !this.connected(list))) throw reconnect();
     const next = { ...list, enabled };
     delete next.error;
-    await this.replace(next);
+    await this.replace(next, forget);
     if (forget) this.secrets.setSecret(secretKey(id), "");
   }
 
-  private async replace(list: DavList) {
-    const { davLists, projects } = this.state;
+  private async replace(list: DavList, forget = false) {
+    const { davLists, projects, nativeEnabled, uploads } = this.state;
     this.state.davLists = [...(davLists ?? []).filter(l => l.id !== list.id), list];
     this.state.projects = withDav(projects, this.state.davLists);
+    // Switching services and pausing a list keep consent. Explicitly
+    // forgetting a connection requires a fresh review on reconnect.
+    if (forget && this.state.nativeProject === list.id) {
+      this.state.nativeEnabled = false;
+      this.state.uploads = uploads && { body: uploads.body };
+    }
     try { await this.persist(); }
     catch (error) {
       this.state.davLists = davLists;
       this.state.projects = projects;
+      this.state.nativeEnabled = nativeEnabled;
+      this.state.uploads = uploads;
       throw error;
     }
   }

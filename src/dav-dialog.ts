@@ -132,8 +132,8 @@ class DavDialog extends Modal {
     const page = this.page(t("断开连接？", "Disconnect this list?"));
     page.createEl("strong", { text: list.name + " · " + list.host });
     page.createEl("p", { cls: "dida-help", text: t(
-      "这会暂停同步并清除该清单保存的密码。本地任务、关联笔记和服务器数据都会保留。使用相同的地址和用户名可以重新连接。",
-      "This pauses sync and forgets the saved password. Local tasks, linked notes and server data stay in place. Use the same URL and username to reconnect.") });
+      "这会暂停同步并清除该清单保存的密码。本地任务、关联笔记和服务器数据都会保留。可用相同地址和用户名重新连接。若它是复选框目标清单，重连后需重新开启复选框同步。",
+      "This pauses sync and forgets the password. Tasks, notes and server data stay in place. Reconnect with the same URL and username. If this is the checkbox destination, turn checkbox sync back on after reconnecting.") });
     const error = page.createDiv({ cls: "dida-error", attr: { role: "alert" } });
     const bar = page.createDiv("dida-controls");
     button(bar, t("取消", "Cancel"), () => this.overview()).focus();

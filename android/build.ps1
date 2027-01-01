@@ -5,7 +5,8 @@ param(
     [string] $SdkRoot = $env:ANDROID_HOME,
     [string] $Platform,
     [string] $BuildTools,
-    [string] $JavaHome = $env:JAVA_HOME
+    [string] $JavaHome = $env:JAVA_HOME,
+    [string] $DebugKeyPath
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -47,8 +48,19 @@ if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Unexpected manifest version.'
 $output = Join-Path $PSScriptRoot 'build'
 $apk = Join-Path $output "KotaraCal-$version-debug.apk"
 $key = Join-Path $output 'kotaracal-local-debug.keystore'
+# A clean build can reuse an existing KotaraCal test signature without
+# copying the private keystore into the checkout. External keys are read only.
+if ($DebugKeyPath) {
+    $inputKey = Get-Item -LiteralPath $DebugKeyPath -Force
+    if ($inputKey -isnot [IO.FileInfo] -or $inputKey.LinkTarget -or !$inputKey.Length) {
+        throw 'Supply an existing, non-linked KotaraCal debug keystore.'
+    }
+    $key = $inputKey.FullName
+}
 if (!(Test-Path -LiteralPath $output)) { New-Item -ItemType Directory -Path $output | Out-Null }
-foreach ($path in @($output, $apk, $key)) {
+$writePaths = @($output, $apk)
+if (!$DebugKeyPath) { $writePaths += $key }
+foreach ($path in $writePaths) {
     if ((Test-Path -LiteralPath $path) -and ((Get-Item -Force -LiteralPath $path).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         throw 'Refusing to follow a redirected build output.'
     }
@@ -98,7 +110,7 @@ try {
     # This deliberately uses conventional public debug credentials. The private
     # test key stays in ignored build/ for repeat installation on this machine.
     $alias = 'kotaracal-local-debug'
-    if (!(Test-Path -LiteralPath $key)) {
+    if (!$DebugKeyPath -and !(Test-Path -LiteralPath $key)) {
         Invoke-BuildTool $keytool @('-genkeypair', '-alias', $alias, '-keystore', $key, '-storetype', 'PKCS12',
             '-storepass', 'android', '-keypass', 'android', '-keyalg', 'RSA', '-keysize', '2048',
             '-validity', '3650', '-dname', 'CN=KotaraCal Local Test', '-noprompt')

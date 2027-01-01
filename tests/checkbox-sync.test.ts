@@ -64,14 +64,14 @@ function fixture(source: string, allowReopen = true) {
   };
   let native = new NativeTasks(app);
   const engine = new SyncEngine(state, api, async () => {});
-  const scan = async () => {
+  const scan = async (accepts?: (id: string) => boolean) => {
     await native.scan(!!state.nativeEnabled, state.nativePath!, state.folder);
-    return reconcileCheckboxes(state, native);
+    return reconcileCheckboxes(state, native, undefined, [], accepts);
   };
-  const sync = async () => {
-    await scan();
+  const sync = async (accepts?: (id: string) => boolean) => {
+    await scan(accepts);
     await engine.sync();
-    await scan();
+    await scan(accepts);
   };
   const restart = () => { native = new NativeTasks(app); };
   return { file, state, cloud, writes, scan, sync, native, restart };
@@ -92,6 +92,83 @@ test("复选框进入所选 DAV 清单，切换目标后已关联任务及其层
   assert.equal(child.task.projectId, project);
   assert.equal(child.task.parentId, parent.task.id);
   assert.deepEqual(didaScope(h.state).scoped.entries.map(e => e.task.title), ["项目乙"]);
+});
+
+test("切换服务时保留原标识和冲突，暂停父项下整条新分支等切回后再按原层级同步", async () => {
+  const h = fixture("- [ ] 旧清单父项\n  - [ ] 已绑定子项");
+  const dida = (id: string) => id === "p1";
+  await h.sync(dida);
+  const [parent, child] = h.state.entries;
+  const key = parent.checkbox!.key;
+  parent.noteError = "待处理";
+  h.file.body = h.file.body.replace("旧清单父项", "本机改名") +
+    "\n    - [ ] 孙项\n      - [ ] 曾孙项\n  - [ ] 新增子项\n- [ ] 新服务的独立任务";
+  const dav = "dav:" + crypto.randomUUID();
+  h.state.nativeProject = dav;
+  await h.scan(id => id === dav);
+  h.restart();
+  await h.scan(id => id === dav);
+  assert.deepEqual(h.state.entries.map(e => e.task.title), ["旧清单父项", "已绑定子项", "新服务的独立任务"]);
+  assert.equal(h.file.body.split("\n").slice(2, 5).join("\n"), "    - [ ] 孙项\n      - [ ] 曾孙项\n  - [ ] 新增子项");
+  assert.match(h.file.body, /新服务的独立任务 <!-- kotaracal-task:/);
+  assert.ok(parent.checkbox?.paused && child.checkbox?.paused);
+  assert.equal(parent.noteError, "待处理");
+  assert.equal(parent.checkbox.key, key);
+  const independent = h.state.entries[2];
+  assert.equal(independent.task.projectId, dav);
+  assert.ok(!independent.checkbox?.paused);
+  h.state.nativeProject = "p1";
+  await h.sync(dida);
+  assert.equal(h.cloud.size, 5);
+  assert.equal(h.cloud.get(parent.task.id)?.title, "本机改名");
+  assert.equal(parent.checkbox.key, key);
+  assert.ok(independent.checkbox?.paused);
+  const [grandchild, leaf, newChild] = h.state.entries.slice(3);
+  assert.equal((h.file.body.match(/kotaracal-task:/g) ?? []).length, 6);
+  assert.equal(h.cloud.get(grandchild.task.id)?.parentId, child.task.id);
+  assert.equal(h.cloud.get(leaf.task.id)?.parentId, grandchild.task.id);
+  assert.equal(h.cloud.get(newChild.task.id)?.parentId, parent.task.id);
+  assert.ok([...h.cloud.values()].every(task => task.projectId === "p1"));
+});
+
+test("目标清单暂停、缺失时不打新标识、不回退默认清单，已绑定任务不会变成普通任务", async () => {
+  const h = fixture("- [ ] 之前已绑定");
+  await h.sync();
+  const [parent] = h.state.entries;
+  const updated = h.file.body.replace("之前已绑定", "暂停期间修改") + "\n  - [ ] 新子任务\n- [ ] 新任务";
+  h.file.body = updated;
+  for (const target of ["p1", undefined]) {
+    h.state.nativeProject = target;
+    await h.sync(id => id === "inbox");
+    assert.equal(h.state.entries.length, 1);
+    assert.ok(parent.checkbox?.paused);
+    assert.equal(h.file.body, updated);
+    assert.deepEqual(h.writes, ["create 之前已绑定"]);
+  }
+  h.state.nativeProject = "p1";
+  await h.sync(id => id === "p1");
+  assert.equal(h.state.entries.length, 3);
+  assert.equal(h.cloud.get(parent.task.id)?.title, "暂停期间修改");
+  assert.equal(h.cloud.get(h.state.entries[1].task.id)?.parentId, parent.task.id);
+});
+
+test("同一服务的旧清单暂停期间不接收新子项，恢复后随父任务进入旧清单", async () => {
+  const h = fixture("- [ ] 旧父项");
+  const old = "dav:" + crypto.randomUUID(), current = "dav:" + crypto.randomUUID();
+  h.state.nativeProject = old;
+  await h.scan(id => id === old);
+  h.state.nativeProject = current;
+  h.file.body += "\n  - [ ] 子项\n    - [ ] 孙项\n- [ ] 新父项";
+  await h.scan(id => id === current);
+  assert.deepEqual(h.state.entries.map(e => e.task.projectId), [old, current]);
+  await h.scan(id => id === old || id === current);
+  const [parent, fresh, child, leaf] = h.state.entries;
+  assert.equal(fresh.task.projectId, current);
+  assert.equal(child.task.projectId, old);
+  assert.ok(child.task.id.startsWith(old + ":"));
+  assert.equal(child.task.parentId, parent.task.id);
+  assert.equal(leaf.task.projectId, old);
+  assert.equal(leaf.task.parentId, child.task.id);
 });
 
 test("原生复选框取消勾选，滴答确认才算同步成功，失败不会自动重复提交", async () => {

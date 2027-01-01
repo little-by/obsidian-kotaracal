@@ -5,6 +5,25 @@
 @import "./guide.css";
 @import "./mobile-canvas.css";
 @import "./leftovers-dialog.css";
+@import "./transfer-dialog.css";
+@import "./list-table.css";
+@import "./ccf.css";
+.kc-merge-dialog .kc-merge-target { width: 100%; }
+.kc-merge-dialog .kc-merge-preview {
+  background: var(--background-secondary);
+  border-radius: var(--radius-m);
+  padding: var(--size-4-3);
+  margin-block: var(--size-4-3);
+  overflow-wrap: anywhere;
+}
+.kc-merge-dialog .kc-merge-preview ul {
+  max-height: 22vh;
+  overflow-y: auto;
+  font-size: var(--font-ui-small);
+  padding-inline-start: 1.4em;
+  margin-block: var(--size-4-2);
+}
+.kc-merge-dialog .kc-merge-preview p:last-child { margin-bottom: 0; }
 .dida-cal .dc-source { color: var(--text-muted); font-size: 12px; margin-top: 8px; overflow-wrap: anywhere; }
 
 .workspace-leaf-content[data-type="kotaracal-view"] .view-content.dida-pane {
@@ -78,8 +97,53 @@
   padding-inline-start: 9px;
   font-weight: var(--font-semibold, 600);
 }
+.dida-settings .setting-item[hidden], .dida-settings .dida-service[hidden] { display: none; }
 .dida-settings .dida-service:not([hidden]) { margin-block: 10px; }
 .dida-settings .dida-service .dida-controls { margin-bottom: 12px; }
+.kc-sync-lists {
+  padding: 12px;
+  margin-block: 8px 16px;
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+}
+.kc-sync-head, .kc-default-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: var(--font-ui-small);
+}
+.kc-sync-head strong, .kc-default-hint span { margin-right: auto; }
+.kc-sync-head button, .kc-default-hint button { font-size: inherit; }
+.kc-default-hint { padding-block: 0 12px; color: var(--text-muted); }
+.kc-default-hint.is-warning {
+  margin-block: 0 12px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--color-orange);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--color-orange) 10%, transparent);
+  color: var(--text-normal);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.kc-default-hint.is-warning span { flex: 1 1 15em; }
+.kc-default-hint.is-warning button { white-space: normal; height: auto; min-height: var(--input-height); max-width: 100%; }
+.kc-sync-rows { max-height: min(32vh, 280px); overflow: auto; margin-block: 8px; }
+.kc-sync-rows label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 6px;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.kc-sync-rows label:hover { background: var(--background-modifier-hover); }
+.kc-sync-rows input { flex-shrink: 0; margin: 0; }
+.kc-scope-total { margin-inline-start: auto; color: var(--text-muted); font-size: var(--font-ui-smaller); flex-shrink: 0; }
+.dida-check[hidden] { display: none; }
+.kc-destination { margin-top: -6px; }
 .dida-settings .setting-item-info { flex: 1 1 13rem; }
 .dida-settings .setting-item-control { max-width: 100%; flex-wrap: wrap; }
 .dida-settings .kc-prefix-help { flex-basis: 100%; line-height: 1.5; }
@@ -124,6 +188,18 @@
 .dida-error:empty { display: none; }
 .dida-issue { padding: 14px 0; gap: 9px; overflow-wrap: anywhere; }
 .dida-issue + .dida-issue { border-top: 1px solid var(--background-modifier-border); }
+.dida-issue .kc-issue-trash { color: var(--text-error); }
+.dida-issue .dida-controls:has(> .kc-issue-confirm) > button { display: none; }
+.kc-issue-confirm {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border-radius: var(--radius-m);
+  background: var(--background-secondary);
+}
+.kc-issue-confirm .dida-controls { margin-top: 4px; }
 .dida-diff {
   white-space: pre-wrap;
   padding: 10px;

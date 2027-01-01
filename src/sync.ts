@@ -2,13 +2,13 @@ import { t, type LanguagePreference } from "./i18n";
 import { DIDA_ENABLED, LOCAL_INBOX, localList } from "./features";
 import { DEFAULT_NOTE_PREFIX } from "./note-keys";
 import type { DidaApi } from "./api";
-import type { DavList } from "./routing";
+import { didaCatalog, didaEntrySelected, didaSelected, type DavList } from "./routing";
 import type { Project, Task } from "./model";
 import { differences, labels, merge, same, type Field } from "./merge";
 import { moveFamily, parentFirst, parentProblem, remapParent } from "./hierarchy";
 
 type Cloud = Pick<DidaApi, "projects" | "tasks" | "get" | "completed" | "create" | "update" | "move" | "complete">
-  & Partial<Pick<DidaApi, "reopen" | "moveMany">>;
+  & Partial<Pick<DidaApi, "reopen" | "moveMany" | "identifyInbox">>;
 
 export interface Problem {
   ambiguousCreate?: boolean;
@@ -23,6 +23,12 @@ export interface Problem {
 
 export interface Entry {
   task: Task;
+  // Local binding survives assignment of a server ID. Never serialized as
+  // part of the remote task, its note, or a DAV object.
+  ccfFollow?: import("./ccf-follow").CcfBinding;
+  // One record moves from the local profile into the regular Dida365 queue.
+  // Keep its original list until every upload and note write has settled.
+  migratingFrom?: string;
   dav?: { resource: string; etag: string };
   moveGroup?: string;
   checkbox?: CheckboxBinding;
@@ -55,18 +61,36 @@ export interface CheckboxBinding {
 }
 
 export type FileAction = "keep" | "archive" | "trash";
+export type SyncMethod = "local" | "dida" | "caldav" | "webdav";
+export type NativeTargets = Partial<Record<Exclude<SyncMethod, "local">, {
+  project: string;
+  enabled: boolean;
+  approval?: string;
+}>>;
 export interface State {
+  ccfEnabled?: boolean;
+  ccf?: import("./ccf").CcfOptions;
   pluginVersion?: string;
   notePrefix?: string;
   notePrefixHistory?: string[];
   davLists?: DavList[];
-  syncMethod?: "dida" | "caldav" | "webdav";
+  // Only this service can sync. Switching never overwrites each list's mode.
+  syncMethod?: SyncMethod;
+  defaultProjects?: Partial<Record<SyncMethod, string>>;
   language?: LanguagePreference;
   uploads?: { body?: boolean; native?: string };
   secretId?: string;
   // Set only after an explicit connection. "inbox" means the server did
   // not return an account-specific Inbox ID.
   didaInbox?: string;
+  // Undefined includes future lists. An explicit empty selection pauses all.
+  didaProjectIds?: string[];
+  // Unlinking is stronger than pausing. "All" must not import another
+  // copy of a list the user has just converted to a local one.
+  didaDetachedIds?: string[];
+  newListPreference?: "follow" | "local" | "ask";
+  syncDefaultPrompted?: boolean;
+  localInboxHidden?: boolean;
   entries: Entry[];
   projects: Project[];
   lastSync: string;
@@ -85,6 +109,7 @@ export interface State {
   nativeEnabled?: boolean;
   nativePath?: string;
   nativeProject?: string;
+  nativeTargets?: NativeTargets;
   ignoredCheckboxes?: string[];
   onDelete?: FileAction | "ask";
 }
@@ -257,7 +282,26 @@ function rolledForward(remote: Task, base: Task) {
 
 export class SaveFailure extends Error {}
 
-/** A sync reads all active lists before it sends any changes. A partial list
+// A local move needs both lists. A partially completed family move must be
+// paused as a whole, including drafts already pointing at the destination.
+function selectedEntries(state: State, tasks: Map<string, Task>, outside: Set<string>) {
+  const paused = new Set<Entry>();
+  const groups = new Set<string>();
+  for (const entry of state.entries) {
+    if (didaEntrySelected(state, entry) && (!outside.has(entry.task.id) || tasks.has(entry.task.id))) continue;
+    paused.add(entry);
+    if (entry.moveGroup) groups.add(entry.moveGroup);
+  }
+  return state.entries.filter(entry => {
+    if (!paused.has(entry) && !(entry.moveGroup && groups.has(entry.moveGroup))) return true;
+    // A server-side move into a selected list must not create a second
+    // record for an ID that still belongs to a paused local entry.
+    tasks.delete(entry.task.id);
+    return false;
+  });
+}
+
+/** A sync reads all selected lists before it sends any changes. A partial list
  * response must never be interpreted as a deletion or a new local task. */
 export class SyncEngine {
   private readonly waitingChildren = new Map<Entry, Entry[]>();
@@ -273,6 +317,17 @@ export class SyncEngine {
     catch { throw new SaveFailure(t("无法保存同步记录，已暂停向滴答写入。", "Could not save the sync state. Writes to Dida365 are paused.")); }
   }
 
+  // A second client can move a task between a write and its read-back. Do
+  // not follow it with another write (e.g. complete) in a paused list.
+  private checkedWrite(task: Task, created = false) {
+    if (didaSelected(this.state, task.projectId)) return task;
+    const error = new Error(t(
+      "滴答返回的任务位于未开启同步的清单，已暂停后续操作。请核对任务所在清单。",
+      "Dida365 returned a task outside the sync scope. Further changes are paused. Check which list the task is in.",
+    ));
+    throw created ? Object.assign(error, { createdId: task.id }) : error;
+  }
+
   private async readMoveGroup(backed: Entry[], tasks: Map<string, Task>, available: Set<string>, to: string) {
     // A completed member may predate the history window. After an
     // interruption it may also be absent from its original project.
@@ -284,6 +339,7 @@ export class SyncEngine {
         if (!project || !available.has(project)) continue;
         const found = await this.api.get(project, id);
         if (!found) continue;
+        if (!didaSelected(this.state, found.projectId)) return;
         if (found.id !== id) throw new Error(t("滴答返回的任务 ID 不一致，请重新同步。", "Dida365 returned a different task ID. Sync again."));
         current.set(id, found);
         break;
@@ -292,9 +348,9 @@ export class SyncEngine {
     return current;
   }
 
-  private async moveGroups(tasks: Map<string, Task>, available: Set<string>) {
+  private async moveGroups(entries: Entry[], tasks: Map<string, Task>, available: Set<string>) {
     const groups = new Map<string, Entry[]>();
-    for (const entry of this.state.entries) {
+    for (const entry of entries) {
       if (!entry.moveGroup) continue;
       const list = groups.get(entry.moveGroup) ?? [];
       list.push(entry);
@@ -308,6 +364,7 @@ export class SyncEngine {
       let checked: Map<string, Task> | undefined;
       try {
         const current = await this.readMoveGroup(backed, tasks, available, to);
+        if (!current) continue;
         checked = current;
         if (!available.has(to)) throw new Error(t("整组移动的目标清单不可用。", "The destination list for this group is unavailable."));
         const outsideChild = checkMoveFamily(this.state, group, tasks);
@@ -392,8 +449,32 @@ export class SyncEngine {
 
   async sync(now = new Date(), manual = false) {
     const projects = await this.api.projects();
-    const available = new Set(projects.map(p => p.id));
+    const selected = projects.filter(p => didaSelected(this.state, p.id));
+    const available = new Set(selected.map(p => p.id));
+    const updateProjects = () => {
+      this.state.projects = didaCatalog(this.state, projects);
+      // Keep an unavailable default until the user chooses a replacement.
+      // Falling back to another account list could upload private drafts.
+    };
+    if (!selected.length) {
+      updateProjects();
+      await this.checkpoint();
+      return;
+    }
+    // Normally the Inbox scan verifies the account before writing. Preserve
+    // this check for shared lists even if the Inbox itself is paused.
+    if (!available.has("inbox") && this.state.didaInbox && this.state.didaInbox !== "inbox") {
+      await this.api.identifyInbox?.();
+    }
     const tasks = new Map<string, Task>();
+    const outside = new Set<string>();
+    const collect = (task: Task) => {
+      if (available.has(task.projectId)) tasks.set(task.id, task);
+      else if (!didaSelected(this.state, task.projectId)) {
+        outside.add(task.id);
+        if (task.status === 0) tasks.delete(task.id);
+      }
+    };
     // A full scan every day catches older edits. Shorter automatic polls
     // overlap by a week to include delayed completions from offline clients.
     const days = historyDays(this.state.historyDays);
@@ -401,22 +482,25 @@ export class SyncEngine {
     const age = now.valueOf() - Date.parse(previousScan?.at ?? "");
     const full = manual || previousScan?.days !== days || !(age >= 0 && age < DAY);
     const history = await this.api.completed(new Date(now.valueOf() - (full ? days : 7) * DAY), now);
-    for (const item of history) if (available.has(item.projectId)) tasks.set(item.id, item);
+    for (const item of history) collect(item);
     // A completed occurrence can have the same id as the active recurrence.
-    for (const project of projects) {
-      for (const task of await this.api.tasks(project.id)) tasks.set(task.id, task);
+    for (const project of selected) {
+      for (const task of await this.api.tasks(project.id)) collect(task);
     }
 
-    this.state.projects = projects;
-    if (!available.has(this.state.defaultProject)) this.state.defaultProject = "inbox";
-    await this.moveGroups(tasks, available);
+    updateProjects();
+    const entries = selectedEntries(this.state, tasks, outside);
+    // A new task must not take over an existing ID, even when merging
+    // into a subset of lists and the other task is paused on this device.
+    const knownIds = new Set([...this.state.entries.map(e => e.task.id), ...tasks.keys(), ...outside]);
+    await this.moveGroups(entries, tasks, available);
     const active = new Map(tasks);
     // Dida will not attach children to an already completed parent. Materialise
     // every new edge first, then complete checked ancestors from the leaves up.
     this.waitingChildren.clear();
     this.postponed.length = 0;
-    const byId = new Map(this.state.entries.map(e => [e.task.id, e]));
-    for (const child of this.state.entries) {
+    const byId = new Map(entries.map(e => [e.task.id, e]));
+    for (const child of entries) {
       const id = child.task.parentId;
       if (!id || child.base?.parentId === id || child.checkbox?.paused) continue;
       const parent = byId.get(id);
@@ -426,7 +510,7 @@ export class SyncEngine {
         this.waitingChildren.set(parent, children);
       }
     }
-    for (const entry of parentFirst(this.state.entries)) {
+    for (const entry of parentFirst(entries)) {
       const id = entry.task.id;
       const item = tasks.get(id);
       tasks.delete(id);
@@ -465,7 +549,7 @@ export class SyncEngine {
             blocked(entry, t("新任务只能是待办或完成状态，请修改笔记属性。", "New tasks must be open or completed. Update the note properties."));
             continue;
           }
-          await this.create(entry);
+          await this.create(entry, entries, knownIds);
           if (entry.base) active.set(entry.task.id, entry.base);
           continue;
         }
@@ -474,17 +558,22 @@ export class SyncEngine {
         // the front of the queue. Read that individual task again before POST.
         if (remote && ((pending(entry) && !same(entry.task, remote)) || shorterPrefix(entry.base, remote, true))) {
           remote = await this.api.get(remote.projectId, id) ?? undefined;
+          if (remote && !didaSelected(this.state, remote.projectId)) continue;
         }
         if (!remote) {
           if (entry.base.status !== 0 && !pending(entry) && !entry.sending) continue;
           if (!item && available.has(entry.base.projectId)) {
             remote = await this.api.get(entry.base.projectId, id) ?? undefined;
+            if (remote && !didaSelected(this.state, remote.projectId)) continue;
           }
           if (!remote || remote.status === 0) {
             entry.problem = {
-              message: t(
+              message: this.state.didaProjectIds === undefined && !this.state.didaDetachedIds?.length ? t(
                 "滴答中找不到此任务，可能已删除或清单已关闭。已保留本地记录和笔记。",
                 "This task may have been deleted in Dida365 or its list may have closed. The local record and note were kept.",
+              ) : t(
+                "同步范围内找不到此任务。任务可能已移到其他清单、已删除或原清单已关闭。已保留本地记录和笔记，请先在「清单管理」核对同步方式。",
+                "This task may have moved outside the sync scope, been deleted, or belonged to a closed list. The local record and note were kept. Check sync modes in Manage lists.",
               ),
               missing: true,
             };
@@ -536,7 +625,7 @@ export class SyncEngine {
           ), remote, canRetry: true };
           await this.checkpoint();
           const reopened = await this.api.reopen(remote.projectId, id);
-          if (!reopened || reopened.status !== 0) continue;
+          if (!reopened || reopened.status !== 0 || !didaSelected(this.state, reopened.projectId)) continue;
           if (differences(remote, reopened).some(field => field !== "status")) {
             blocked(entry, t("取消勾选时云端任务有变更，请重新同步。", "The task changed in Dida365 while being reopened. Sync again."), reopened);
             continue;
@@ -576,8 +665,9 @@ export class SyncEngine {
       } catch (error) {
         if (error instanceof SaveFailure) throw error;
         const createdId = (error as {createdId?: string})?.createdId;
-        if (entry.sending === "create" && createdId) {
-          remapParent(this.state.entries, entry.task.id, createdId);
+        if (entry.sending === "create" && createdId && !knownIds.has(createdId)) {
+          knownIds.add(createdId);
+          remapParent(entries, entry.task.id, createdId);
           entry.task = { ...entry.task, id: createdId };
           entry.base = { ...entry.task, status: 0 };
           entry.verifyCreate = true;
@@ -612,6 +702,7 @@ export class SyncEngine {
       }
       try {
         const fresh = await this.api.get(current.projectId, current.id);
+        if (fresh && !didaSelected(this.state, fresh.projectId)) continue;
         if (fresh && protectContent(entry, fresh)) continue;
         if (fresh && fresh.status === 2) accept(entry, fresh);
         else if (fresh && same(current, fresh)) await this.completeConfirmed(entry, fresh);
@@ -638,12 +729,16 @@ export class SyncEngine {
     }
   }
 
-  private async create(entry: Entry) {
+  private async create(entry: Entry, entries: Entry[], knownIds: Set<string>) {
     const task = entry.task;
     entry.sending = "create";
     await this.checkpoint();
-    const created = await this.api.create(task);
-    remapParent(this.state.entries, task.id, created.id);
+    const created = this.checkedWrite(await this.api.create(task), true);
+    if (knownIds.has(created.id)) {
+      throw new Error(t("滴答返回的任务 ID 与现有记录重复，已保留原关联", "Dida365 returned an existing task ID. Original links were kept."));
+    }
+    knownIds.add(created.id);
+    remapParent(entries, task.id, created.id);
     await this.confirmCreated(entry, task, created);
   }
 
@@ -677,7 +772,7 @@ export class SyncEngine {
   private async push(entry: Entry, want: Task, cloud: Task) {
     let current = cloud;
     if (current.projectId !== want.projectId) {
-      current = await this.api.move(current.projectId, want.projectId, want.id);
+      current = this.checkedWrite(await this.api.move(current.projectId, want.projectId, want.id));
       if (want.status === 2 && current.status === 0 && rolledForward(current, cloud)) {
         blocked(entry, t("移动期间重复任务已改期，请核对本次完成操作。", "The recurring task was rescheduled during the move. Check which occurrence to complete."), current);
         return;
@@ -694,7 +789,7 @@ export class SyncEngine {
     }
     const edited: Field[] = differences(current, want).filter(field => field !== "status");
     if (edited.length) {
-      const saved = await this.api.update(want);
+      const saved = this.checkedWrite(await this.api.update(want));
       if (want.status === 2 && saved.status === 0 && rolledForward(saved, want)) {
         blocked(entry, t("保存期间重复任务已改期，请核对本次完成操作。", "The recurring task was rescheduled while saving. Check which occurrence to complete."), saved);
         return;
@@ -740,7 +835,8 @@ export class SyncEngine {
     await this.checkpoint();
     if (current.repeatFlag) {
       const next = await this.api.get(current.projectId, current.id);
-      if (next && (next.status === 2 || rolledForward(next, current)) && !protectContent(entry, next)) accept(entry, next);
+      if (next && didaSelected(this.state, next.projectId) &&
+          (next.status === 2 || rolledForward(next, current)) && !protectContent(entry, next)) accept(entry, next);
     }
   }
 }
